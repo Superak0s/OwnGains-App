@@ -2,6 +2,16 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Production
+
+The app is in production on Google Play. Real users have data on their devices and on the official server, and they update on their own schedule. **Ask the user before** any change that could break an installed build, its stored data or its server, even when a task calls for it. Say what would break and for whom, propose a backward-compatible way if there is one, and wait for an explicit okay. That includes:
+
+- Persisted data: renaming or removing a storage key, changing a stored shape, renaming a widget type, editing a released `MIGRATIONS` entry, or changing the offline sync queue format.
+- Server contract: calling an endpoint or field older servers don't answer, or bumping `MIN_SERVER_VERSION` (it cuts off self-hosted servers that haven't upgraded).
+- Sign-in: anything that would log users out (token storage, refresh flow, secure-store keys).
+- Updates: changes to the OTA fingerprint inputs, the `certs/` certificate, update channels or `.ota-runtime-version`.
+- Play: the package name, signing, `versionCode`, target SDK, a new permission or one dropped from `blockedPermissions`, billing (`expo-iap`), or anything that could break a Play policy.
+
 ## Commands
 
 ```bash
