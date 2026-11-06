@@ -9,6 +9,11 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 ### Added
 
 - Give Feedback in Settings now opens a form that sends your bug report or idea straight to the developer, in offline mode too, instead of opening your email app. Email remains as a fallback if sending fails.
+- A machine's weight step can be set in kg or lbs, whichever unit you log in, so a lbs weight stack can be stepped through while logging in kg.
+
+### Changed
+
+- The ▲/▼ weight arrows move 5 kg (10 lbs) at a time on a machine with no step set, instead of 2.5 kg (5 lbs).
 
 ### Security
 

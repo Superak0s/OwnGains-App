@@ -89,7 +89,7 @@ export const CHAPTERS: Record<ChapterId, Chapter> = {
       ["✏️", "Edit a set", "Tap a logged set to fix its weight, reps or notes, or to delete it."],
       ["↘", "Drop sets", "Tap Add drop under the reps to keep going at a lower weight. Each drop is logged in the same set."],
       ["⚖️", "kg or lbs", "Switch the unit while logging a set. Each exercise remembers its own."],
-      ["🔧", "Machines", "Save the machines at your gym and pick one per exercise. Give each a weight step and the ▲/▼ arrows on the set form move by it. Names you and friends at your gym use show up as one-tap suggestions."],
+      ["🔧", "Machines", "Save the machines at your gym and pick one per exercise. Give each a weight step in kg or lbs (5 kg by default) and the ▲/▼ arrows on the set form move by it. Names you and friends at your gym use show up as one-tap suggestions."],
       ["⏰", "Rest alarm", "Rest can ring full screen like an alarm clock instead of a notification."],
       ["🔄", "Change day", "Picked the wrong day? Change it mid-workout and logged exercises come with you."],
     ]),

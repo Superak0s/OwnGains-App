@@ -14,6 +14,7 @@ import {
   getPartnerStatusText,
   editMachineMeta,
   stepWeight,
+  machineDefaultStepKg,
   formatDrops,
   parseDrops,
   resolveExerciseMuscles,
@@ -534,6 +535,15 @@ describe("stepWeight", () => {
 
   it("keeps a step entered in lbs round when shown in lbs", () => {
     expect(stepWeight("100", "lbs", 5 * 0.45359237, 1)).toBe("105");
+  });
+
+  it("applies a lbs step to a weight logged in kg", () => {
+    expect(stepWeight("60", "kg", 5 * 0.45359237, 1)).toBe("62.27");
+  });
+
+  it("defaults a machine to 5 kg, or 10 lbs", () => {
+    expect(stepWeight("60", "kg", machineDefaultStepKg("kg"), 1)).toBe("65");
+    expect(stepWeight("100", "lbs", machineDefaultStepKg("lbs"), 1)).toBe("110");
   });
 
   it("starts an empty field from last time and never goes below 0", () => {

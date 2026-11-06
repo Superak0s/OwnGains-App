@@ -104,6 +104,10 @@ export function editMachineMeta(
 /** Arrow step when a machine has none set, in the display unit. */
 const DEFAULT_STEP = { kg: 2.5, lbs: 5 } as const;
 
+/** Arrow step on a machine with none set: one 5 kg stack plate, or 10 lbs. */
+export const machineDefaultStepKg = (unit: "kg" | "lbs"): number =>
+  unit === "lbs" ? 10 * LBS_TO_KG : 5;
+
 /**
  * The weight one arrow press away, as display text. An empty or unreadable
  * weight starts from `from` (last time's weight), and the result never goes

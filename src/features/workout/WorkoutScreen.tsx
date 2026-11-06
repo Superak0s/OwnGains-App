@@ -85,6 +85,7 @@ import {
   activeMachine,
   editMachineMeta,
   kgToDisplay,
+  machineDefaultStepKg,
   validateWeightInput,
   parseReps,
   parseDrops,
@@ -407,6 +408,7 @@ function WorkoutScreenBody({
     note: string;
     pin: string;
     step: string;
+    stepUnit: WeightUnit;
   } | null>(null);
   const [editingExercise, setEditingExercise] = useState<{
     index: number;
@@ -634,7 +636,8 @@ function WorkoutScreenBody({
   const selectedExerciseName = selectedExercise?.name;
   const selectedMachineName = selectedExercise && activeMachine(selectedExercise);
   const selectedWeightStep = selectedMachineName
-    ? selectedExercise?.machineMeta?.[selectedMachineName]?.step
+    ? (selectedExercise?.machineMeta?.[selectedMachineName]?.step ??
+      machineDefaultStepKg(selectedUnit))
     : undefined;
   const switchSelectedUnit = useCallback(
     (unit: WeightUnit) => {
@@ -1563,11 +1566,14 @@ Note: ${existing.note}`;
     const swap = (v?: string) => (v === editMachine.key ? name : v);
     const note = editMachine.note.trim();
     const pin = Number.parseInt(editMachine.pin, 10);
-    const stepKg = displayToKg(editMachine.step, settingsUnit);
+    const stepKg = displayToKg(editMachine.step, editMachine.stepUnit);
     const entry: MachineMeta = {};
     if (note) entry.note = note;
     if (Number.isFinite(pin)) entry.pin = pin;
-    if (stepKg > 0) entry.step = stepKg;
+    if (stepKg > 0) {
+      entry.step = stepKg;
+      entry.stepUnit = editMachine.stepUnit;
+    }
     const meta = editMachineMeta(
       settingsExercise?.machineMeta,
       editMachine.key,
@@ -2745,7 +2751,7 @@ Note: ${existing.note}`;
               meta?.note,
               meta?.step === undefined
                 ? null
-                : `Step ${kgToDisplay(meta.step, settingsUnit)} ${settingsUnit}`,
+                : `Step ${kgToDisplay(meta.step, meta.stepUnit ?? settingsUnit)} ${meta.stepUnit ?? settingsUnit}`,
             ]
               .filter(Boolean)
               .join(" · ");
@@ -2784,7 +2790,8 @@ Note: ${existing.note}`;
                       step:
                         meta?.step === undefined
                           ? ""
-                          : kgToDisplay(meta.step, settingsUnit),
+                          : kgToDisplay(meta.step, meta.stepUnit ?? settingsUnit),
+                      stepUnit: meta?.stepUnit ?? settingsUnit,
                     })
                   }
                   style={styles.editButton}
@@ -2846,13 +2853,26 @@ Note: ${existing.note}`;
                 onChangeText={(v) =>
                   setEditMachine({ ...editMachine, step: v })
                 }
-                placeholder={`Weight step in ${settingsUnit} (default ${settingsUnit === "kg" ? "2.5" : "5"})`}
+                placeholder={`Weight step in ${editMachine.stepUnit} (default ${kgToDisplay(machineDefaultStepKg(editMachine.stepUnit), editMachine.stepUnit)})`}
                 placeholderTextColor={colors.textMuted}
-                accessibilityLabel={`Weight step in ${settingsUnit}, optional`}
+                accessibilityLabel={`Weight step in ${editMachine.stepUnit}, optional`}
                 keyboardType='decimal-pad'
                 onSubmitEditing={handleSaveMachineEdit}
                 returnKeyType='done'
               />
+              <View style={styles.machineSuggestions}>
+                {(["kg", "lbs"] as const).map((unit) => (
+                  <Chip
+                    key={unit}
+                    label={unit}
+                    selected={editMachine.stepUnit === unit}
+                    accessibilityLabel={`Step in ${unit}`}
+                    onPress={() =>
+                      setEditMachine({ ...editMachine, stepUnit: unit })
+                    }
+                  />
+                ))}
+              </View>
               <Text style={styles.machineHint}>
                 How much the ▲ and ▼ arrows change the weight on this machine.
               </Text>

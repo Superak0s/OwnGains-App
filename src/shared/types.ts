@@ -51,6 +51,8 @@ export interface MachineMeta {
   pin?: number;
   /** How far the set form's up/down arrows move the weight, in kg. */
   step?: number;
+  /** Unit the step was entered in, independent of the unit sets are logged in. */
+  stepUnit?: "kg" | "lbs";
 }
 
 export interface SplitWorkout {
