@@ -1,3 +1,4 @@
+• Workout notes: add a note to the whole workout while you train, and edit it later from your history.
 • Send feedback from inside the app: Settings → Give Feedback now sends your bug report or idea straight to the developer, even in offline mode.
 • Machine weight steps can be set in kg or lbs, independent of the unit you log in.
 • The weight arrows on a machine now move 5 kg (10 lbs) by default.

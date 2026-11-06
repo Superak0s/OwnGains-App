@@ -43,6 +43,7 @@ Split creation is a core feature. You can start from a template, from a spreadsh
 ### 🏋️ Track your workouts
 
 - **Log sets as you lift**: weight, reps, notes, and warm-up flags, set by set. Quick-added and deleted sets can be undone, and each exercise remembers its own kg or lb unit.
+- **Workout notes**: a note for the whole workout, written above Finish workout and editable later from the workout's details in your history.
 - **Log a past workout**: forgot to log, or would rather log later? "Log a past workout" on Home lets you pick the day you trained, then opens a normal workout session that records your sets but no durations, rest or session time.
 - **Drop sets**: add drops to a set, each with its own lower weight and reps. The set still counts once, and its drops count toward volume and total reps.
 - **Reps in reserve**: rate each set's effort as reps left in the tank (sets logged with the old RPE scale are converted automatically).

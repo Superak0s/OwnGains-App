@@ -73,6 +73,26 @@ describe("request shapes", () => {
     });
   });
 
+  it("sends the workout note with the end only when there is one", async () => {
+    http.mockImplementation(async () => respond({ session: { id: 12 } }));
+
+    await workoutApi.endSession(12, null, undefined, "Felt strong");
+    expect(lastCall().body).toEqual({ endTime: null, note: "Felt strong" });
+
+    await workoutApi.endSession(12, null, undefined, "");
+    expect(lastCall().body).toEqual({ endTime: null });
+  });
+
+  it("replaces a workout's note on its own, sending null for a blank one", async () => {
+    http.mockImplementation(async () => respond({ success: true }));
+
+    await workoutApi.updateSessionNote(12, "  Shoulder twinge ");
+    expect(lastCall()).toEqual({ url: "/api/sessions/12", method: "PATCH", body: { note: "Shoulder twinge" } });
+
+    await workoutApi.updateSessionNote(12, "   ");
+    expect(lastCall().body).toEqual({ note: null });
+  });
+
   it("moves a running session to another day with a null title rather than dropping the field", async () => {
     http.mockImplementation(async () => respond({ success: true }));
 

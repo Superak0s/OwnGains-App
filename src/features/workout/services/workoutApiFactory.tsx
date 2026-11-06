@@ -252,11 +252,12 @@ export const makeWorkoutApi = (http: HttpFetch) => {
       sessionId: number | string,
       endTime: string | null = null,
       idempotencyKey?: string,
+      note?: string,
     ): Promise<WorkoutSession> => {
       const res = await sendJson(
         `/api/sessions/${sessionId}/end`,
         "POST",
-        { endTime },
+        { endTime, ...(note && { note }) },
         idempotencyKey,
       );
       const data = await parseApiResponse<{ session?: WorkoutSession }>(res);
@@ -265,6 +266,17 @@ export const makeWorkoutApi = (http: HttpFetch) => {
         "endSession succeeded but response had no session",
         res.status,
       );
+    },
+
+    /** Replaces the workout's note. Null or blank clears it. */
+    updateSessionNote: async (
+      sessionId: number | string,
+      note: string | null,
+    ): Promise<void> => {
+      const res = await sendJson(`/api/sessions/${sessionId}`, "PATCH", {
+        note: note?.trim() || null,
+      });
+      await parseApiResponse(res);
     },
 
     getAnalytics: async (

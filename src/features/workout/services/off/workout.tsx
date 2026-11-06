@@ -92,6 +92,7 @@ function toFullSession(s: StoredSession): FullSessionWithGroups {
     setTimings: s.setTimings,
     startTime: s.startTime,
     dayTitle: s.dayTitle,
+    note: s.note,
     ...summarize(s),
   };
 }
@@ -284,14 +285,27 @@ export const workoutApi = {
   endSession: async (
     sessionId: number | string,
     endTime: string | null = null,
+    _idempotencyKey?: string,
+    note?: string,
   ): Promise<WorkoutSession> =>
     withLock(SESSIONS_LOCK, async () => {
       const session = await sessionsStore.getOne(sessionId);
       if (!session) throw new Error("Failed to end session: session not found");
 
       session.endTime = endTime ?? new Date().toISOString();
+      if (note) session.note = note;
       await sessionsStore.put(session);
       return toPublicSession(session, true);
+    }),
+
+  updateSessionNote: async (
+    sessionId: number | string,
+    note: string | null,
+  ): Promise<void> =>
+    withLock(SESSIONS_LOCK, async () => {
+      const session = await sessionsStore.getOne(sessionId);
+      if (!session) throw new Error("Session not found");
+      await sessionsStore.put({ ...session, note: note?.trim() || null });
     }),
 
   getAnalytics: async (

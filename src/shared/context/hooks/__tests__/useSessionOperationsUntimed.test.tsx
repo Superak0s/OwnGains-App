@@ -112,7 +112,7 @@ describe("useSessionOperations untimed session", () => {
       await ops.endWorkout();
     });
 
-    expect(endSession).toHaveBeenCalledWith("42", START, expect.any(String));
+    expect(endSession).toHaveBeenCalledWith("42", START, expect.any(String), undefined);
   });
 
   it("times sets normally when the session is not untimed", async () => {

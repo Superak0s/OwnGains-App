@@ -424,7 +424,7 @@ describe("useSyncManager local-to-server ID remapping on replay", () => {
       primaryMuscles: [],
       secondaryMuscles: [],
     }, expect.any(String));
-    expect(endSession).toHaveBeenCalledWith("999", "t3", expect.any(String));
+    expect(endSession).toHaveBeenCalledWith("999", "t3", expect.any(String), undefined);
     expect(controlRef.current!.getPendingSyncs()).toHaveLength(0);
   });
 
@@ -499,6 +499,7 @@ describe("useSyncManager local-to-server ID remapping on replay", () => {
       "7",
       "2026-09-20T19:05:00.000+02:00",
       "sync-end",
+      undefined,
     );
   });
 

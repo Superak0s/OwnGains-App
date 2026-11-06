@@ -30,6 +30,7 @@ import { TrainerLoggedBadge, trainerLoggedLabel } from "@shared/components/Train
 import { useAlert } from "@shared/components/CustomAlert";
 import { showToast } from "@shared/components/toast";
 import { workoutApi } from "@features/workout/services/index";
+import { userFacingError } from "@shared/services/apiError";
 import { formatTime } from "@utils/timeEstimation";
 import {
   formatDate as formatDateUtil,
@@ -920,6 +921,21 @@ export default function HomeScreen(): React.JSX.Element {
     }
   }
 
+  async function saveSessionNote(note: string | null): Promise<void> {
+    if (!selectedSession) return;
+    try {
+      await workoutApi.updateSessionNote(selectedSession.id, note);
+      setSelectedSession({ ...selectedSession, note });
+    } catch (error) {
+      alert(
+        "Couldn't Save Note",
+        userFacingError(error, "Check your connection and try again."),
+        [{ text: "OK" }],
+        "error",
+      );
+    }
+  }
+
   async function handleSessionPress(session: WorkoutSession): Promise<void> {
     // A ref, not the state value, so two taps before the next render can't
     // both get through.
@@ -1284,7 +1300,10 @@ export default function HomeScreen(): React.JSX.Element {
           scrollable={true}
         >
           {selectedSession && (
-            <SessionDetails session={selectedSession} />
+            <SessionDetails
+              session={selectedSession}
+              onSaveNote={saveSessionNote}
+            />
           )}
         </ModalSheet>
       </ScrollView>

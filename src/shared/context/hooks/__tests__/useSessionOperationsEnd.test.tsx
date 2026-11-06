@@ -1,6 +1,7 @@
 import { create, act } from "react-test-renderer";
 import { useSessionOperations } from "../useSessionOperations";
 import { workoutApi } from "@features/workout/services/index";
+import * as storage from "@shared/services/storage";
 import { STORAGE_KEYS } from "@shared/services/storage";
 import type { PendingSync } from "../../../types";
 import { ApiError } from "@shared/services/apiError";
@@ -93,7 +94,7 @@ describe("useSessionOperations endWorkout", () => {
       result = await endWorkout(true);
     });
 
-    expect(endSession).toHaveBeenCalledWith("42", expect.any(String), expect.any(String));
+    expect(endSession).toHaveBeenCalledWith("42", expect.any(String), expect.any(String), undefined);
     expect(options.addPendingSync).not.toHaveBeenCalled();
     expect(result).toBe(true);
   });
@@ -147,6 +148,38 @@ describe("useSessionOperations endWorkout", () => {
 
     expect(options.addPendingSync).toHaveBeenCalledWith(
       expect.objectContaining({ type: "endSession" }),
+    );
+  });
+
+  it("sends the workout note with the end, and keeps it on the queued end", async () => {
+    const load = jest
+      .spyOn(storage, "loadFromStorage")
+      .mockResolvedValue("  Felt strong ");
+    endSession.mockRejectedValue(new TypeError("Network request failed"));
+    const { endWorkout, options } = await renderEndWorkout({
+      currentSessionId: "42",
+    });
+
+    await act(async () => {
+      await endWorkout();
+    });
+    load.mockRestore();
+
+    expect(endSession).toHaveBeenCalledWith(
+      "42",
+      expect.any(String),
+      expect.any(String),
+      "Felt strong",
+    );
+    expect(options.addPendingSync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "endSession",
+        data: { sessionId: "42", note: "Felt strong" },
+      }),
+    );
+    expect(options.removeFromStorage).toHaveBeenCalledWith(
+      STORAGE_KEYS.WORKOUT_NOTE,
+      "user-1",
     );
   });
 

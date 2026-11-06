@@ -241,6 +241,19 @@ describe("endSession", () => {
       "Failed to end session: session not found",
     );
   });
+
+  it("keeps the workout note given at the end, and edits it afterwards", async () => {
+    const id = await startAt("2024-01-01T10:00:00.000Z");
+
+    const ended = await workoutApi.endSession(id, null, undefined, "Felt strong");
+    expect(ended.note).toBe("Felt strong");
+
+    await workoutApi.updateSessionNote(id, " Shoulder twinge ");
+    expect((await workoutApi.getSession(id)).note).toBe("Shoulder twinge");
+
+    await workoutApi.updateSessionNote(id, "");
+    expect((await workoutApi.getSession(id)).note).toBeNull();
+  });
 });
 
 describe("getSessionHistory", () => {

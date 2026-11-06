@@ -542,6 +542,21 @@ function WorkoutScreenBody({
     })();
   }, [user?.id]);
 
+  const [workoutNote, setWorkoutNote] = useState("");
+  useEffect(() => {
+    if (!workoutStartTime) {
+      setWorkoutNote("");
+      return;
+    }
+    loadFromStorage<string>(STORAGE_KEYS.WORKOUT_NOTE, user?.id ?? null)
+      .then((stored) => setWorkoutNote(stored ?? ""))
+      .catch(() => {});
+  }, [workoutStartTime, user?.id]);
+  const changeWorkoutNote = (text: string) => {
+    setWorkoutNote(text);
+    void saveToStorage(STORAGE_KEYS.WORKOUT_NOTE, text, user?.id ?? null);
+  };
+
   const undertrainedEntries = useMemo(
     () =>
       buildTrainingSetEntries([], workoutData, selectedSplit, completedDays),
@@ -2399,6 +2414,18 @@ Note: ${existing.note}`;
               !isCurrentDayLocked &&
               !widgetBoard.editMode ? (
                 <View style={styles.completeWorkoutFooter}>
+                  {!actAs && (
+                    <TextInput
+                      style={styles.workoutNoteInput}
+                      value={workoutNote}
+                      onChangeText={changeWorkoutNote}
+                      placeholder='Workout note, e.g., slept badly (optional)'
+                      placeholderTextColor={colors.textMuted}
+                      accessibilityLabel='Workout note, optional'
+                      maxLength={2000}
+                      multiline
+                    />
+                  )}
                   <TouchableOpacity
                     style={styles.completeWorkoutButton}
                     accessibilityRole='button'
@@ -3714,6 +3741,17 @@ export const makeStyles = (colors: ThemeColors) => {
       backgroundColor: colors.surface,
     },
     completeWorkoutIcon: { fontSize: 20 },
+    workoutNoteInput: {
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      marginBottom: 10,
+      fontSize: 15,
+      color: colors.textPrimary,
+      minHeight: 44,
+      textAlignVertical: "top",
+    },
     completeWorkoutButtonText: {
       fontSize: 16,
       fontWeight: "800",

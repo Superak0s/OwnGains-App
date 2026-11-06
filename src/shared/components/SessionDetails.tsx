@@ -1,6 +1,7 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Text, TextInput } from "@shared/components/Text";
+import { Button } from "@shared/components/ui";
 import { TrainerLoggedBadge } from "@shared/components/TrainerLoggedBadge";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import { useWorkoutPick } from "@shared/context/WorkoutContext";
@@ -24,6 +25,7 @@ interface DetailsSession {
   readonly groupedExercises?: GroupedExercise[];
   readonly loggedByTrainerId?: string | null;
   readonly loggedByTrainerUsername?: string | null;
+  readonly note?: string | null;
 }
 
 /** The part of a "Day N — Title" day title after the dash, or "" when the day has none. */
@@ -37,11 +39,17 @@ export function sessionTitle(session: { readonly dayTitle?: string | null }): st
 const formatSetLine = (weight: unknown, reps: unknown, unit: WeightUnit): string =>
   `${kgToDisplay(Number(weight) || 0, unit)}${unit} × ${Number(reps) || 0}`;
 
-/** A finished session's summary and sets, with weights in the viewer's unit. */
+/**
+ * A finished session's summary and sets, with weights in the viewer's unit.
+ *
+ * @param onSaveNote - Makes the workout note editable. Without it the note is read-only.
+ */
 export function SessionDetails({
   session,
+  onSaveNote,
 }: {
   readonly session: DetailsSession;
+  readonly onSaveNote?: (note: string | null) => Promise<void>;
 }): React.JSX.Element {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -90,6 +98,25 @@ export function SessionDetails({
         ))}
       </View>
 
+      {onSaveNote ? (
+        <NoteEditor
+          key={session.note ?? ""}
+          saved={session.note ?? ""}
+          onSave={onSaveNote}
+          styles={styles}
+          placeholderColor={colors.textMuted}
+        />
+      ) : (
+        !!session.note && (
+          <View style={styles.detailSection}>
+            <Text style={styles.detailSectionTitle} accessibilityRole="header">
+              Note
+            </Text>
+            <Text style={styles.noteText}>{session.note}</Text>
+          </View>
+        )
+      )}
+
       {!!session.groupedExercises?.length && (
         <View style={styles.detailSection}>
           <Text style={styles.detailSectionTitle} accessibilityRole="header">
@@ -106,6 +133,56 @@ export function SessionDetails({
         </View>
       )}
     </>
+  );
+}
+
+function NoteEditor({
+  saved,
+  onSave,
+  styles,
+  placeholderColor,
+}: {
+  readonly saved: string;
+  readonly onSave: (note: string | null) => Promise<void>;
+  readonly styles: ReturnType<typeof makeStyles>;
+  readonly placeholderColor: string;
+}): React.JSX.Element {
+  const [draft, setDraft] = useState(saved);
+  const [saving, setSaving] = useState(false);
+  const dirty = draft.trim() !== saved;
+  const save = async () => {
+    setSaving(true);
+    try {
+      await onSave(draft.trim() || null);
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <View style={styles.detailSection}>
+      <Text style={styles.detailSectionTitle} accessibilityRole="header">
+        Note
+      </Text>
+      <TextInput
+        style={styles.noteInput}
+        value={draft}
+        onChangeText={setDraft}
+        placeholder='How did this workout go? (optional)'
+        placeholderTextColor={placeholderColor}
+        accessibilityLabel='Workout note, optional'
+        maxLength={2000}
+        multiline
+      />
+      {dirty && (
+        <Button
+          label={saving ? "Saving…" : "Save note"}
+          onPress={() => void save()}
+          disabled={saving}
+          size='sm'
+          style={styles.noteSave}
+        />
+      )}
+    </View>
   );
 }
 
@@ -255,4 +332,17 @@ const makeStyles = (colors: ThemeColors) =>
       color: colors.textPrimary,
     },
     setRowDuration: { fontSize: 14, color: colors.textSecondary },
+    noteText: { fontSize: 15, color: colors.textPrimary, lineHeight: 21 },
+    noteInput: {
+      backgroundColor: colors.inputBackground,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      padding: 12,
+      minHeight: 80,
+      fontSize: 15,
+      color: colors.textPrimary,
+      textAlignVertical: "top",
+    },
+    noteSave: { marginTop: 10, alignSelf: "flex-end" },
   });

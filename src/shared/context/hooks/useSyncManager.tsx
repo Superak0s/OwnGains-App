@@ -403,6 +403,7 @@ export const useSyncManager = ({
             sync.data.sessionId,
             sync.timestamp,
             sync.syncId,
+            sync.data.note,
           );
           console.info("✓ Synced session end");
           metric.count("sync.op", 1, {

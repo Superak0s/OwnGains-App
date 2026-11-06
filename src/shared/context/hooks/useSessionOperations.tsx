@@ -30,6 +30,7 @@ import {
   trackWorkoutCompleted,
 } from "../../services/crashReporting";
 import { ApiError, userFacingError } from "../../services/apiError";
+import { loadFromStorage } from "../../services/storage";
 
 
 /**
@@ -91,6 +92,7 @@ interface UseSessionOperationsOptions {
     UNLOCKED_OVERRIDES: string;
     WORKOUT_START_TIME: string;
     UNTIMED_SESSION?: string;
+    WORKOUT_NOTE?: string;
     CURRENT_SESSION_ID: string;
     COMPLETED_DAYS: string;
     PENDING_SYNCS: string;
@@ -231,6 +233,9 @@ export const useSessionOperations = ({
       await removeFromStorage(STORAGE_KEYS.LAST_SET_END_TIME, userId);
       if (STORAGE_KEYS.UNTIMED_SESSION) {
         await removeFromStorage(STORAGE_KEYS.UNTIMED_SESSION, userId);
+      }
+      if (STORAGE_KEYS.WORKOUT_NOTE) {
+        await removeFromStorage(STORAGE_KEYS.WORKOUT_NOTE, userId);
       }
 
       setWorkoutStartTime(null);
@@ -455,10 +460,15 @@ export const useSessionOperations = ({
   startWorkoutImplRef.current = startWorkoutImpl;
 
   const endServerSession = useCallback(
-    async (sessionId: string, auto: boolean, endTime: string): Promise<void> => {
+    async (
+      sessionId: string,
+      auto: boolean,
+      endTime: string,
+      note: string | undefined,
+    ): Promise<void> => {
       const endKey = generateId("sync");
       try {
-        await workoutApi.endSession(sessionId, endTime, endKey);
+        await workoutApi.endSession(sessionId, endTime, endKey, note);
         console.info("✓ Session ended");
         metric.count("workout.session_ended", 1, {
           attributes: { outcome: "server", auto },
@@ -474,7 +484,7 @@ export const useSessionOperations = ({
         await addPendingSync({
           type: "endSession",
           syncId: queueKeyAfter(error, endKey),
-          data: { sessionId },
+          data: { sessionId, ...(note && { note }) },
           timestamp: endTime,
         });
         console.warn("⚠ endSession queued for sync");
@@ -496,6 +506,10 @@ export const useSessionOperations = ({
           untimedSession && workoutStartTime
             ? workoutStartTime
             : getLocalISOString();
+        const note = STORAGE_KEYS.WORKOUT_NOTE
+          ? (await loadFromStorage<string>(STORAGE_KEYS.WORKOUT_NOTE, userId))?.trim() ||
+            undefined
+          : undefined;
 
         if (isLocal && sessionIdToEnd) {
           // Queued against the local id on purpose: the replay remaps it to the
@@ -503,7 +517,7 @@ export const useSessionOperations = ({
           // session is never ended server-side at all.
           await addPendingSync({
             type: "endSession",
-            data: { sessionId: sessionIdToEnd },
+            data: { sessionId: sessionIdToEnd, ...(note && { note }) },
             timestamp: endTime,
           });
           console.warn(
@@ -513,7 +527,7 @@ export const useSessionOperations = ({
             attributes: { outcome: "local", auto: autoCompleted },
           });
         } else if (sessionIdToEnd) {
-          await endServerSession(sessionIdToEnd, autoCompleted, endTime);
+          await endServerSession(sessionIdToEnd, autoCompleted, endTime, note);
         }
 
         // After the session end, not before: a trainee write refused offline

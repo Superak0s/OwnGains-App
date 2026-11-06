@@ -108,6 +108,7 @@ export const STORAGE_KEYS = {
   REST_BY_EXERCISE: "restByExercise",
   WORKOUT_START_TIME: "workoutStartTime",
   UNTIMED_SESSION: "untimedSession",
+  WORKOUT_NOTE: "workoutNote",
   CURRENT_SESSION_ID: "currentSessionId",
   USE_MANUAL_TIME: "useManualTime",
   PENDING_SYNCS: "pendingSyncs",

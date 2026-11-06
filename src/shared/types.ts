@@ -144,6 +144,8 @@ export interface WorkoutSession {
   setTimings?: SetTiming[];
   loggedByTrainerId?: string | null;
   loggedByTrainerUsername?: string | null;
+  /** The workout's own note, separate from each set's note. */
+  note?: string | null;
 }
 
 /** Full session detail returned by getSession */
@@ -176,6 +178,7 @@ export interface FullSession {
   setTimings?: SetTiming[];
   loggedByTrainerId?: string | null;
   loggedByTrainerUsername?: string | null;
+  note?: string | null;
 }
 
 /** Enriched session detail with grouped exercises, built client-side */
@@ -279,6 +282,7 @@ interface RecordSetSyncData {
 
 interface EndSessionSyncData {
   sessionId: string | number;
+  note?: string;
 }
 
 interface UpdateSessionDaySyncData {
