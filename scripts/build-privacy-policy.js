@@ -105,6 +105,8 @@ limited time:</p>
   <li>reports filed by you or about you, so the operator can act on repeated abuse:
   one year from filing. After deletion they no longer link to your account. A report
   about you keeps your username and the reporter's optional note.</li>
+  <li>feedback you sent from the app: up to one year from sending. After deletion it no
+  longer links to your account.</li>
 </ul>
 <p>Skins you published to the skin marketplace stay public without your name, and your
 ratings and reports there no longer link to you. Deleting in the app does this
