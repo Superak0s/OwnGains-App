@@ -70,6 +70,7 @@ import {
 import EditWorkoutHistoryModal from "./components/EditWorkoutHistoryModal";
 import ChangelogSheet from "./components/ChangelogSheet";
 import TipJarSheet from "./components/TipJarSheet";
+import FeedbackSheet from "./components/FeedbackSheet";
 import { SettingsGroup, SettingsRow } from "./components/SettingsRow";
 import { showToast } from "@shared/components/toast";
 import ModalSheet from "@shared/components/ModalSheet";
@@ -451,6 +452,7 @@ export default function SettingsScreen(): React.JSX.Element {
   const [showTabOrderModal, setShowTabOrderModal] = useState<boolean>(false);
   const [showChangelog, setShowChangelog] = useState<boolean>(false);
   const [showTipJar, setShowTipJar] = useState<boolean>(false);
+  const [showFeedback, setShowFeedback] = useState<boolean>(false);
   const [tabOrder, setTabOrder] = useState<MainTabName[]>([]);
   const [tabOrderRole, setTabOrderRole] = useState<AppRole>("personal");
 
@@ -3119,17 +3121,9 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         <TouchableOpacity
           activeOpacity={0.85}
           style={{ marginTop: 12 }}
-          onPress={() =>
-            void Linking.openURL(
-              `mailto:kostissuperak0s@gmail.com?subject=${encodeURIComponent(
-                `OwnGains feedback (v${Constants.expoConfig?.version ?? "?"})`,
-              )}`,
-            ).catch(() =>
-              alert("No email app", "Send your feedback to kostissuperak0s@gmail.com."),
-            )
-          }
-          accessibilityRole="link"
-          accessibilityLabel="Give feedback by email"
+          onPress={() => setShowFeedback(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Give feedback"
         >
           <LinearGradient
             colors={isDark ? ["#1e40af", "#5b21b6", "#6b21a8"] : ["#2563eb", "#7c3aed", "#9333ea"]}
@@ -3143,7 +3137,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
               <Text style={styles.supportSubtitle}>Report a bug or suggest an idea</Text>
             </View>
             <Text style={[styles.supportCta, { color: isDark ? "#5b21b6" : "#7c3aed" }]}>
-              Email ↗
+              Write
             </Text>
           </LinearGradient>
         </TouchableOpacity>
@@ -3249,6 +3243,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         currentVersion={Constants.expoConfig?.version}
       />
       <TipJarSheet visible={showTipJar} onClose={() => setShowTipJar(false)} />
+      <FeedbackSheet visible={showFeedback} onClose={() => setShowFeedback(false)} />
       {AlertComponent}
       <TutorialMenuSheet
         visible={showTutorialMenu}

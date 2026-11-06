@@ -88,7 +88,7 @@ The `new-feature-service` skill creates the four files when adding a service mod
 src/
   features/          # analytics, auth, friends, healthConnect, homescreen, messages, plan, schedule, settings, supplements, tracking, trainer, tutorial, workout
                       # screen(s) + any of components/, hooks/, utils/, services/{on,off}/
-                      # analytics, healthConnect, homescreen, settings and tutorial have no services/
+                      # analytics, healthConnect, homescreen and tutorial have no services/ (settings has only feedback.ts, which always posts to the official server)
   data/              # bundled exercise database (exercises.json/.ts)
   shared/
     components/       # CustomAlert, ModalSheet, ProgressChart, UniversalCalendar, ui (Button, Chip, Placeholder…), widgets/

@@ -6,7 +6,13 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 
 ## [Unreleased]
 
+### Added
+
+- Give Feedback in Settings now opens a form that sends your bug report or idea straight to the developer, in offline mode too, instead of opening your email app. Email remains as a fallback if sending fails.
+
 ### Internal
+
+- `CLAUDE.md` and README note the settings feedback service, which posts to the official server and has no `on`/`off` split.
 
 - `CLAUDE.md`: new Production section listing changes that need the user's okay first, now that the app is in production on Play.
 

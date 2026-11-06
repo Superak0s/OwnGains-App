@@ -1,0 +1,1 @@
+• Send feedback from inside the app: Settings → Give Feedback now sends your bug report or idea straight to the developer, even in offline mode.

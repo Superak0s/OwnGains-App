@@ -145,6 +145,8 @@ A short menu with your profile at the top and one page each for Account, Workout
 - **Health Connect** _(Android)_: sync now, and Keep Health Data to keep or delete the daily copy of steps, heart rate and sleep
 - An admin/test mode for recording data without touching your real stats
 
+**Give Feedback** sends a bug report or idea straight to the developer from inside the app, in any mode and whatever server you use, with an optional email for a reply.
+
 **About → What's New** shows the release notes for the installed version, with every earlier version a tap away and a filter for added, changed, fixed or removed.
 
 Under **Privacy and Data**: the privacy policy, **Export My Data**, **full device backup and restore of everything including progress photos, encrypted with a passphrase you choose**, opt-in crash reports, opt-in usage metrics, blocked users, and **Delete Account**.
@@ -185,7 +187,7 @@ The web copies of the legal text are generated from the in-app screens: [privacy
 
 ### Architecture
 
-- Feature-based layout under `src/features/<feature>/`: screen(s) plus, where needed, `components/`, `hooks/`, `utils/`, `widgets.ts`, and a `services/` folder split into **`on/`** (server) and **`off/`** (offline) versions. `friends` is the exception: it is server-mediated by nature and has no `off/` twin. `analytics`, `homescreen`, `settings`, `healthConnect` and `tutorial` have no `services/` folder.
+- Feature-based layout under `src/features/<feature>/`: screen(s) plus, where needed, `components/`, `hooks/`, `utils/`, `widgets.ts`, and a `services/` folder split into **`on/`** (server) and **`off/`** (offline) versions. `friends` is the exception: it is server-mediated by nature and has no `off/` twin. `analytics`, `homescreen`, `healthConnect` and `tutorial` have no `services/` folder. `settings/services/feedback.ts` always posts to the official server, so it has no `on/`/`off/` split either.
 - **App mode dispatch** (`src/shared/services/appMode.tsx` + `dispatchProxy.tsx`): every service call is routed to the `on/` or `off/` version at call time based on the current mode (persisted under `appMode`). A contract test fails if an `on/` module exports something its `off/` twin doesn't, so the two modes can't silently diverge.
 - **Per-feature local-only override** (`src/shared/services/localOnlyFeatures.ts`): a server publishes on `/healthz` the features it does not store, and those dispatch to `off/` even in online mode. The list is cached against the server URL it came from, so a cold start with no network doesn't post to routes that would 404.
 - **Split building** (`src/features/plan/utils/`): `splitTemplates.tsx` turns the built-in templates (`defaultSplits.json`) into a program, `splitDraft.ts` converts a program back into editable day drafts and writes edits into the right split column, and `matchProgram.ts` + `src/utils/exerciseDb.ts` do the fuzzy matching against the bundled 873-exercise database.
