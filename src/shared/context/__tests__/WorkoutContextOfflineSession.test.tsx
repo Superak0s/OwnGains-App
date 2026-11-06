@@ -52,7 +52,7 @@ jest.mock("@features/plan/services", () => ({
 }))
 
 import { WorkoutProvider, useWorkout, useWorkoutSyncStatus } from "../WorkoutContext"
-import { saveToStorage, STORAGE_KEYS } from "@shared/services/storage"
+import { loadFromStorage, saveToStorage, STORAGE_KEYS } from "@shared/services/storage"
 
 const mockWorkoutApi = jest.requireMock("@features/workout/services").workoutApi as Record<string, jest.Mock>
 const offline = () => Promise.reject(new TypeError("Network request failed"))
@@ -140,6 +140,25 @@ describe("WorkoutProvider workout started without a connection", () => {
     expect(ctx.current!.completedDays[1][0][0]).toMatchObject({ weight: 80, reps: 8 })
     expect(queue.current!.pendingSyncs.map((s) => s.type)).toEqual(["recordSet", "endSession"])
     expect(ctx.current!.currentSessionId).toBeNull()
+  })
+})
+
+describe("WorkoutProvider restoring a workout", () => {
+  it("drops a stored start time that has no session id, instead of showing it as live forever", async () => {
+    await act(async () => {
+      root?.unmount()
+    })
+    const startedAt = new Date(Date.now() - 77 * 3600_000).toISOString()
+    await saveToStorage(STORAGE_KEYS.WORKOUT_START_TIME, startedAt, "u1")
+    await act(async () => {
+      root = create(
+        <WorkoutProvider>
+          <Probe />
+        </WorkoutProvider>,
+      )
+    })
+    expect(ctx.current!.workoutStartTime).toBeNull()
+    expect(await loadFromStorage(STORAGE_KEYS.WORKOUT_START_TIME, "u1")).toBeNull()
   })
 })
 

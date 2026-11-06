@@ -1109,14 +1109,13 @@ export const WorkoutProvider = ({
 
       const serverless = await isServerless();
       const storedSessionId = str(STORAGE_KEYS.CURRENT_SESSION_ID);
-      const sessionIdUsable =
-        !storedSessionId || isSessionIdForMode(storedSessionId, serverless);
-      // The app mode changed while this session was open. Its id belongs to the
-      // other store, so every set logged against it would fail. Drop the whole
-      // active session rather than restore one that cannot be written to.
+      const sessionIdUsable = isSessionIdForMode(storedSessionId, serverless);
+      // Dropped whole when the id belongs to the other app mode (every set would
+      // fail), or when there is no id at all: the app was killed during
+      // startSession, and a start time with no session is never ended as stale.
       const sessionId = sessionIdUsable ? storedSessionId : null;
       const startTimeUsable = sessionIdUsable ? startTime : null;
-      if (!sessionIdUsable) {
+      if (!sessionIdUsable && (storedSessionId || startTime)) {
         await removeMultipleFromStorage(
           [STORAGE_KEYS.CURRENT_SESSION_ID, STORAGE_KEYS.WORKOUT_START_TIME],
           userId,

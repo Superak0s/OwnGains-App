@@ -16,6 +16,10 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 
 - The ▲/▼ weight arrows move 5 kg (10 lbs) at a time on a machine with no step set, instead of 2.5 kg (5 lbs).
 
+### Fixed
+
+- A workout interrupted while it was starting (the app closed before the server answered) no longer shows as still running days later. It is cleared the next time the app opens.
+
 ### Security
 
 - The privacy policy now covers in-app feedback: what is stored, who reads it, and that it is deleted a year after it was sent.
