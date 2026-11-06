@@ -17,7 +17,6 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 ### Internal
 
 - `CLAUDE.md` and README note the settings feedback service, which posts to the official server and has no `on`/`off` split.
-
 - `CLAUDE.md`: new Production section listing changes that need the user's okay first, now that the app is in production on Play.
 
 ## [1.2.2] - 2026-11-06
