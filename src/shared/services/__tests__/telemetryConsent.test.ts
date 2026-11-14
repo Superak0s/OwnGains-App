@@ -71,6 +71,19 @@ describe("telemetry consent defaults", () => {
     expect(Firebase.logEvent).not.toHaveBeenCalled();
   });
 
+  it("skips a proxy error page for a down server but reports the server's own 500", async () => {
+    const first = load();
+    await first.crashReporting.setCrashReportingEnabled(true);
+
+    const { Sentry, crashReporting } = load();
+    const { ApiError, INVALID_JSON } = require("../apiErrorClasses");
+    crashReporting.captureException(new ApiError("Invalid JSON", 523, undefined, INVALID_JSON));
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+
+    crashReporting.captureException(new ApiError("Internal error", 500));
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+  });
+
   it("honours each stored flag independently", async () => {
     const first = load();
     await first.crashReporting.setCrashReportingEnabled(false);

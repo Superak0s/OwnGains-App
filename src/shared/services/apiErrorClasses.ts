@@ -1,3 +1,6 @@
+/** A non-JSON body is a proxy, WAF or captive-portal page, never the server's own answer. */
+export const INVALID_JSON = "INVALID_JSON"
+
 export class ApiError extends Error {
   status: number
   details?: unknown

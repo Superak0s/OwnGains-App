@@ -10,7 +10,7 @@ import { getApps } from "@react-native-firebase/app";
 import { getPerformance, trace } from "@react-native-firebase/perf";
 import { AppState } from "react-native";
 import { GITHUB_BUILD } from "../distribution";
-import { ApiError, ServerUnreachableError } from "./apiErrorClasses";
+import { ApiError, INVALID_JSON, ServerUnreachableError } from "./apiErrorClasses";
 import { takeMigrationFailure } from "./storageMigrations";
 import {
   getStorageItemSync,
@@ -433,6 +433,8 @@ export const captureException = (
   // are the user's to fix, so they are not bugs wherever they are logged.
   if (error instanceof ApiError && [401, 403, 409, 429].includes(error.status)) return;
   if (error instanceof ServerUnreachableError) return;
+  // A 5xx without a JSON body is a proxy or CDN error page for an origin that is down.
+  if (error instanceof ApiError && error.code === INVALID_JSON && error.status >= 500) return;
   Sentry.captureException(error, { level, ...(attributes && { extra: attributes }) });
 };
 

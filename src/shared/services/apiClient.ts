@@ -4,12 +4,12 @@ import {
   type HttpFetch,
 } from "./authenticatedFetch"
 import { ApiError, messageForCode } from "./apiError"
+import { INVALID_JSON } from "./apiErrorClasses"
 import { normalizeServerDates } from "@utils/format"
 
 export { ApiError }
 
-/** A non-JSON body is a proxy, WAF or captive-portal page, never the server's own answer. */
-export const INVALID_JSON = "INVALID_JSON"
+export { INVALID_JSON }
 
 /**
  * True only when the server answered and refused: a 4xx other than timeout or
