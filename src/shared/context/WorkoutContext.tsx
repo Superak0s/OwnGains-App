@@ -610,6 +610,7 @@ export const WorkoutProvider = ({
     saveToStorage,
     STORAGE_KEYS,
     clearActiveWorkout: sessionOps.clearActiveWorkout,
+    hasQueuedSets: pendingSyncs.some((s) => s.type === "recordSet"),
     workoutApi: api.workoutApi,
     programApi: api.programApi,
   });
@@ -745,44 +746,55 @@ export const WorkoutProvider = ({
     [workoutStartTime, selectedSplit, sessionOps, saveDayOverride],
   );
 
-  const editCustomExercise = useCallback(
-    async (index: number, edit: (ex: Exercise) => Exercise) => {
-      if (!customDay?.carried[index]) return;
-      const carried = customDay.carried.map((ex, i) => (i === index ? edit(ex) : ex));
-      await saveDayOverride({ ...customDay, carried });
+  // A carried-over exercise exists only in the day override, so the plan has no slot to edit.
+  const editOverrideExercise = useCallback(
+    async (
+      dayNumber: number,
+      split: string,
+      index: number,
+      edit: (ex: Exercise) => Exercise,
+    ): Promise<boolean> => {
+      const override =
+        dayNumber === CUSTOM_DAY
+          ? customDay
+          : workoutStartTime && dayOverride?.dayNumber === dayNumber && dayOverride.split === split
+            ? dayOverride
+            : null;
+      const offset =
+        dayNumber === CUSTOM_DAY ? 0 : dayExercises(workoutData, dayNumber, split).length;
+      if (!override?.carried[index - offset]) return dayNumber === CUSTOM_DAY;
+      const carried = override.carried.map((ex, i) => (i === index - offset ? edit(ex) : ex));
+      await saveDayOverride({ ...override, carried });
+      return true;
     },
-    [customDay, saveDayOverride],
+    [customDay, workoutStartTime, dayOverride, workoutData, saveDayOverride],
   );
 
   const updateExerciseName = useCallback<WorkoutContextValue["updateExerciseName"]>(
     async (dayNumber, split, exerciseIndex, newName, newPrimaryMuscles, newSecondaryMuscles) => {
-      if (dayNumber !== CUSTOM_DAY) {
-        return programOps.updateExerciseName(
-          dayNumber,
-          split,
-          exerciseIndex,
-          newName,
-          newPrimaryMuscles,
-          newSecondaryMuscles,
-        );
-      }
-      await editCustomExercise(exerciseIndex, (ex) => ({
+      const handled = await editOverrideExercise(dayNumber, split, exerciseIndex, (ex) => ({
         ...ex,
         name: newName,
         exerciseId: buildExercise({ name: newName, sets: ex.sets }).exerciseId,
         primaryMuscles: newPrimaryMuscles ?? ex.primaryMuscles,
         secondaryMuscles: newSecondaryMuscles ?? ex.secondaryMuscles,
       }));
+      if (handled) return;
+      return programOps.updateExerciseName(
+        dayNumber,
+        split,
+        exerciseIndex,
+        newName,
+        newPrimaryMuscles,
+        newSecondaryMuscles,
+      );
     },
-    [programOps, editCustomExercise],
+    [programOps, editOverrideExercise],
   );
 
   const updateExerciseMachines = useCallback<WorkoutContextValue["updateExerciseMachines"]>(
     async (dayNumber, split, exerciseIndex, patch) => {
-      if (dayNumber !== CUSTOM_DAY) {
-        return programOps.updateExerciseMachines(dayNumber, split, exerciseIndex, patch);
-      }
-      await editCustomExercise(exerciseIndex, (ex) => {
+      const handled = await editOverrideExercise(dayNumber, split, exerciseIndex, (ex) => {
         const { selectedMachine, defaultMachine, ...rest } = patch;
         const next: Exercise = { ...ex, ...rest };
         if (selectedMachine === null) delete next.selectedMachine;
@@ -791,8 +803,10 @@ export const WorkoutProvider = ({
         else if (defaultMachine !== undefined) next.defaultMachine = defaultMachine;
         return next;
       });
+      if (handled) return;
+      return programOps.updateExerciseMachines(dayNumber, split, exerciseIndex, patch);
     },
-    [programOps, editCustomExercise],
+    [programOps, editOverrideExercise],
   );
 
   const addNewExercise = useCallback<WorkoutContextValue["addNewExercise"]>(
@@ -1117,7 +1131,15 @@ export const WorkoutProvider = ({
       const startTimeUsable = sessionIdUsable ? startTime : null;
       if (!sessionIdUsable && (storedSessionId || startTime)) {
         await removeMultipleFromStorage(
-          [STORAGE_KEYS.CURRENT_SESSION_ID, STORAGE_KEYS.WORKOUT_START_TIME],
+          [
+            STORAGE_KEYS.CURRENT_SESSION_ID,
+            STORAGE_KEYS.WORKOUT_START_TIME,
+            STORAGE_KEYS.UNTIMED_SESSION,
+            STORAGE_KEYS.SESSION_DAY_OVERRIDE,
+            STORAGE_KEYS.WORKOUT_NOTE,
+            STORAGE_KEYS.LAST_ACTIVITY_TIME,
+            STORAGE_KEYS.LAST_SET_END_TIME,
+          ],
           userId,
         );
       }
@@ -1369,9 +1391,13 @@ export const WorkoutProvider = ({
     [lockedDays],
   );
 
+  // A mode switch seats the next user without a logout in between, and the load
+  // below only overwrites what that user has stored, so the previous user's session and queue would remain.
   const onUserChange = useEffectEvent((id: typeof userId) => {
-    if (id) void loadSavedData();
-    else resetAllState();
+    resetAllState();
+    if (!id) return;
+    setIsLoading(true);
+    void loadSavedData();
   });
   useEffect(() => onUserChange(userId), [userId]);
 

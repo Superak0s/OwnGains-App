@@ -93,6 +93,17 @@ describe("getCycleDuration", () => {
     ).toBe(4);
   });
 
+  it("counts local days when the start is a timestamp and the end a bare date", () => {
+    // A period started at 09:00 in Los Angeles is stored as 17:00Z.
+    const start = "2026-11-25T17:00:00.000Z";
+    expect(
+      getCycleDuration({ cycleStart: start, cycleEnd: "2026-11-29" } as MenstrualEntry),
+    ).toBe(5);
+    expect(
+      getCycleDuration({ cycleStart: start, cycleEnd: "2026-11-25" } as MenstrualEntry),
+    ).toBe(1);
+  });
+
   it("falls back while the period is still open or the dates are unusable", () => {
     expect(getCycleDuration({ cycleStart: "2024-03-01" } as MenstrualEntry)).toBe(5);
     expect(getCycleDuration({} as MenstrualEntry, 7)).toBe(7);

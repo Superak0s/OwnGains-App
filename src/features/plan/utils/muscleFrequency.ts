@@ -23,8 +23,8 @@ const exercisesOf = (
   split: string | null,
 ): ProgramExercise[] => {
   const splits = day.split ?? {};
-  const chosen = split && splits[split] ? splits[split] : undefined;
-  if (chosen) return chosen.exercises ?? [];
+  // A day without the viewed split is a rest day for it.
+  if (split && Object.keys(splits).length > 0) return splits[split]?.exercises ?? [];
   const first = Object.values(splits)[0];
   return first?.exercises ?? day.exercises ?? [];
 };

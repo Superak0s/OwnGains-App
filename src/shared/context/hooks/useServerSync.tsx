@@ -45,6 +45,8 @@ interface UseServerSyncOptions {
    * closed for 30+ minutes).
    */
   clearActiveWorkout: () => Promise<void>;
+  /** True while a set write waits in the sync queue, so the server's copy of that set is older than this device's. */
+  hasQueuedSets?: boolean;
   workoutApi?: WorkoutApi;
   programApi?: ProgramApi;
 }
@@ -96,9 +98,12 @@ export const useServerSync = ({
   saveToStorage,
   STORAGE_KEYS,
   clearActiveWorkout,
+  hasQueuedSets = false,
   workoutApi = defaultWorkoutApi,
   programApi = defaultProgramApi,
 }: UseServerSyncOptions): UseServerSyncReturn => {
+  const hasQueuedSetsRef = useRef(hasQueuedSets);
+  hasQueuedSetsRef.current = hasQueuedSets;
   // syncFromServer awaits a network round-trip (programApi.fetchSavedProgram)
   // before it merges and calls setWorkoutData. If local state changes while
   // that request is in flight (e.g. the user inserts/starts a template),
@@ -171,7 +176,8 @@ export const useServerSync = ({
       if (latestWorkoutData && (await isProgramDirty(userId))) {
         try {
           await programApi.saveProgram(latestWorkoutData);
-          await clearProgramDirty(userId);
+          // An edit made during the push isn't in the pushed copy, so the next sync must push again.
+          if (workoutDataRef.current === latestWorkoutData) await clearProgramDirty(userId);
         } catch (err) {
           log.warn("sync.program_push_failed", {
             reason: (err as Error).message,
@@ -336,7 +342,10 @@ export const useServerSync = ({
 
           newCompletedDays[dayNumber] ??= {};
           newCompletedDays[dayNumber][exerciseIndex] ??= {};
-          newCompletedDays[dayNumber][exerciseIndex][setIndex] ??= localSet;
+          // A queued edit of a synced set has not replaced the server's row yet.
+          if (hasQueuedSetsRef.current)
+            newCompletedDays[dayNumber][exerciseIndex][setIndex] = localSet;
+          else newCompletedDays[dayNumber][exerciseIndex][setIndex] ??= localSet;
         }
       }
     }

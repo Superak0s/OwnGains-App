@@ -153,6 +153,32 @@ describe("useSessionOperations untimed session", () => {
     );
   });
 
+  it("clears a leftover untimed flag when a timed workout starts", async () => {
+    startSession.mockResolvedValue(7);
+    const { ops, options } = await render({
+      workoutStartTime: null,
+      currentSessionId: null,
+      untimedSession: false,
+    });
+
+    await act(async () => {
+      await ops.startWorkout(false);
+    });
+
+    expect(options.removeFromStorage).toHaveBeenCalledWith(STORAGE_KEYS.UNTIMED_SESSION, "user-1");
+  });
+
+  it("ends an auto-ended stale workout at its last set, not at the time it was noticed", async () => {
+    endSession.mockResolvedValue(undefined);
+    const { ops } = await render({ untimedSession: false });
+
+    await act(async () => {
+      await ops.endWorkout(true);
+    });
+
+    expect(endSession).toHaveBeenCalledWith("42", "2026-10-14T09:30:00.000", expect.any(String), undefined);
+  });
+
   it("starts the session on the picked date", async () => {
     startSession.mockResolvedValue(7);
     const { ops } = await render({

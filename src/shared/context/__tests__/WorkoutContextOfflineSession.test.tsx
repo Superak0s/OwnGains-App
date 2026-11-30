@@ -160,6 +160,26 @@ describe("WorkoutProvider restoring a workout", () => {
     expect(ctx.current!.workoutStartTime).toBeNull()
     expect(await loadFromStorage(STORAGE_KEYS.WORKOUT_START_TIME, "u1")).toBeNull()
   })
+
+  it("drops the dropped session's untimed flag, day override and note so the next workout doesn't inherit them", async () => {
+    await act(async () => {
+      root?.unmount()
+    })
+    await saveToStorage(STORAGE_KEYS.WORKOUT_START_TIME, new Date().toISOString(), "u1")
+    await saveToStorage(STORAGE_KEYS.UNTIMED_SESSION, true, "u1")
+    await saveToStorage(STORAGE_KEYS.SESSION_DAY_OVERRIDE, { dayNumber: 2, split: "A", carried: [] }, "u1")
+    await saveToStorage(STORAGE_KEYS.WORKOUT_NOTE, "old note", "u1")
+    await act(async () => {
+      root = create(
+        <WorkoutProvider>
+          <Probe />
+        </WorkoutProvider>,
+      )
+    })
+    expect(await loadFromStorage(STORAGE_KEYS.UNTIMED_SESSION, "u1")).toBeNull()
+    expect(await loadFromStorage(STORAGE_KEYS.SESSION_DAY_OVERRIDE, "u1")).toBeNull()
+    expect(await loadFromStorage(STORAGE_KEYS.WORKOUT_NOTE, "u1")).toBeNull()
+  })
 })
 
 describe("WorkoutProvider socket reconnect", () => {

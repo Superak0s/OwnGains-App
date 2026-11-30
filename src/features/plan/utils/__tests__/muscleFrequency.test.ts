@@ -67,6 +67,12 @@ describe("muscleFrequency", () => {
     expect(scoreOf({ days }, "chest")).toBe(21);
   });
 
+  it("leaves out a day that has only another split", () => {
+    const bench = { name: "Bench", exerciseId: "Barbell_Bench_Press_-_Medium_Grip", sets: 4 };
+    const otherSplitDay = { ...day(2, [bench]), split: { You: day(2, [bench]).split.Me } };
+    expect(scoreOf({ days: [day(1, [bench]), otherSplitDay] }, "chest")).toBe(4);
+  });
+
   it("returns nothing for an empty program", () => {
     expect(muscleFrequency(null)).toEqual([]);
   });

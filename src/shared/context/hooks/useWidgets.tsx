@@ -176,7 +176,7 @@ export function useWidgets<T extends string>(
         id: generateId("widget"),
         type,
         size: def.defaultSize,
-        order: current.length,
+        order: current.reduce((max, w) => Math.max(max, w.order + 1), 0),
       }
 
       await persist([...current, instance])

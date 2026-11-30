@@ -90,6 +90,14 @@ describe("useWidgets", () => {
     ]);
   });
 
+  it("adds a widget after the last one when stored orders have gaps", async () => {
+    const board = await mount([inst("1", "a", 0), inst("2", "c", 10)]);
+    await act(async () => {
+      await board.current!.addWidget("b");
+    });
+    expect(board.current!.widgets.map((w) => w.type)).toEqual(["a", "c", "b"]);
+  });
+
   it("renumbers the order after a remove or reorder", async () => {
     const board = await mount([inst("1", "a", 0), inst("2", "b", 1), inst("3", "c", 2)]);
     await act(async () => {

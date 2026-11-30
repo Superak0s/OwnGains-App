@@ -1,7 +1,6 @@
 import * as FileSystem from "expo-file-system/legacy";
 import { trackSpan } from "@shared/services/crashReporting";
 import {
-  clearUserData,
   exportAll,
   getStorageItem,
   importAll,
@@ -230,24 +229,48 @@ export const isDeviceBackup = (value: unknown): value is DeviceBackup =>
   (value as DeviceBackup).format === BACKUP_FORMAT &&
   typeof (value as DeviceBackup).kv === "object";
 
-/** Resolves the number of photos the backup was exported without, if any. */
+/** Moves every `_user_<from>` key and collection to `_user_<to>`. */
+const reassignUser = (
+  { kv, records }: StorageSnapshot,
+  from: string,
+  to: string,
+): StorageSnapshot => {
+  const suffix = `_user_${from}`;
+  const rename = (key: string) =>
+    key.endsWith(suffix) ? `${key.slice(0, -suffix.length)}_user_${to}` : key;
+  return {
+    kv: Object.fromEntries(Object.entries(kv).map(([k, v]) => [rename(k), v])),
+    records: Object.fromEntries(
+      Object.entries(records).map(([c, rows]) => [rename(c), rows]),
+    ),
+  };
+};
+
+/**
+ * Resolves the number of photos the backup was exported without, if any.
+ *
+ * @param currentUserId - the signed-in account. A per-user backup is restored
+ * into it, so one exported online can be restored into the offline profile.
+ */
 export const restoreDeviceBackup = async (
   backup: DeviceBackup,
   mode: ImportMode = "replace",
+  currentUserId?: string,
 ): Promise<{ photosOmitted: number }> => {
   if (backup.version > BACKUP_VERSION) {
     throw new Error(
       "This backup was made by a newer version of OwnGains. Update the app and try again.",
     );
   }
-  // Built before anything is cleared, so a malformed backup fails while the
-  // user's existing data is still in place.
-  const snapshot = repointSnapshot(backup);
+  const backupUser = typeof backup.userId === "string" ? backup.userId : undefined;
+  const targetUser = backupUser !== undefined ? (currentUserId ?? backupUser) : undefined;
+  let snapshot = repointSnapshot(backup);
+  if (backupUser !== undefined && targetUser !== backupUser)
+    snapshot = reassignUser(snapshot, backupUser, targetUser!);
   await writePhotos(backup.photos ?? {});
   // A per-user backup replaces only that user's rows, never other profiles'.
-  if (mode === "replace" && typeof backup.userId === "string") {
-    await clearUserData(backup.userId);
-    await importAll(snapshot, "merge");
+  if (mode === "replace" && targetUser !== undefined) {
+    await importAll(snapshot, "merge", targetUser);
   } else {
     // A full replace wipes every row, and the device's own settings must outlive it.
     if (mode === "replace")

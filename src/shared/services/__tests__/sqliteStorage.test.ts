@@ -153,6 +153,20 @@ describe("sqliteStorage queues", () => {
   });
 });
 
+describe("sqliteStorage per-user import", () => {
+  it("clears one user's rows inside the import transaction", async () => {
+    const { storage, main, txn } = loadStorage();
+
+    await storage.importAll({ kv: { "@g_user_7": "1" }, records: {} }, "merge", "7");
+
+    expect(txn.runAsync).toHaveBeenCalledWith(
+      "DELETE FROM kv_store WHERE substr(key, -length(?)) = ?",
+      ["_user_7", "_user_7"],
+    );
+    expect(main.runSync).not.toHaveBeenCalled();
+  });
+});
+
 describe("sqliteStorage record batches", () => {
   it("replaces a collection with its delete and inserts in one transaction", async () => {
     const { storage, main } = loadStorage();

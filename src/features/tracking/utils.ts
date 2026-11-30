@@ -65,10 +65,12 @@ export function buildLocalISOForDate(date: Date, timeStr = "09:00"): string {
 const MONTHS_TO_PREDICT = 12;
 
 // cycleEnd is the last day of the period, so the duration counts both ends.
+// cycleStart is a local-time ISO stamp and cycleEnd a bare date, so both are
+// compared as local calendar days.
 export function getCycleDuration(entry: MenstrualEntry, fallback: number = 5): number {
-  const start = parseDate(entry.cycleStart)?.getTime();
-  const end = parseDate(entry.cycleEnd)?.getTime();
-  if (start == null || end == null) return fallback;
+  const start = Date.parse(isoToLocalDateStr(entry.cycleStart));
+  const end = Date.parse(isoToLocalDateStr(entry.cycleEnd));
+  if (Number.isNaN(start) || Number.isNaN(end)) return fallback;
   const days = Math.round((end - start) / 86400000) + 1;
   return days > 0 ? days : fallback;
 }

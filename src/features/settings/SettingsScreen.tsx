@@ -1211,7 +1211,12 @@ ${photoNote} ${safetyNote}`,
     try {
       const { photosOmitted } = await trackSpan(
         "backup.restore",
-        () => restoreDeviceBackup(backup, mode),
+        () =>
+          restoreDeviceBackup(
+            backup,
+            mode,
+            user?.id == null ? undefined : String(user.id),
+          ),
         { restore_mode: mode },
       );
       trackFeature("backup", "restore", { restore_mode: mode });

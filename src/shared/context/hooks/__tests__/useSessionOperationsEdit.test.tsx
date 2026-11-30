@@ -236,3 +236,27 @@ describe("useSessionOperations unsaved set", () => {
     expect(saved).toBe(false);
   });
 });
+
+describe("useSessionOperations deleting a logged set", () => {
+  it("deletes a set of the live session on the server", async () => {
+    deleteSet.mockResolvedValue(undefined);
+    const { ops } = await render({});
+
+    await act(async () => {
+      await ops.deleteSetDetails(1, 0, 0);
+    });
+
+    expect(deleteSet).toHaveBeenCalledWith("42", "Bench Press", 0);
+  });
+
+  it("removes a set kept from an earlier session of this day locally, not from the live session", async () => {
+    const { ops, options } = await render({ workoutStartTime: "2026-10-15T09:00:00.000" });
+
+    await act(async () => {
+      await ops.deleteSetDetails(1, 0, 0);
+    });
+
+    expect(deleteSet).not.toHaveBeenCalled();
+    expect(options.setCompletedDays).toHaveBeenCalledWith({});
+  });
+});

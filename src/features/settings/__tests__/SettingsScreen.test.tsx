@@ -322,7 +322,7 @@ describe("Restore Data", () => {
     await press("Replace")
 
     expect(await screen.findByText("Restore Failed")).toBeTruthy()
-    expect(restore).toHaveBeenCalledWith(expect.objectContaining({ format: "owngains-backup" }), "replace")
+    expect(restore).toHaveBeenCalledWith(expect.objectContaining({ format: "owngains-backup" }), "replace", "u1")
     expect(screen.queryByText("Backup Restored")).toBeNull()
   })
 })

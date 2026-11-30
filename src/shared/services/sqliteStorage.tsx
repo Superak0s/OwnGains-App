@@ -261,12 +261,14 @@ export type ImportMode = "replace" | "merge";
  * with exactly the snapshot. `merge` keeps what is already here and lets the
  * snapshot's rows win on collisions, which can resurrect records the user
  * deleted after taking the backup. That is the trade the user accepts when
- * choosing it. Runs as one transaction so a failure can't leave the wipe
+ * choosing it. `clearUserId` drops that one account's rows first, in the same
+ * transaction. Runs as one transaction so a failure can't leave the wipe
  * committed without the restore.
  */
 export const importAll = (
   snapshot: StorageSnapshot,
   mode: ImportMode = "replace",
+  clearUserId?: string,
 ): Promise<void> =>
   serializeRecordWrite(async () => {
     try {
@@ -278,6 +280,16 @@ export const importAll = (
         if (mode === "replace") {
           await txn.runAsync("DELETE FROM kv_store");
           await txn.runAsync("DELETE FROM kv_records");
+        } else if (clearUserId !== undefined) {
+          const suffix = `_user_${clearUserId}`;
+          await txn.runAsync(
+            "DELETE FROM kv_store WHERE substr(key, -length(?)) = ?",
+            [suffix, suffix],
+          );
+          await txn.runAsync(
+            "DELETE FROM kv_records WHERE substr(collection, -length(?)) = ?",
+            [suffix, suffix],
+          );
         }
         await runPrepared(txn, upsertKvSql, Object.entries(snapshot.kv ?? {}));
         await runPrepared(txn, upsertRecordSql, recordRows);

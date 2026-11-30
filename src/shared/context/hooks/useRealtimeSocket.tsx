@@ -296,10 +296,10 @@ export function useRealtimeSocket({
       // uses 1000, and reconnecting would undo what the caller just asked for.
       if (e.code === 1000) return
 
-      // Don't retry on auth failures or other client errors. Remember
-      // this token so nothing else (AppState, effects) re-triggers a
-      // pointless reconnect loop with the same bad token.
-      if (e.code && e.code >= 4000 && e.code < 4100) {
+      // Only 4001 rejects the token. The server's 4002 (auth lookup failed) and
+      // 4008 (rate limit) are transient and back off like any other close.
+      // A rejected token is remembered so AppState and effects don't retry it.
+      if (e.code === 4001) {
         // The socket expired on a token older than the one in hand (the close
         // beat the `auth.refreshed` ack), so the newer one deserves a fresh handshake.
         if (serverTokenRef.current !== tokenRef.current) {

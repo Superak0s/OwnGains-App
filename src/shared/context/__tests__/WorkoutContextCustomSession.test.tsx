@@ -96,6 +96,38 @@ afterEach(async () => {
   jest.restoreAllMocks()
 })
 
+describe("WorkoutProvider session moved to another day", () => {
+  it("renames and sets the machine of an exercise carried over from the previous day", async () => {
+    await act(async () => {
+      root?.unmount()
+    })
+    const carried = { ...program.days[0].split.A.exercises[0], name: "Cable Fly" }
+    await saveToStorage(STORAGE_KEYS.CURRENT_DAY, "2", "u1")
+    await saveToStorage(STORAGE_KEYS.WORKOUT_START_TIME, new Date().toISOString(), "u1")
+    await saveToStorage(STORAGE_KEYS.CURRENT_SESSION_ID, "42", "u1")
+    await saveToStorage(STORAGE_KEYS.SESSION_DAY_OVERRIDE, { dayNumber: 2, split: "A", carried: [carried], minSets: {} }, "u1")
+    await act(async () => {
+      root = create(
+        <WorkoutProvider>
+          <Probe />
+        </WorkoutProvider>,
+      )
+    })
+
+    await act(async () => {
+      await ctx.current!.updateExerciseName(2, "A", 1, "Pec Deck")
+    })
+    await act(async () => {
+      await ctx.current!.updateExerciseMachines(2, "A", 1, { selectedMachine: "Station 3" })
+    })
+
+    const day = ctx.current!.sessionWorkoutData!.days.find((d) => d.dayNumber === 2)
+    expect(day?.split.A.exercises.map((e) => e.name)).toEqual(["Row", "Pec Deck"])
+    expect(day?.split.A.exercises[1].selectedMachine).toBe("Station 3")
+    expect(ctx.current!.workoutData).toEqual(program)
+  })
+})
+
 describe("WorkoutProvider custom session", () => {
   it("logs exercises added to an empty workout on a session-only day, leaving the program untouched", async () => {
     mockWorkoutApi.startSession.mockResolvedValue(42)

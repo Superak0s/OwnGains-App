@@ -72,16 +72,23 @@ type Control = {
   getPendingSyncs: () => PendingSync[];
   getIsSyncing: () => boolean;
   getDroppedSyncs: () => { type: string; reason: string }[];
+  removePendingSyncs: (match: (sync: PendingSync) => boolean) => Promise<number>;
 };
 
 function Harness({
   initialSyncs,
   controlRef,
   userId = "u1",
+  currentSessionId = null,
+  setCurrentSessionId = () => {},
+  saveToStorage = jest.fn().mockResolvedValue(true),
 }: {
   initialSyncs: PendingSync[];
   controlRef: React.MutableRefObject<Control | null>;
   userId?: string;
+  currentSessionId?: string | null;
+  setCurrentSessionId?: (id: string | null) => void;
+  saveToStorage?: jest.Mock;
 }) {
   const [pendingSyncs, setPendingSyncs] = useState(initialSyncs);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -90,10 +97,10 @@ function Harness({
     setPendingSyncs,
     isSyncing,
     setIsSyncing,
-    currentSessionId: null,
-    setCurrentSessionId: () => {},
+    currentSessionId,
+    setCurrentSessionId,
     userId,
-    saveToStorage: jest.fn().mockResolvedValue(true),
+    saveToStorage,
     STORAGE_KEYS: { PENDING_SYNCS: "pending", CURRENT_SESSION_ID: "session" },
     useManualTime: true,
   });
@@ -104,6 +111,7 @@ function Harness({
     getPendingSyncs: () => pendingSyncs,
     getIsSyncing: () => isSyncing,
     getDroppedSyncs: () => sync.droppedSyncs,
+    removePendingSyncs: sync.removePendingSyncs,
   };
   return null;
 }
@@ -426,6 +434,73 @@ describe("useSyncManager local-to-server ID remapping on replay", () => {
     }, expect.any(String));
     expect(endSession).toHaveBeenCalledWith("999", "t3", expect.any(String), undefined);
     expect(controlRef.current!.getPendingSyncs()).toHaveLength(0);
+  });
+
+  it("removes a queued set by its server session ID once its local start has replayed", async () => {
+    startSession.mockResolvedValue(999);
+    recordSet.mockClear().mockResolvedValue(undefined);
+    const controlRef: React.MutableRefObject<Control | null> = { current: null };
+    // Fires right after the start replays, the window where a user's delete still sees local_1 in the queue.
+    const saveToStorage = jest.fn(async () => {
+      await controlRef.current!.removePendingSyncs(
+        (s) => s.type === "recordSet" && String(s.data.sessionId) === "999",
+      );
+      return true;
+    });
+    act(() => {
+      create(
+        <Harness
+          initialSyncs={[localStart("local_1", "t1"), localSet("local_1", "t2")]}
+          controlRef={controlRef}
+          currentSessionId="local_1"
+          saveToStorage={saveToStorage}
+        />,
+      );
+    });
+
+    await act(async () => {
+      await controlRef.current!.syncPendingData();
+    });
+
+    expect(recordSet).not.toHaveBeenCalled();
+    expect(controlRef.current!.getPendingSyncs()).toHaveLength(0);
+  });
+
+  it("does not bring back a session the user ended while its start was replaying", async () => {
+    const controlRef: React.MutableRefObject<Control | null> = { current: null };
+    const setCurrentSessionId = jest.fn();
+    const live: { set?: (id: string | null) => void } = {};
+    function Live() {
+      const [id, setId] = useState<string | null>("local_1");
+      live.set = setId;
+      return (
+        <Harness
+          initialSyncs={[localStart("local_1", "t1")]}
+          controlRef={controlRef}
+          currentSessionId={id}
+          setCurrentSessionId={setCurrentSessionId}
+        />
+      );
+    }
+    let resolveStart!: (id: number) => void;
+    startSession.mockImplementation(() => new Promise((r) => (resolveStart = r)));
+    act(() => {
+      create(<Live />);
+    });
+
+    let run!: Promise<void>;
+    act(() => {
+      run = controlRef.current!.syncPendingData();
+    });
+    await act(async () => {
+      live.set!(null);
+    });
+    await act(async () => {
+      resolveStart(999);
+      await run;
+    });
+
+    expect(setCurrentSessionId).not.toHaveBeenCalled();
   });
 
   it("remaps a queued day change to the server ID of the session it moved", async () => {

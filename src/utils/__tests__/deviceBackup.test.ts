@@ -48,7 +48,16 @@ jest.mock("@shared/services/sqliteStorage", () => ({
       ),
     };
   }),
-  importAll: jest.fn(async (s: Snapshot, mode = "replace") => {
+  importAll: jest.fn(async (s: Snapshot, mode = "replace", clearUserId?: string) => {
+    if (clearUserId !== undefined) {
+      const keep = ([key]: [string, unknown]) => !key.endsWith(`_user_${clearUserId}`);
+      store.snapshot = {
+        kv: Object.fromEntries(Object.entries(store.snapshot.kv).filter(keep)),
+        records: Object.fromEntries(
+          Object.entries(store.snapshot.records).filter(keep),
+        ),
+      };
+    }
     if (mode === "replace") {
       store.snapshot = s;
       return;
@@ -245,6 +254,49 @@ describe("deviceBackup", () => {
     await restoreDeviceBackup(backup, "replace");
     expect(store.snapshot.kv).toEqual({ "@y_user_7": "ok" });
     expect(store.snapshot.records.sessions_user_7).toEqual([]);
+  });
+
+  it("keeps the user's data when the import itself fails", async () => {
+    const storage = jest.requireMock("@shared/services/sqliteStorage");
+    store.snapshot = { kv: { "@w_user_7": "keep-me" }, records: {} };
+    storage.importAll.mockRejectedValueOnce(new Error("disk full"));
+    const backup: DeviceBackup = {
+      format: "owngains-backup",
+      version: 1,
+      exportedAt: "2026-01-01T00:00:00.000Z",
+      userId: "7",
+      kv: { "@w_user_7": "from-backup" },
+      records: {},
+      photos: {},
+    };
+
+    await expect(restoreDeviceBackup(backup, "replace")).rejects.toThrow("disk full");
+    expect(store.snapshot.kv).toEqual({ "@w_user_7": "keep-me" });
+  });
+
+  it("restores another account's backup into the signed-in account", async () => {
+    store.snapshot = {
+      kv: { goal_user_local: "old", goal_user_42: "server-copy" },
+      records: { notes_user_local: [{ id: "o", sortKey: "1", value: "old" }] },
+    };
+    const backup: DeviceBackup = {
+      format: "owngains-backup",
+      version: 1,
+      exportedAt: "2026-01-01T00:00:00.000Z",
+      userId: "42",
+      kv: { goal_user_42: "3000" },
+      records: { notes_user_42: [{ id: "n", sortKey: "1", value: "new" }] },
+      photos: {},
+    };
+
+    await restoreDeviceBackup(backup, "replace", "local");
+    expect(store.snapshot.kv).toEqual({
+      goal_user_42: "server-copy",
+      goal_user_local: "3000",
+    });
+    expect(store.snapshot.records).toEqual({
+      notes_user_local: [{ id: "n", sortKey: "1", value: "new" }],
+    });
   });
 
   it("never writes a backup photo outside the photo folder", async () => {

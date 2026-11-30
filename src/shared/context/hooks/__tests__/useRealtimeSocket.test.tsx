@@ -243,6 +243,25 @@ describe("useRealtimeSocket", () => {
     }
   });
 
+  it.each([
+    [4002, "Server error during auth"],
+    [4008, "Rate limit exceeded"],
+  ])("backs off and retries after a transient %i close instead of rejecting the token", async (code, reason) => {
+    jest.useFakeTimers();
+    try {
+      await mount({ token: "t1" });
+      const [ws] = FakeSocket.instances;
+      act(() => ws.open());
+      act(() => ws.close(code, reason));
+
+      expect(seen.current?.authError).toBe(false);
+      act(() => jest.advanceTimersByTime(60_000));
+      expect(FakeSocket.instances.length).toBeGreaterThan(1);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it("signals a reconnect once the server accepts a reopened socket, but not on the first connect", async () => {
     jest.useFakeTimers();
     try {

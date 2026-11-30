@@ -182,3 +182,41 @@ it("doesn't overwrite a program edited while the server copy was being fetched",
 
   expect(setWorkoutData).not.toHaveBeenCalled();
 });
+
+it("keeps a set edit that is still queued instead of showing the server's older value", async () => {
+  const setCompleted = jest.fn();
+  let sync!: () => Promise<unknown>;
+  const edited = { weight: 105, reps: 5, completedAt: session.setTimings[0].endTime };
+
+  function Harness() {
+    ({ syncFromServer: sync } = useServerSync({
+      userId: "u1",
+      selectedSplit: "push",
+      workoutData: program,
+      setWorkoutData: jest.fn(),
+      completedDays: { 1: { 0: { 0: edited } } } as unknown as CompletedDays,
+      lockedDays: {},
+      setCompletedDays: setCompleted,
+      setLockedDays: jest.fn(),
+      currentSessionId: null,
+      unlockedOverrides: {},
+      saveToStorage: jest.fn().mockResolvedValue(true),
+      STORAGE_KEYS,
+      clearActiveWorkout: jest.fn(),
+      hasQueuedSets: true,
+      workoutApi: workoutApi as never,
+      programApi: programApi as never,
+    }));
+    return null;
+  }
+
+  await act(async () => {
+    create(<Harness />);
+  });
+  await act(async () => {
+    await sync();
+  });
+
+  const shown = (setCompleted.mock.calls as [CompletedDays][]).map(([d]) => d[1][0][0].weight);
+  expect(shown.every((w) => w === 105)).toBe(true);
+});

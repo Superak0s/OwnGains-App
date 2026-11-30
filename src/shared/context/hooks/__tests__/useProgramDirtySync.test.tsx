@@ -126,3 +126,25 @@ describe("program edited while the server was unreachable", () => {
     expect(firstExercise(hooks.data)).toBe("Machine Press")
   })
 })
+
+describe("program edited while its dirty copy was being pushed", () => {
+  it("keeps the program dirty so the next sync pushes the newer edit too", async () => {
+    let finishPush!: () => void
+    programApi.saveProgram.mockImplementation(() => new Promise<void>((r) => (finishPush = r)))
+    programApi.renameExercise.mockResolvedValue(undefined)
+
+    let sync!: Promise<unknown>
+    await act(async () => {
+      sync = hooks.sync!.syncFromServer()
+    })
+    await act(async () => {
+      await hooks.ops!.updateExerciseName(1, "A", 0, "Cable Press")
+    })
+    await act(async () => {
+      finishPush()
+      await sync
+    })
+
+    expect(await isProgramDirty("u1")).toBe(true)
+  })
+})

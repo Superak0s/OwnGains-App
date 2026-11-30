@@ -71,7 +71,7 @@ function MenstrualHistoryList({
         const startIso = c.cycleStart;
         const startDateLabel = formatDateLabel(startIso);
         const stillOngoing = i === 0 && isOnPeriod;
-        const durationLabel = `${getCycleDuration(c)} days`;
+        const durationLabel = `${getCycleDuration(c, prefs.periodLengthDays || 5)} days`;
         const phase =
           i === 0
             ? getCyclePhaseLabel(

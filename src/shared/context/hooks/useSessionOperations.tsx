@@ -328,6 +328,8 @@ export const useSessionOperations = ({
       if (untimed && STORAGE_KEYS.UNTIMED_SESSION) {
         await saveToStorage(STORAGE_KEYS.UNTIMED_SESSION, true, userId);
         setUntimedSession?.(true);
+      } else if (STORAGE_KEYS.UNTIMED_SESSION) {
+        await removeFromStorage(STORAGE_KEYS.UNTIMED_SESSION, userId);
       }
 
       await updateLastActivityTime();
@@ -502,10 +504,13 @@ export const useSessionOperations = ({
       try {
         const sessionIdToEnd = currentSessionId;
         const isLocal = isLocalSessionId(sessionIdToEnd);
+        // An auto-end fires after the inactivity window, so "now" would count the idle time as training.
         const endTime =
           untimedSession && workoutStartTime
             ? workoutStartTime
-            : getLocalISOString();
+            : autoCompleted && lastSetEndTime
+              ? lastSetEndTime
+              : getLocalISOString();
         const note = STORAGE_KEYS.WORKOUT_NOTE
           ? (await loadFromStorage<string>(STORAGE_KEYS.WORKOUT_NOTE, userId))?.trim() ||
             undefined
@@ -593,6 +598,7 @@ export const useSessionOperations = ({
       currentSessionId,
       workoutStartTime,
       untimedSession,
+      lastSetEndTime,
       completedDays,
       setCompletedDays,
       saveToStorage,
@@ -843,8 +849,11 @@ export const useSessionOperations = ({
       setIndex: number,
     ): Promise<boolean> => {
       try {
-        if (!completedDays[dayNumber]?.[exerciseIndex]?.[setIndex])
-          return false;
+        const stored = completedDays[dayNumber]?.[exerciseIndex]?.[setIndex];
+        if (!stored) return false;
+        const inLiveSession =
+          !!workoutStartTime &&
+          !(new Date(stored.completedAt) < new Date(workoutStartTime));
 
         const newCompletedDays: CompletedDays = { ...completedDays };
         newCompletedDays[dayNumber] = { ...newCompletedDays[dayNumber] };
@@ -864,8 +873,8 @@ export const useSessionOperations = ({
         }
 
         // Only the live session can be addressed server-side. A set on a past
-        // day has no session id here and remains local-only.
-        if (currentSessionId && dayNumber === currentDay) {
+        // day, or kept from an earlier session of this day, has no session id here and remains local-only.
+        if (currentSessionId && dayNumber === currentDay && inLiveSession) {
           const exerciseName = workoutData?.days?.find(
             (d) => d.dayNumber === dayNumber,
           )?.split?.[selectedSplit ?? ""]?.exercises?.[exerciseIndex]?.name;
@@ -919,6 +928,7 @@ export const useSessionOperations = ({
       userId,
       STORAGE_KEYS,
       currentSessionId,
+      workoutStartTime,
       currentDay,
       workoutData,
       selectedSplit,

@@ -19,6 +19,22 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 ### Fixed
 
 - A workout interrupted while it was starting (the app closed before the server answered) no longer shows as still running days later. It is cleared the next time the app opens.
+- A normal workout no longer comes back untimed, on the wrong day or with an old note after a restart that followed an interrupted workout start.
+- Switching from online to offline mode no longer brings the online account's active workout and unsynced sets into the local profile.
+- A workout ended automatically after inactivity now ends at its last set, so its duration no longer includes the idle time.
+- Renaming an exercise, or picking its machine, now works for exercises carried over when a workout is moved to another day.
+- Deleting a set kept from an earlier workout of the same day no longer shows a false "server still has it" warning.
+- A set deleted or edited right after reconnecting no longer comes back or appears twice.
+- A program edit made while an earlier edit was syncing is no longer reverted.
+- An edited set no longer briefly shows its old weight when the app syncs before the edit is uploaded.
+- Ending a workout while it was still syncing no longer leaves a ghost active session.
+- Live features (joint sessions, watching, trainer updates) now reconnect after a brief server error or rate limit instead of staying offline for several minutes.
+- Restoring a backup with Replace no longer deletes your data when the restore fails partway.
+- A backup made in one account, online or offline, now restores into the account you are signed in to.
+- Period length is no longer a day short for users west of UTC, and a period ended on its first day counts as 1 day.
+- The menstrual history uses your period length setting for a period that was never marked over.
+- Muscle frequency no longer counts sets from another split on days that don't include the one you are viewing.
+- A widget you add now always goes to the end of the board.
 
 ### Security
 

@@ -128,6 +128,8 @@ export const useSyncManager = ({
   const localToServerIdRef = useRef(new Map<string, string>());
   const userIdRef = useRef(userId);
   userIdRef.current = userId;
+  const currentSessionIdRef = useRef(currentSessionId);
+  currentSessionIdRef.current = currentSessionId;
   const mappedUserRef = useRef(userId);
   if (mappedUserRef.current !== userId) {
     mappedUserRef.current = userId;
@@ -222,7 +224,15 @@ export const useSyncManager = ({
   const removePendingSyncs = useCallback(
     async (match: (sync: PendingSync) => boolean): Promise<number> => {
       const kept = queueRef.current.filter((sync) => {
-        if (!match(sync)) return true;
+        // A caller matches on the live session id, which is already the server's once its start replayed.
+        const mapped =
+          sync.type === "startSession"
+            ? undefined
+            : localToServerIdRef.current.get(String(sync.data.sessionId));
+        const view = mapped
+          ? ({ ...sync, data: { ...sync.data, sessionId: mapped } } as PendingSync)
+          : sync;
+        if (!match(view)) return true;
         if (sync.syncId) removedIdsRef.current.add(sync.syncId);
         return false;
       });
@@ -311,7 +321,8 @@ export const useSyncManager = ({
           // offline keeps its local id, is deferred forever by the guard in
           // processSync, and remains open on the server.
           localToServerId.set(sync.localSessionId, serverIdStr);
-          if (currentSessionId === sync.localSessionId && !switchedAccount()) {
+          // Read live: the workout may have ended while this start was in flight.
+          if (currentSessionIdRef.current === sync.localSessionId && !switchedAccount()) {
             await saveToStorage(
               STORAGE_KEYS.CURRENT_SESSION_ID,
               serverIdStr,
