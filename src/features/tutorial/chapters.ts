@@ -70,7 +70,7 @@ const chapter = (id: ChapterId, title: string, steps: Step[], onlineOnly = false
 export const CHAPTERS: Record<ChapterId, Chapter> = {
   welcome: chapter("welcome", "Welcome", [
     card("Are you a trainer?", "Turn on Trainer Mode in Settings, or with the Trainer Mode widget on Home, to see what your clients are doing: their sessions, programs and progress. The trainer tour starts from there."),
-    spot("Home", "tabbar.toggle", "Swipe the tab bar sideways for more tabs. The arrow beside it hides it when you need room.", "Swipe the tab bar sideways for more tabs. The arrow beside it hides it and brings it back."),
+    spot("Home", "tabbar.toggle", "Tap the screen name to see every screen. The right side always opens your workout.", "Tap the screen name to see every screen. The right side always opens your workout."),
   ]),
   home: chapter("home", "Home", [
     spot("Home", "home.changeDay", "Change day picks which program day you'll train next.", "Once you have a plan, Change day on the Next workout card picks the day you'll train next."),

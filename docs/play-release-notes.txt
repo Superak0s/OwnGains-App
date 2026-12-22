@@ -1,7 +1,7 @@
+• New bottom bar: tap the screen name to see every screen. The right side opens your workout.
 • Pick sore or injured muscles on a 3D body you can turn and zoom.
 • New look on every screen, with new Light and Dark colors.
 • Workout notes: add a note to the whole workout.
-• Give Feedback in Settings goes straight to the developer.
-• Machine weight steps in kg or lbs. The arrows now move 5 kg (10 lbs) by default.
-• Fixed: a failed backup restore no longer deletes your data.
-• Fixed: many workout, tracking, sync and period bugs.
+• Feedback in Settings goes straight to the developer.
+• Machine weight steps in kg or lbs. Arrows move 5 kg (10 lbs) by default.
+• Fixed: a failed backup restore no longer deletes data, and many other bugs.

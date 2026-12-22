@@ -82,9 +82,6 @@ jest.mock("@shared/context/JointSessionContext", () => ({
 jest.mock("@shared/context/AuthContext", () => ({
   useAuth: () => ({ user: { id: "me-1", username: "coach" } }),
 }));
-jest.mock("@shared/context/TabBarContext", () => ({
-  useTabBar: () => ({ isTabBarCollapsed: false }),
-}));
 jest.mock("@shared/context/ThemeContext", () => ({
   useTheme: () => ({ colors: new Proxy({}, { get: () => "#000000" }) }),
 }));

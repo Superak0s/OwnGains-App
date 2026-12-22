@@ -6,10 +6,8 @@ import { useSkinPreview } from "@shared/context/SkinPreviewContext"
 import { useAuth } from "@shared/context/AuthContext"
 import { Button, space, radius, useUi } from "@shared/components/ui"
 import { showToast } from "@shared/components/toast"
+import { SCREEN_BAR_HEIGHT } from "@shared/layout"
 import { captureUnreported, trackFeature } from "@shared/services/crashReporting"
-
-// Clears the floating tab bar so headers and tabs stay usable while the preview is explored.
-const TAB_BAR_CLEARANCE = 73 + space.md
 
 /** Floats over every screen while a skin is previewed, with the only ways out: apply or discard. */
 export default function SkinPreviewBanner(): React.ReactElement | null {
@@ -37,7 +35,7 @@ export default function SkinPreviewBanner(): React.ReactElement | null {
 
   return (
     <View
-      style={[styles.root, { bottom: insets.bottom + TAB_BAR_CLEARANCE, backgroundColor: colors.surfaceElevated, borderColor: colors.surfaceBorder }]}
+      style={[styles.root, { bottom: insets.bottom + SCREEN_BAR_HEIGHT + space.md, backgroundColor: colors.surfaceElevated, borderColor: colors.surfaceBorder }]}
       accessibilityLiveRegion='polite'
     >
       <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>

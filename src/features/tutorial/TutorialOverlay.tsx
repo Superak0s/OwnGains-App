@@ -55,7 +55,7 @@ export default function TutorialOverlay(p: Props): React.JSX.Element {
     // measureInWindow may never call back, and the race keeps the step from hanging on "pending".
     const giveUp = new Promise<null>((resolve) => setTimeout(() => resolve(null), GIVE_UP_MS));
     void Promise.race([waitForAnchor(step.anchor), giveUp]).then((r) => alive && setRect(r));
-    // Re-measured so the hole follows the tab bar sliding back in or a list scrolling.
+    // Re-measured so the hole follows a list scrolling.
     const id = setInterval(() => {
       void measureAnchor(step.anchor).then((r) => alive && r && setRect(r));
     }, 500);

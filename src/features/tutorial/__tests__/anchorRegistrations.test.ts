@@ -20,14 +20,10 @@ it("every anchor id is registered on a real control", () => {
   expect(missing).toEqual([]);
 });
 
-it("tab anchors are registered by the tab bar", () => {
-  expect(source).toContain("tutorialAnchor(`tab.${");
-});
-
 it("every spotlight in the script uses a registered id", () => {
   const known = new Set<string>(ANCHOR_IDS);
   const used = Object.values(CHAPTERS).flatMap((c) =>
     c.steps.flatMap((s) => (s.kind === "spotlight" ? [s.anchor] : [])),
   );
-  expect(used.filter((id) => !id.startsWith("tab.") && !known.has(id))).toEqual([]);
+  expect(used.filter((id) => !known.has(id))).toEqual([]);
 });

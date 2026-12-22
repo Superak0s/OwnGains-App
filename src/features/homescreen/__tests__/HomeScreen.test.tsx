@@ -2,7 +2,6 @@ import React from "react"
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native"
 import { AppState } from "react-native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
-import { TabBarProvider } from "@shared/context/TabBarContext"
 import { current, renderWithProviders } from "test-utils/renderWithProviders"
 import { workoutApi } from "@features/workout/services/index"
 import HomeScreen from "../HomeScreen"
@@ -63,9 +62,7 @@ const safeAreaMetrics = {
 
 const tree = () => (
   <SafeAreaProvider initialMetrics={safeAreaMetrics}>
-    <TabBarProvider>
-      <HomeScreen />
-    </TabBarProvider>
+    <HomeScreen />
   </SafeAreaProvider>
 )
 

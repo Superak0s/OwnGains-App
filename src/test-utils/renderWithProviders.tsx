@@ -16,7 +16,6 @@
 import React, { type ReactElement } from "react"
 import { render } from "@testing-library/react-native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
-import { TabBarProvider } from "@shared/context/TabBarContext"
 
 type Overrides = Record<string, unknown>
 
@@ -261,7 +260,7 @@ export async function renderWithProviders(ui: ReactElement, options: ProviderOpt
   current.navigation = makeNavigation()
   return render(
     <SafeAreaProvider initialMetrics={safeAreaMetrics}>
-      <TabBarProvider>{ui}</TabBarProvider>
+      {ui}
     </SafeAreaProvider>,
   )
 }

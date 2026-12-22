@@ -140,7 +140,7 @@ Every screen has a customizable widget board. Add, remove, resize, and reorder w
 A short menu with your profile at the top and one page each for Account, Workout, Appearance, Storage and Sync, Privacy and Data, and About. Actions that can't be undone sit in a Danger zone at the bottom of their page.
 
 - Account editing (name, email and a profile photo, which online mode keeps in sync across your devices and shows to your friends) and password change
-- **Tab order** (move any bottom tab earlier or later)
+- **Screen order** (move any screen earlier or later in the list)
 - Sync queue status with a manual "Sync Now"
 - Rest-time, manual-time, auto-progression, exercise-photo and PR-celebration preferences
 - Analytics comparison target, theme editor and lifetime stats
@@ -174,8 +174,8 @@ The web copies of the legal text are generated from the in-app screens: [privacy
 ### Stack
 
 - **React Native 0.88.1** + **React 19.3.0** on **Expo ~58** (New Architecture, Hermes), written in **TypeScript ~6.0**.
-- **Navigation:** React Navigation v7 (native-stack + a custom animated, collapsible bottom tab bar).
-- **State:** React Context (no Redux): `AuthContext`, `WorkoutContext`, `ThemeContext`, `TabBarContext`, `JointSessionContext`, plus custom hooks under `src/shared/context/hooks`.
+- **Navigation:** React Navigation v7 (native-stack + a docked bottom bar that shows the current screen's name and the workout, `ScreenBar`).
+- **State:** React Context (no Redux): `AuthContext`, `WorkoutContext`, `ThemeContext`, `JointSessionContext`, plus custom hooks under `src/shared/context/hooks`.
 - **Local storage:** **`expo-sqlite`** (WAL mode) behind `src/shared/services/sqliteStorage.tsx`, a key/value + record store. Plus `expo-file-system` for photos and `expo-secure-store` for auth tokens.
 - **Charts:** `react-native-gifted-charts` + `react-native-svg`, with `expo-screen-orientation` for the landscape chart view and `react-native-view-shot` for chart image export.
 - **3D body:** `expo-gl` with plain WebGL (`src/shared/components/bodyMap/`). Taps are matched to muscles in JS (`pickMuscle`).

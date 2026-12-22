@@ -1,5 +1,4 @@
 import { Dimensions } from "react-native";
-import type { TabName } from "@shared/services/tabOrder";
 
 export const ANCHOR_IDS = [
   "tabbar.toggle",
@@ -15,7 +14,7 @@ export const ANCHOR_IDS = [
   "settings.tutorial",
 ] as const;
 
-export type AnchorId = (typeof ANCHOR_IDS)[number] | `tab.${TabName}`;
+export type AnchorId = (typeof ANCHOR_IDS)[number];
 
 export interface AnchorRect {
   x: number;

@@ -1,8 +1,7 @@
 export const SCREEN_PADDING = {
   paddingHorizontal: 10,
   paddingTop: 10,
-  // Clears the floating tab bar.
-  paddingBottom: 70,
+  paddingBottom: 16,
 } as const;
 
 /** Without the bottom inset. */

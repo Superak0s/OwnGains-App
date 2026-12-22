@@ -2163,10 +2163,10 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         }}
       />
       <SettingsRow
-        label="Tab order"
-        description="Rearrange the screens in the bottom bar"
+        label="Screen order"
+        description="Rearrange the list of screens"
         onPress={() => void openTabOrder()}
-        accessibilityLabel="Reorder the bottom tabs"
+        accessibilityLabel="Reorder the list of screens"
       />
       <SettingsRow
         label="Skins"
@@ -2697,7 +2697,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       <ModalSheet
         visible={showTabOrderModal}
         onClose={() => setShowTabOrderModal(false)}
-        title="Tab order"
+        title="Screen order"
         showCancelButton={false}
         confirmText="Done"
         onConfirm={() => setShowTabOrderModal(false)}
@@ -2974,7 +2974,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
     appearance: {
       title: "Appearance",
       icon: "palette",
-      summary: "Theme, body outlines, tab order and skins",
+      summary: "Theme, body outlines, screen order and skins",
       render: renderAppearancePage,
     },
     storage: {

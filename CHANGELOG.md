@@ -15,6 +15,7 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 
 ### Changed
 
+- A new bottom bar replaces the scrolling tabs. Tap the screen name to see every screen. The right side always opens your workout, and shows its time and your rest while one is running. Tab order in Settings is now called Screen order, and yours is kept.
 - New look on every screen: one set of text sizes, flatter lists, plain line icons in place of emoji, and fewer boxes, shadows and colored stripes. Layouts and your widgets stay where you put them. Set tiles on the Workout screen show the weight and reps you logged. Charts and calendars fit their cards, and muscle names are capitalized everywhere.
 - The Light and Dark themes have new colors: chalk grey with a petrol accent, and a dark green-grey with a pale teal accent. Other themes and themes you made keep their colors.
 - Supplement reminders, alarms and the inactive workout notice no longer have an emoji in their title.

@@ -2,9 +2,6 @@ jest.mock("@shared/services/sqliteStorage", () => require("test-utils/memorySqli
 jest.mock("@shared/context/ThemeContext", () => ({
   useTheme: () => ({ colors: new Proxy({}, { get: () => "#000000" }) }),
 }));
-jest.mock("@shared/context/TabBarContext", () => ({
-  useTabBar: () => ({ isTabBarCollapsed: false, setIsTabBarCollapsed: jest.fn() }),
-}));
 const mockAlert = jest.fn();
 jest.mock("@shared/components/CustomAlert", () => ({
   useAlert: () => ({ alert: mockAlert, AlertComponent: null }),

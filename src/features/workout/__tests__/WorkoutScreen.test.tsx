@@ -12,7 +12,6 @@ import { renderWithProviders, current } from "test-utils/renderWithProviders"
 import { program, noPlanSelected, programWithEmptyDay, traineeWithNoProgram } from "test-utils/fixtures"
 import type { SetDetail } from "@shared/types"
 import { SafeAreaProvider } from "react-native-safe-area-context"
-import { TabBarProvider } from "@shared/context/TabBarContext"
 import WorkoutScreen from "../WorkoutScreen"
 
 const press = async (label: string | RegExp) => fireEvent.press(await screen.findByRole("button", { name: label }))
@@ -269,9 +268,7 @@ describe("adding a set", () => {
     current.workout = { ...current.workout, workoutData: benchFour, sessionWorkoutData: benchFour }
     view.rerender(
       <SafeAreaProvider initialMetrics={{ frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }}>
-        <TabBarProvider>
-          <WorkoutScreen />
-        </TabBarProvider>
+        <WorkoutScreen />
       </SafeAreaProvider>,
     )
 

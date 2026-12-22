@@ -21,28 +21,22 @@ import {
   useNavigationContainerRef,
 } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { createBottomTabNavigator, type BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { StatusBar } from "expo-status-bar";
 import {
   View,
   StyleSheet,
   Platform,
   TouchableOpacity,
-  Animated,
   ActivityIndicator,
   PanResponder,
-  ScrollView,
   AppState,
   Dimensions,
   type AppStateStatus,
-  type ScrollViewInstance,
 } from "react-native";
 import { Text } from "./src/shared/components/Text";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from "react-native-safe-area-context";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AuthProvider, useAuth } from "./src/shared/context/AuthContext";
 import { WorkoutProvider, useWorkoutPick } from "./src/shared/context/WorkoutContext";
 import { NavigationBar } from "expo-navigation-bar";
@@ -56,12 +50,8 @@ import {
   DEFAULT_TAB_ORDER,
   loadTabOrder,
   onTabOrderChange,
-  TAB_META,
-  TRAINER_TAB_META,
   visibleTabs,
-  tabLabel,
   type MainTabName,
-  type TabName,
 } from "./src/shared/services/tabOrder";
 import {
   effectiveRole,
@@ -69,7 +59,6 @@ import {
   onAppRoleChange,
 } from "./src/shared/services/appRole";
 import ClientsScreen from "./src/features/trainer/ClientsScreen";
-import { useTabBar, TabBarProvider } from "./src/shared/context/TabBarContext";
 import { ThemeProvider, useTheme } from "./src/shared/context/ThemeContext";
 import { SkinPreviewProvider } from "./src/shared/context/SkinPreviewContext";
 import SkinPreviewBanner from "./src/features/skins/components/SkinPreviewBanner";
@@ -84,7 +73,6 @@ import LoginScreen from "./src/features/auth/LoginScreen";
 import HomeScreen from "./src/features/homescreen/HomeScreen";
 import PrivacyConsentScreen from "./src/features/auth/PrivacyConsentScreen";
 import { TutorialProvider, useTutorialGate } from "./src/features/tutorial/TutorialContext";
-import { tutorialAnchor } from "./src/features/tutorial/anchors";
 
 function ScreenLoadingFallback(): React.JSX.Element {
   const { colors } = useTheme();
@@ -97,7 +85,7 @@ function ScreenLoadingFallback(): React.JSX.Element {
 
 /**
  * Each screen gets its own Suspense boundary so a chunk still resolving only
- * blanks that screen, leaving the tab bar and the rest of the shell interactive.
+ * blanks that screen, leaving the screen bar and the rest of the shell interactive.
  */
 function lazyScreen<P extends object>(
   loader: () => Promise<{ default: React.ComponentType<P> }>,
@@ -163,34 +151,9 @@ import { useHealthConnectSync } from "./src/features/healthConnect/importer";
 import { useTrackingShare } from "./src/features/trainer/utils/trackingShare";
 import { HydrationTileModal } from "./src/features/tracking/hydrationTiles";
 import { MessagesProvider } from "./src/features/messages/MessagesContext";
-import { Icon } from "./src/shared/components/Icon";
-import { createTabBarIcon } from "./src/shared/components/TabBarIcon";
+import { ScreenBar } from "./src/shared/components/ScreenBar";
 import { ScheduleProvider } from "./src/features/schedule/ScheduleContext";
 import { messageSender } from "./src/features/messages/push";
-
-interface CustomTabBarProps {
-  readonly state: {
-    index: number;
-    routes: Array<{ key: string; name: string }>;
-  };
-  readonly descriptors: Record<
-    string,
-    {
-      options: {
-        tabBarIcon?: (opts: { focused: boolean }) => React.ReactNode;
-        tabBarAccessibilityLabel?: string;
-      };
-    }
-  >;
-  readonly navigation: {
-    emit: (opts: {
-      type: string;
-      target: string;
-      canPreventDefault: boolean;
-    }) => { defaultPrevented: boolean };
-    navigate: (name: string) => void;
-  };
-}
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -248,158 +211,9 @@ const showNavBarTemporarily = async (ms = 3000) => {
   }
 };
 
-const CustomTabBar = ({
-  state,
-  descriptors,
-  navigation,
-}: CustomTabBarProps) => {
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const scrollViewRef = useRef<ScrollViewInstance>(null);
-  const [isCollapsed, setIsCollapsed] = useState(false);
-  const slideAnim = useRef(new Animated.Value(0)).current;
-  const rotateAnim = useRef(new Animated.Value(0)).current;
-  const { isTabBarCollapsed, setIsTabBarCollapsed } = useTabBar();
-
-  useEffect(() => {
-    const activeIndex = state.index;
-    if (scrollViewRef.current) {
-      if (activeIndex >= 3) {
-        scrollViewRef.current.scrollTo({
-          x: (activeIndex - 2) * 80,
-          animated: true,
-        });
-      } else {
-        scrollViewRef.current.scrollTo({ x: 0, animated: true });
-      }
-    }
-  }, [state.index]);
-
-  const handleToggle = () => {
-    const toValue = isCollapsed ? 0 : 1;
-    Animated.parallel([
-      Animated.spring(slideAnim, {
-        toValue,
-        useNativeDriver: true,
-        tension: 50,
-        friction: 8,
-      }),
-      Animated.spring(rotateAnim, {
-        toValue,
-        useNativeDriver: true,
-        tension: 50,
-        friction: 8,
-      }),
-    ]).start();
-    const next = !isCollapsed;
-    setIsCollapsed(next);
-    setIsTabBarCollapsed(next);
-  };
-
-  // The tutorial expands the bar through context before spotlighting a tab.
-  useEffect(() => {
-    if (isCollapsed && !isTabBarCollapsed) handleToggle();
-  }, [isTabBarCollapsed]);
-
-  const tabBarTranslateX = slideAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, -400],
-  });
-  const arrowTranslateX = slideAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0, -330],
-  });
-  const rotation = rotateAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ["0deg", "180deg"],
-  });
-
-  return (
-    <View pointerEvents='box-none'>
-      <Animated.View
-        style={[
-          styles.customTabBarContainer,
-          {
-            bottom: insets.bottom,
-            backgroundColor: colors.surface,
-            borderColor: colors.surfaceBorder,
-            transform: [{ translateX: tabBarTranslateX }],
-          },
-        ]}
-      >
-        <ScrollView
-          ref={scrollViewRef}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
-          style={styles.scrollView}
-        >
-          {state.routes.map((route, index) => {
-            const { options } = descriptors[route.key];
-            const isFocused = state.index === index;
-
-            const onPress = () => {
-              const event = navigation.emit({
-                type: "tabPress",
-                target: route.key,
-                canPreventDefault: true,
-              });
-              if (!isFocused && !event.defaultPrevented)
-                navigation.navigate(route.name);
-            };
-
-            const IconComponent = options.tabBarIcon;
-            return (
-              <TouchableOpacity
-                key={route.key}
-                ref={tutorialAnchor(`tab.${route.name as TabName}`)}
-                onPress={onPress}
-                style={styles.tabButton}
-                activeOpacity={0.7}
-                accessibilityRole='tab'
-                accessibilityLabel={options.tabBarAccessibilityLabel ?? route.name}
-                accessibilityState={{ selected: isFocused }}
-              >
-                {IconComponent?.({ focused: isFocused })}
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </Animated.View>
-
-      <Animated.View
-        style={[
-          styles.toggleContainer,
-          {
-            bottom: insets.bottom + 15,
-            transform: [{ translateX: arrowTranslateX }],
-          },
-        ]}
-      >
-        <TouchableOpacity
-          style={[styles.toggleButton, { backgroundColor: colors.surface, borderColor: colors.surfaceBorder }]}
-          ref={tutorialAnchor("tabbar.toggle")}
-          onPress={handleToggle}
-          activeOpacity={0.7}
-          accessibilityRole='button'
-          accessibilityLabel={isCollapsed ? "Show tab bar" : "Hide tab bar"}
-          accessibilityState={{ expanded: !isCollapsed }}
-        >
-          <Animated.View style={{ transform: [{ rotate: rotation }] }}>
-            <Icon name="chevronLeft" color={colors.accent} />
-          </Animated.View>
-        </TouchableOpacity>
-      </Animated.View>
-    </View>
-  );
-};
-
 // Defined once at module scope instead of inline in JSX, so React Navigation
 // isn't handed a brand-new component definition on every MainTabs render.
-
-const renderCustomTabBar = (props: Record<string, unknown>) => (
-  <CustomTabBar {...(props as unknown as CustomTabBarProps)} />
-);
+const renderScreenBar = (props: BottomTabBarProps) => <ScreenBar {...props} />;
 
 // A render crash in one tab shows a retry in that tab only, instead of
 // replacing the whole app (and an in-progress workout) with the root fallback.
@@ -438,20 +252,6 @@ const TRAINER_TAB_COMPONENTS: Partial<Record<MainTabName, React.ComponentType>> 
 };
 
 const FROZEN_WHEN_BLURRED = new Set<MainTabName>(["Settings", "Analytics", "Plan"]);
-
-const TAB_ICONS = Object.fromEntries(
-  DEFAULT_TAB_ORDER.map((name) => [
-    name,
-    createTabBarIcon(TAB_META[name].icon, TAB_META[name].label, name === "Friends"),
-  ]),
-) as Record<TabName, ReturnType<typeof createTabBarIcon>>;
-
-const TRAINER_TAB_ICONS = Object.fromEntries(
-  Object.entries(TRAINER_TAB_META).map(([name, meta]) => [
-    name,
-    createTabBarIcon(meta.icon, meta.label, name === "Clients"),
-  ]),
-) as Record<keyof typeof TRAINER_TAB_META, ReturnType<typeof createTabBarIcon>>;
 
 function MainTabs() {
   const { user } = useAuth();
@@ -559,13 +359,8 @@ function MainTabs() {
       <MessagesProvider>
       <ScheduleProvider>
       <Tab.Navigator
-        screenOptions={{
-          headerShown: false,
-          tabBarActiveTintColor: colors.accent,
-          tabBarInactiveTintColor: colors.textMuted,
-          tabBarShowLabel: false,
-        }}
-        tabBar={renderCustomTabBar}
+        screenOptions={{ headerShown: false }}
+        tabBar={renderScreenBar}
       >
         {visibleTabs(appMode, tabOrder).map((name) => (
           <Tab.Screen
@@ -573,10 +368,6 @@ function MainTabs() {
             name={name}
             component={(isTrainer && TRAINER_TAB_COMPONENTS[name]) || TAB_COMPONENTS[name]}
             options={{
-              tabBarIcon: isTrainer
-                ? TRAINER_TAB_ICONS[name as keyof typeof TRAINER_TAB_ICONS]
-                : TAB_ICONS[name as TabName],
-              tabBarAccessibilityLabel: tabLabel(name, isTrainer),
               // The other tabs run effects (rest reminders, live sessions)
               // that must run while the tab is in the background.
               freezeOnBlur: FROZEN_WHEN_BLURRED.has(name),
@@ -795,16 +586,14 @@ function App() {
           <ThemeProvider>
             <SkinPreviewProvider>
               <AuthProvider>
-                <TabBarProvider>
-                  <WorkoutProvider>
-                    <ThemedNavigation>
-                      <ErrorBoundary>
-                        <AppNavigator />
-                        <SkinPreviewBanner />
-                      </ErrorBoundary>
-                    </ThemedNavigation>
-                  </WorkoutProvider>
-                </TabBarProvider>
+                <WorkoutProvider>
+                  <ThemedNavigation>
+                    <ErrorBoundary>
+                      <AppNavigator />
+                      <SkinPreviewBanner />
+                    </ErrorBoundary>
+                  </ThemedNavigation>
+                </WorkoutProvider>
               </AuthProvider>
             </SkinPreviewProvider>
           </ThemeProvider>
@@ -819,43 +608,6 @@ export default wrapRoot(App);
 const styles = StyleSheet.create({
   screenFallback: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  customTabBarContainer: {
-    position: "absolute",
-    bottom: 0,
-    left: 20,
-    height: 73,
-    width: "76%",
-    borderRadius: 14,
-    borderWidth: 1,
-    overflow: "hidden",
-  },
-  scrollView: { flex: 1 },
-  scrollContent: {
-    paddingHorizontal: 5,
-    alignItems: "center",
-    minWidth: "100%",
-  },
-  tabButton: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 5,
-  },
-  toggleContainer: {
-    position: "absolute",
-    bottom: 15,
-    right: 20,
-    zIndex: 1000,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  toggleButton: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },

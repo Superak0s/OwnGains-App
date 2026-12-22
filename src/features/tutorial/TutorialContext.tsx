@@ -2,7 +2,6 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AccessibilityInfo, BackHandler, StyleSheet, View, type GestureResponderEvent } from "react-native";
 import type { NavigationContainerRefWithCurrent } from "@react-navigation/native";
 import { useAlert } from "@shared/components/CustomAlert";
-import { useTabBar } from "@shared/context/TabBarContext";
 import { getAppModeSync, onAppModeChange, type AppMode } from "@shared/services/appMode";
 import { DEFAULT_TAB_ORDER, type TabName } from "@shared/services/tabOrder";
 import type { AnchorRect } from "./anchors";
@@ -65,7 +64,6 @@ export function TutorialProvider({
   readonly children: React.ReactNode;
 }): React.JSX.Element {
   const { alert, AlertComponent } = useAlert();
-  const { setIsTabBarCollapsed } = useTabBar();
   const [cursor, setCursor] = useState<Cursor | null>(null);
   const [intro, setIntro] = useState(false);
   const cursorRef = useRef<Cursor | null>(null);
@@ -122,17 +120,13 @@ export function TutorialProvider({
     const c = cursorRef.current;
     if (!c) return;
     const run = runRef.current;
-    const cur = run ? stepsFor(CHAPTERS[c.queue[c.chapter]], run.mode)[c.step] : null;
-    if (cur?.kind === "spotlight" && cur.advanceOn === "tap" && cur.anchor.startsWith("tab.")) {
-      goToTab(cur.anchor.slice(4) as TabName);
-    }
     const { cursor: n, completed } = advance(c, count);
     if (completed && !(CHAPTERS[completed].onlineOnly && run?.mode === "offline")) {
       void markChapterCompleted(completed);
     }
     if (n) show(n);
     else finish(true);
-  }, [count, finish, goToTab, show]);
+  }, [count, finish, show]);
 
   const confirmExit = useCallback(() => {
     alert(
@@ -172,14 +166,11 @@ export function TutorialProvider({
 
   useEffect(() => {
     if (!step) return;
-    if (step.kind === "spotlight") {
-      setIsTabBarCollapsed(false);
-      if (step.tab) goToTab(step.tab);
-    }
+    if (step.kind === "spotlight" && step.tab) goToTab(step.tab);
     AccessibilityInfo.announceForAccessibility(
       step.kind === "card" ? `${step.title}. ${step.body}` : step.caption,
     );
-  }, [step, goToTab, setIsTabBarCollapsed]);
+  }, [step, goToTab]);
 
   const runGate = useCallback(() => {
     const action = gateAction(readTutorialState(), getAppModeSync());
