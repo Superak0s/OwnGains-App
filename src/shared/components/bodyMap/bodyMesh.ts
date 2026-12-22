@@ -1,8 +1,12 @@
 import { toByteArray } from "base64-js";
 import type { RecoveryMuscleGroup } from "@shared/types";
 
-/** Floats per vertex in {@link BodyMesh.vertices}: position, normal, shade, group index. */
-export const VERTEX_FLOATS = 8;
+/**
+ * Floats per vertex in {@link BodyMesh.vertices}: position (3), normal (3), millimetres across the
+ * muscle fibres, group index, openness to light, and the distances in millimetres to the next
+ * muscle, crease and skin.
+ */
+export const VERTEX_FLOATS = 12;
 /** Middle of the body in mesh millimetres. */
 export const BODY_CENTER = [0, 781, 90] as const;
 /** Height in millimetres that fills the view at zoom 1, with some margin around the body. */
@@ -31,47 +35,44 @@ interface RawMesh {
   readonly groups: readonly (string | null)[];
   readonly counts: readonly number[];
   readonly positions: string;
+  readonly normals: string;
+  readonly fibre: string;
+  readonly surface: string;
   readonly indices: string;
-  readonly shade: string;
 }
 
 export function decodeBodyMesh(raw: RawMesh): BodyMesh {
   const positions = new Int16Array(toByteArray(raw.positions).buffer);
+  const normals = new Int8Array(toByteArray(raw.normals).buffer);
+  const fibre = new Int16Array(toByteArray(raw.fibre).buffer);
+  const surface = toByteArray(raw.surface);
   const indices = new Uint16Array(toByteArray(raw.indices).buffer);
-  const shade = toByteArray(raw.shade);
-  const vertices = new Float32Array(shade.length * VERTEX_FLOATS);
-  for (let v = 0; v < shade.length; v++) {
+  const vertices = new Float32Array(fibre.length * VERTEX_FLOATS);
+  for (let v = 0; v < fibre.length; v++) {
     const o = v * VERTEX_FLOATS;
     for (let k = 0; k < 3; k++) vertices[o + k] = positions[v * 3 + k] / 10;
-    vertices[o + 6] = shade[v] / 255;
+    // Normals are octahedral: the lower half of the sphere is folded over the upper one.
+    const a = normals[v * 2] / 127;
+    const b = normals[v * 2 + 1] / 127;
+    const z = 1 - Math.abs(a) - Math.abs(b);
+    const x = z < 0 ? (1 - Math.abs(b)) * (a < 0 ? -1 : 1) : a;
+    const y = z < 0 ? (1 - Math.abs(a)) * (b < 0 ? -1 : 1) : b;
+    const length = Math.hypot(x, y, z);
+    vertices[o + 3] = x / length;
+    vertices[o + 4] = y / length;
+    vertices[o + 5] = z / length;
+    vertices[o + 6] = fibre[v] / 100;
+    vertices[o + 8] = surface[v * 4] / 255;
+    vertices[o + 9] = surface[v * 4 + 1] / 10;
+    vertices[o + 10] = surface[v * 4 + 2] / 10;
+    vertices[o + 11] = surface[v * 4 + 3] / 4;
   }
 
   let group = 0;
   let groupEnd = raw.counts[0] * 3;
-  for (let i = 0; i < indices.length; i += 3) {
+  for (let i = 0; i < indices.length; i++) {
     while (i >= groupEnd) groupEnd += raw.counts[++group] * 3;
-    const a = indices[i] * VERTEX_FLOATS;
-    const b = indices[i + 1] * VERTEX_FLOATS;
-    const c = indices[i + 2] * VERTEX_FLOATS;
-    const ux = vertices[b] - vertices[a];
-    const uy = vertices[b + 1] - vertices[a + 1];
-    const uz = vertices[b + 2] - vertices[a + 2];
-    const vx = vertices[c] - vertices[a];
-    const vy = vertices[c + 1] - vertices[a + 1];
-    const vz = vertices[c + 2] - vertices[a + 2];
-    for (const o of [a, b, c]) {
-      vertices[o + 3] += uy * vz - uz * vy;
-      vertices[o + 4] += uz * vx - ux * vz;
-      vertices[o + 5] += ux * vy - uy * vx;
-      vertices[o + 7] = group;
-    }
-  }
-  for (let o = 0; o < vertices.length; o += VERTEX_FLOATS) {
-    // The two halves meet at x = 0, where a sideways normal would draw a visible seam.
-    if (Math.abs(vertices[o]) < 0.5) vertices[o + 3] = 0;
-    const length =
-      Math.hypot(vertices[o + 3], vertices[o + 4], vertices[o + 5]) || 1;
-    for (let k = 3; k < 6; k++) vertices[o + k] /= length;
+    vertices[indices[i] * VERTEX_FLOATS + 7] = group;
   }
   return {
     groups: raw.groups as BodyMesh["groups"],

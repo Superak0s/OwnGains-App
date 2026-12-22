@@ -1,5 +1,11 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { PixelRatio, StyleSheet, TouchableOpacity, View } from "react-native";
+import {
+  AccessibilityInfo,
+  PixelRatio,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { GLView, type ExpoWebGLRenderingContext } from "expo-gl";
 import {
   Gesture,
@@ -29,11 +35,23 @@ const RADIANS_PER_POINT = 0.011;
 const HALF_BODY = 140;
 const START_VIEW: BodyView = { yaw: -0.35, pitch: 0, zoom: 1.7, x: 0, y: HALF_BODY };
 const OUTLINE_WIDTH = 1.6;
+const BORDER_WIDTH = 1.1;
+const EDGE_FADE = 22;
+const SELECT_FADE_MS = 180;
+
+// Neighbouring muscles differ in tone. The ones in neither list keep the middle tone.
+const LIGHTER: readonly string[] = [
+  "abs_upper", "biceps", "chest_upper", "hamstrings", "lower_back", "quads", "shoulders_side", "traps",
+];
+const DARKER: readonly string[] = [
+  "abductors", "adductors", "back_upper", "neck", "obliques", "shoulders_front", "shoulders_rear", "triceps",
+];
 
 const VERTEX_SHADER = `
 attribute vec3 aPosition;
 attribute vec3 aNormal;
 attribute vec2 aData;
+attribute vec4 aSurface;
 uniform mat3 uRotation;
 uniform vec3 uCenter;
 uniform vec2 uScale;
@@ -42,26 +60,54 @@ uniform float uSide;
 uniform vec3 uColors[GROUPS];
 varying vec3 vNormal;
 varying vec3 vColor;
-varying float vId;
+varying vec4 vSurface;
+varying float vFibre;
+varying float vDepth;
 void main() {
   vec3 side = vec3(uSide, 1.0, 1.0);
   vec3 p = uRotation * (aPosition * side - uCenter);
   gl_Position = vec4(p.xy * uScale + uOffset, -p.z * 0.0008, 1.0);
   vNormal = uRotation * (aNormal * side);
-  vColor = uColors[int(aData.y + 0.5)] * mix(0.42, 1.0, aData.x);
-  vId = (aData.y + 1.0) / 255.0;
+  vColor = uColors[int(aData.y + 0.5)];
+  vSurface = aSurface;
+  vFibre = aData.x;
+  vDepth = 0.6 + p.z * 0.0008;
 }`;
 
+// vSurface is openness, then the distances in mm to the next muscle, crease and skin.
 const FRAGMENT_SHADER = `
-precision mediump float;
+precision highp float;
 varying vec3 vNormal;
 varying vec3 vColor;
-varying float vId;
+varying vec4 vSurface;
+varying float vFibre;
+varying float vDepth;
+uniform vec3 uColors[GROUPS];
+uniform vec3 uLight;
+uniform vec3 uLine;
+uniform float uPixels;
+uniform float uWidth;
 void main() {
   vec3 n = normalize(vNormal);
   if (n.z < 0.0) n = -n;
-  float light = 0.6 + 0.62 * max(0.0, dot(n, normalize(vec3(-0.35, 0.55, 0.75))));
-  gl_FragColor = vec4(min(vColor * light, 1.0), vId);
+  float flesh = smoothstep(0.0, 34.0, vSurface.w);
+  vec3 base = mix(uColors[0], vColor, flesh);
+  float crease = mix(0.7, 1.0, smoothstep(0.0, 5.0, vSurface.y)) * mix(0.72, 1.0, smoothstep(0.0, 3.5, vSurface.z));
+  float open = smoothstep(0.1, 0.85, vSurface.x) * mix(1.0, crease, flesh);
+  float key = max(0.0, dot(n, vec3(-0.45, 0.57, 0.69)) * 0.72 + 0.28);
+  float fill = 0.5 + 0.5 * dot(n, vec3(0.78, -0.1, 0.62));
+  float light = (0.72 * key * key + 0.34 * fill) * mix(0.4, 1.0, open);
+  float strands = sin(vFibre * 1.35) * 0.6 + sin(vFibre * 0.57 + 1.3) * 0.4;
+  light *= 1.0 + 0.13 * strands * flesh * smoothstep(0.6, 2.0, uPixels) * smoothstep(1.0, 6.0, vSurface.y);
+  vec3 color = mix(base * (0.26 + 0.36 * base), base, smoothstep(0.0, 0.85, light));
+  float sheen = pow(max(0.0, dot(n, vec3(-0.25, 0.32, 0.914))), 18.0);
+  float rim = pow(1.0 - n.z, 3.0) * smoothstep(-0.3, 0.7, n.y + 0.3 * n.x);
+  color = mix(color, uLight, (0.2 * sheen + 0.22 * rim) * open);
+  float width = min(uWidth, 1.3 * uPixels);
+  float line = 1.0 - smoothstep(width - 0.7, width + 0.7, vSurface.y * uPixels);
+  float seam = 1.0 - smoothstep(width * 0.4 - 0.7, width * 0.4 + 0.7, vSurface.z * uPixels);
+  color = mix(color, uLine, max(line, 0.35 * seam) * smoothstep(0.1, 0.7, flesh));
+  gl_FragColor = vec4(color, vDepth);
 }`;
 
 const OUTLINE_VERTEX_SHADER = `
@@ -72,24 +118,29 @@ void main() {
   gl_Position = vec4(aCorner, 0.0, 1.0);
 }`;
 
-// The body texture holds the muscle's id in alpha, so an outline is where nearby ids differ.
+// The body texture holds the depth in alpha, 0 where there is no body.
 const OUTLINE_FRAGMENT_SHADER = `
 precision highp float;
 varying vec2 vUv;
 uniform sampler2D uBody;
 uniform vec2 uStep;
+uniform vec2 uFade;
 uniform vec3 uLine;
 void main() {
   vec4 body = texture2D(uBody, vUv);
-  float different = 0.0;
+  float inside = step(0.05, body.a);
+  float edge = 0.0;
+  float jump = 0.0;
   for (int i = 0; i < 12; i++) {
     float angle = float(i) * 0.5236;
-    float id = texture2D(uBody, vUv + vec2(cos(angle), sin(angle)) * uStep).a;
-    different += step(0.002, abs(id - body.a));
+    float near = texture2D(uBody, vUv + vec2(cos(angle), sin(angle)) * uStep).a;
+    edge += abs(step(0.05, near) - inside);
+    jump += smoothstep(0.02, 0.04, abs(near - body.a));
   }
-  float line = min(different / 4.0, 1.0);
-  float inside = step(0.002, body.a);
-  gl_FragColor = vec4(mix(body.rgb * inside, uLine, line), max(inside, line));
+  float line = max(min(edge / 4.0, 1.0), 0.8 * min(jump / 6.0, 1.0));
+  vec2 margin = min(vUv, 1.0 - vUv) / uFade;
+  float fade = smoothstep(0.0, 1.0, margin.x) * smoothstep(0.0, 1.0, margin.y);
+  gl_FragColor = vec4(mix(body.rgb * inside, uLine, line), max(inside, line)) * fade;
 }`;
 
 type Rgb = readonly [number, number, number];
@@ -113,12 +164,23 @@ function paletteOf(colors: ThemeColors) {
   const grey = rgb(colors.textMuted);
   const contrast = Math.hypot(...accent.map((c, i) => c - flesh[i]));
   const [text, background] = [rgb(colors.textPrimary), rgb(colors.background)];
+  const isDark = text[1] > background[1];
+  const line = isDark ? background : text;
+  // Selected muscles must stand out, so themes with a red accent get grey muscles.
+  const isGrey = contrast < 0.45;
+  const base = isDark && !isGrey ? mix(flesh, grey, 0.3) : flesh;
+  const paleness = isGrey ? 0.34 : 0.28;
+  const muscle = mix(isGrey ? grey : base, background, isDark ? 0.12 : paleness);
+  const light = mix(isDark ? text : rgb(colors.surface), muscle, 0.25);
   return {
     accent,
-    line: text[1] < background[1] ? text : background,
-    skin: mix(grey, rgb(colors.surface), 0.45),
-    // Selected muscles must stand out, so themes with a red accent get grey muscles.
-    muscle: contrast < 0.45 ? grey : mix(flesh, grey, 0.38),
+    line,
+    light,
+    skin: mix(grey, background, 0.45),
+    muscleOf(group: string) {
+      if (LIGHTER.includes(group)) return mix(muscle, light, 0.09);
+      return DARKER.includes(group) ? mix(muscle, line, 0.08) : muscle;
+    },
   };
 }
 
@@ -143,10 +205,11 @@ function createProgram(gl: ExpoWebGLRenderingContext, vertex: string, fragment: 
 
 function createRenderer(gl: ExpoWebGLRenderingContext) {
   const mesh = getBodyMesh();
+  const groups = String(mesh.groups.length);
   const program = createProgram(
     gl,
-    VERTEX_SHADER.replace("GROUPS", String(mesh.groups.length)),
-    FRAGMENT_SHADER,
+    VERTEX_SHADER.replace("GROUPS", groups),
+    FRAGMENT_SHADER.replace("GROUPS", groups),
   );
   const outline = createProgram(gl, OUTLINE_VERTEX_SHADER, OUTLINE_FRAGMENT_SHADER);
   if (!program || !outline) return null;
@@ -177,6 +240,7 @@ function createRenderer(gl: ExpoWebGLRenderingContext) {
     attribute(program, "aPosition", 3, VERTEX_FLOATS, 0),
     attribute(program, "aNormal", 3, VERTEX_FLOATS, 3),
     attribute(program, "aData", 2, VERTEX_FLOATS, 6),
+    attribute(program, "aSurface", 4, VERTEX_FLOATS, 8),
   ];
   const cornerAttribute = attribute(outline, "aCorner", 2, 2, 0);
 
@@ -217,12 +281,17 @@ function createRenderer(gl: ExpoWebGLRenderingContext) {
   const uOffset = uniform("uOffset");
   const uSide = uniform("uSide");
   const uColors = uniform("uColors");
+  const uPixels = uniform("uPixels");
+  const uWidth = uniform("uWidth");
+  const uLight = uniform("uLight");
+  const uBorderLine = uniform("uLine");
   const uStep = gl.getUniformLocation(outline, "uStep");
+  const uFade = gl.getUniformLocation(outline, "uFade");
   const uLine = gl.getUniformLocation(outline, "uLine");
   gl.useProgram(program);
   gl.uniform3f(uniform("uCenter"), ...BODY_CENTER);
 
-  return (view: BodyView, groupColors: readonly Rgb[], line: Rgb) => {
+  return (view: BodyView, groupColors: readonly Rgb[], line: Rgb, light: Rgb) => {
     const width = gl.drawingBufferWidth;
     const height = gl.drawingBufferHeight;
     const r = rotationOf(view);
@@ -242,6 +311,10 @@ function createRenderer(gl: ExpoWebGLRenderingContext) {
     gl.uniform2f(uScale, (scale * height) / width, scale);
     gl.uniform2f(uOffset, (view.x * pixels) / width, (-view.y * pixels) / height);
     gl.uniform3fv(uColors, groupColors.flat());
+    gl.uniform1f(uPixels, (view.zoom * height) / VIEW_HEIGHT);
+    gl.uniform1f(uWidth, (BORDER_WIDTH * PixelRatio.get()) / 2);
+    gl.uniform3f(uLight, ...light);
+    gl.uniform3f(uBorderLine, ...line);
     for (const side of [1, -1]) {
       gl.uniform1f(uSide, side);
       gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_SHORT, 0);
@@ -255,6 +328,9 @@ function createRenderer(gl: ExpoWebGLRenderingContext) {
     cornerAttribute();
     const reach = (OUTLINE_WIDTH * PixelRatio.get()) / 2;
     gl.uniform2f(uStep, reach / width, reach / height);
+    // The whole body fits at zoom 1, so the fade only reaches its margin there.
+    const fade = EDGE_FADE * Math.min(view.zoom, 2) * PixelRatio.get();
+    gl.uniform2f(uFade, fade / 2 / width, fade / height);
     gl.uniform3f(uLine, ...line);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.endFrameEXP();
@@ -274,31 +350,38 @@ interface BodyMap3DProps {
  */
 export function BodyMap3D({ selected, onPress }: BodyMap3DProps): React.JSX.Element {
   const { colors } = useTheme();
+  const reduceMotion = useRef(false);
   const view = useRef<BodyView>({ ...START_VIEW });
   const size = useRef({ width: 0, height: HEIGHT });
   const render = useRef<ReturnType<typeof createRenderer>>(null);
   const frame = useRef<number | null>(null);
 
   const palette = useMemo(() => {
-    const { accent, line, muscle, skin } = paletteOf(colors);
+    const { accent, light, line, muscleOf, skin } = paletteOf(colors);
     // "back_lower" and "lower_back" are both the lower back, and older entries hold either.
     const isSelected = (group: string) =>
       selected.includes(group) ||
       (group === "lower_back" && selected.includes("back_lower"));
     const groupColors = getBodyMesh().groups.map((group) => {
       if (!group) return skin;
-      return isSelected(group) ? accent : muscle;
+      return isSelected(group) ? accent : muscleOf(group);
     });
-    return { groupColors, line };
+    return { groupColors, light, line };
   }, [colors, selected]);
   const latest = useRef({ palette, selected, onPress });
+  const shown = useRef(palette.groupColors);
+  const fade = useRef({ from: palette.groupColors, start: 0 });
 
   const actions = useRef({
     draw() {
       frame.current ??= requestAnimationFrame(() => {
         frame.current = null;
-        const { groupColors, line } = latest.current.palette;
-        render.current?.(view.current, groupColors, line);
+        const { groupColors, light, line } = latest.current.palette;
+        const { from, start } = fade.current;
+        const t = Math.min((Date.now() - start) / SELECT_FADE_MS, 1);
+        shown.current = groupColors.map((color, i) => mix(from[i], color, t));
+        render.current?.(view.current, shown.current, line, light);
+        if (t < 1) actions.current.draw();
       });
     },
     move(next: Partial<BodyView>) {
@@ -332,9 +415,18 @@ export function BodyMap3D({ selected, onPress }: BodyMap3DProps): React.JSX.Elem
   });
 
   useEffect(() => {
+    if (latest.current.palette !== palette) {
+      fade.current = { from: shown.current, start: reduceMotion.current ? 0 : Date.now() };
+    }
     latest.current = { palette, selected, onPress };
     actions.current.draw();
   }, [palette, selected, onPress]);
+
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((on) => (reduceMotion.current = on))
+      .catch(() => {});
+  }, []);
 
   useEffect(
     () => () => {

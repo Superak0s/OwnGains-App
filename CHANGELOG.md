@@ -8,7 +8,7 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 
 ### Added
 
-- Pick muscles on a 3D body when you log soreness, an injury or a progress photo. Drag sideways to turn it, pinch or use the buttons to zoom or switch between upper body and legs, and tap an outlined muscle to select it. The searchable list is still there under Pick from a list.
+- Pick muscles on a shaded 3D body when you log soreness, an injury or a progress photo. Drag sideways to turn it, pinch or use the buttons to zoom or switch between upper body and legs, and tap an outlined muscle to fill it with your theme's accent color. The searchable list is still there under Pick from a list.
 - Give Feedback in Settings now opens a form that sends your bug report or idea straight to the developer, in offline mode too, instead of opening your email app. Email remains as a fallback if sending fails.
 - A machine's weight step can be set in kg or lbs, whichever unit you log in, so a lbs weight stack can be stepped through while logging in kg.
 - Workout notes: write a note for the whole workout above Finish workout, and read or edit it later from the workout's details in your history. Online, a server older than this release keeps no workout note.
@@ -80,6 +80,7 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 ### Internal
 
 - Added `expo-gl` for the reusable `BodyMap3D` component. The third-party notices now credit BodyParts3D, the source of its model.
+- `scripts/build-body-mesh.py` rebuilds the `BodyMap3D` mesh from the BodyParts3D download, with smooth muscle borders and no gaps between muscles.
 - Shared `Icon`, `Figure`, `radius` and `type` in `src/shared/components` replace per-screen emoji, sizes and corner radii.
 - Regression tests for the workout note round trip, split editor sync, account switch during load, weekly reset on foreground and calendar sync.
 - README links the Google Play listing with a "Get it on Google Play" badge.

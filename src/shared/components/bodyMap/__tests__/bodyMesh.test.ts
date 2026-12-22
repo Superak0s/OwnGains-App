@@ -41,9 +41,22 @@ describe("bodyMesh", () => {
       );
     }
     expect(worst).toBeLessThan(1e-3);
-    expect(Math.max(...Array.from(indices.subarray(0, 60000)))).toBeLessThan(
-      vertices.length / VERTEX_FLOATS,
+    expect(indices.reduce((most, i) => Math.max(most, i), 0)).toBe(
+      vertices.length / VERTEX_FLOATS - 1,
     );
+  });
+
+  it("marks where each muscle ends, so every one of them gets an outline", () => {
+    const { vertices, groups } = mesh;
+    const nearest = groups.map(() => Infinity);
+    for (let o = 0; o < vertices.length; o += VERTEX_FLOATS) {
+      const [openness, border, , skin] = vertices.subarray(o + 8, o + 12);
+      const group = vertices[o + 7];
+      nearest[group] = Math.min(nearest[group], border);
+      expect(openness >= 0 && openness <= 1).toBe(true);
+      if (groups[group] === null) expect(skin).toBe(0);
+    }
+    expect(nearest).toEqual(groups.map(() => 0));
   });
 
   it("picks the muscle facing the viewer on both halves", () => {
