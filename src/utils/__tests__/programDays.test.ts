@@ -1,4 +1,4 @@
-import { traineeSplit, visibleDaysForSplit } from "../programDays";
+import { displayDayNumber, traineeSplit, visibleDaysForSplit } from "../programDays";
 import type { WorkoutData } from "@shared/types";
 
 const ex = (sets: Record<string, number>) => ({
@@ -30,6 +30,20 @@ describe("visibleDaysForSplit", () => {
   it("keeps days that have no exercises at all", () => {
     const withEmpty = [...days, { dayNumber: 5, exercises: [] }];
     expect(visibleDaysForSplit(withEmpty, "Me")).toHaveLength(3);
+  });
+});
+
+describe("displayDayNumber", () => {
+  it("counts from the split's own first day", () => {
+    const appended = [
+      { dayNumber: 7, exercises: [ex({ Me: 3 })] },
+      { dayNumber: 8, exercises: [ex({ Alex: 4 })] },
+    ];
+    expect(displayDayNumber(appended, "Alex", 8)).toBe(1);
+  });
+
+  it("keeps the stored number for a day outside the split", () => {
+    expect(displayDayNumber(days, "Alex", 2)).toBe(2);
   });
 });
 

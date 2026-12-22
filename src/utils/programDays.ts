@@ -34,6 +34,18 @@ export function visibleDaysForSplit<Day extends ProgramDayLike>(
     }));
 }
 
+/** The number shown for a stored day: its place in the split, or the stored number when the split doesn't have it. */
+export function displayDayNumber(
+  days: readonly ProgramDayLike[],
+  split: string | null,
+  dayNumber: number,
+): number {
+  return (
+    visibleDaysForSplit(days, split).find(({ day }) => day.dayNumber === dayNumber)?.displayNumber ??
+    dayNumber
+  );
+}
+
 /**
  * The split a trainee last trained, or the program's first split when their
  * program no longer has it (a session can be logged under any split name).

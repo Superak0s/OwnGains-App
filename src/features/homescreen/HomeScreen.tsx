@@ -40,7 +40,7 @@ import {
   parseDate,
   toDateString,
 } from "@utils/format";
-import { visibleDaysForSplit } from "@utils/programDays";
+import { displayDayNumber, visibleDaysForSplit } from "@utils/programDays";
 import { dayLabel } from "@utils/dayCarryOver";
 import {
   getDayOverviewTint,
@@ -659,10 +659,8 @@ export default function HomeScreen(): React.JSX.Element {
   );
 
   const displayDay = useMemo(
-    () =>
-      visibleDays.find(({ day }) => day.dayNumber === currentDay)
-        ?.displayNumber ?? currentDay,
-    [visibleDays, currentDay],
+    () => displayDayNumber(workoutData?.days ?? [], selectedSplit, currentDay),
+    [workoutData, selectedSplit, currentDay],
   );
 
   const [pastWorkoutDate, setPastWorkoutDate] = useState<Date | null>(null);
