@@ -219,11 +219,10 @@ function PlanScreenBody({
         return true;
       } catch (err) {
         if (actAs) {
-          await saveWorkoutData(
-            await programApi
-              .fetchSavedProgram()
-              .catch(reportAndReturn(null, { stage: "clientProgramRollback" })),
-          );
+          const restored = await programApi
+            .fetchSavedProgram()
+            .catch(reportAndReturn(null, { stage: "clientProgramRollback" }));
+          if (restored) await saveWorkoutData(restored);
           throw err;
         }
         reportProgramSyncFailure(op, err);
@@ -525,7 +524,7 @@ Your current program is untouched. Check that you picked the right columns, or p
     matchUndoRef.current = { program: current, target };
     setCanUndoMatch(true);
     workoutDataRef.current = updated;
-    await saveWorkoutData(updated);
+    await saveWorkoutData(updated).catch(warnSaveFailed);
     // Each answer used to POST the whole program. A 30-name import made 30
     // uploads race each other. Pushed once when the review is put away.
     matchSyncDirtyRef.current = true;
@@ -553,8 +552,16 @@ Your current program is untouched. Check that you picked the right columns, or p
     matchUndoRef.current = null;
     setCanUndoMatch(false);
     workoutDataRef.current = undo.program;
-    await saveWorkoutData(undo.program);
+    await saveWorkoutData(undo.program).catch(warnSaveFailed);
+    matchSyncDirtyRef.current = true;
     setUnresolvedMatches((prev) => [undo.target, ...prev]);
+  };
+
+  // The snapshot predates anything edited after the review is put away, so undo ends with it.
+  const closeMatchReview = () => {
+    matchUndoRef.current = null;
+    setCanUndoMatch(false);
+    setShowMatchReview(false);
   };
 
   useEffect(() => {
@@ -803,11 +810,11 @@ Your current program is untouched. Check that you picked the right columns, or p
       return;
     }
     const template = createCustomSplitTemplate(newSplitName, days);
-    await applyTemplate(template, mode, newSplitName.trim());
-    resetCreateSplitForm();
+    if (await applyTemplate(template, mode, newSplitName.trim()))
+      resetCreateSplitForm();
   };
 
-  const confirmReplaceProgram = (run: () => Promise<void>) => {
+  const confirmReplaceProgram = (run: () => Promise<unknown>) => {
     if (!workoutData?.days?.length) {
       void run();
       return;
@@ -879,7 +886,7 @@ Your current program is untouched. Check that you picked the right columns, or p
     template: SplitTemplate,
     mode: "new" | "insert",
     splitName?: string,
-  ) => {
+  ): Promise<boolean> => {
     setIsApplyingTemplate(true);
     try {
       if (mode === "insert" && workoutData) {
@@ -897,12 +904,14 @@ Your current program is untouched. Check that you picked the right columns, or p
           synced ? "success" : "info",
         );
       }
+      return true;
     } catch (error) {
       alert(
         "Couldn't apply the split",
         userFacingError(error, "Something went wrong. Please try again."),
         [{ text: "OK" }],
       );
+      return false;
     } finally {
       setIsApplyingTemplate(false);
     }
@@ -1722,7 +1731,7 @@ Your program is untouched. Try again, or pick a different destination.`,
         onResolve={handleResolveMatch}
         canUndo={canUndoMatch}
         onUndo={() => void handleUndoMatch()}
-        onClose={() => setShowMatchReview(false)}
+        onClose={closeMatchReview}
       />
 
       {!embedWidget && (

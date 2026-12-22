@@ -331,7 +331,6 @@ export const useServerSync = ({
       completedDaysRef.current,
     )) {
       const dayNumber = Number(dayNumberStr);
-      if (unlockedOverrides[dayNumber]) continue;
 
       for (const [exerciseIndexStr, sets] of Object.entries(exercises || {})) {
         const exerciseIndex = Number(exerciseIndexStr);
@@ -349,7 +348,7 @@ export const useServerSync = ({
         }
       }
     }
-  }, [unlockedOverrides]);
+  }, []);
 
   // Three independent triggers (mount, app foregrounded, trainer events) can
   // fire this at once. Overlapping runs each merge against state the other is
@@ -398,6 +397,8 @@ export const useServerSync = ({
           newCompletedDays,
           userId,
         );
+        // A set logged during the write above is only in the ref.
+        preserveLocalSets(newCompletedDays);
         setCompletedDays(newCompletedDays);
       }
       if (JSON.stringify(newLockedDays) !== JSON.stringify(lockedDays)) {

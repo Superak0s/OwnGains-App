@@ -185,6 +185,14 @@ export const useSessionOperations = ({
   pendingSyncs,
   workoutApi = defaultWorkoutApi,
 }: UseSessionOperationsOptions): UseSessionOperationsReturn => {
+  // A save resumes after several awaits, by which time a sync or another set may have changed completedDays.
+  // Synced only on a new prop value, so a re-render with the old one can't undo a write not yet committed.
+  const latestCompletedDays = useRef(completedDays);
+  const seenCompletedDays = useRef(completedDays);
+  if (seenCompletedDays.current !== completedDays) {
+    seenCompletedDays.current = completedDays;
+    latestCompletedDays.current = completedDays;
+  }
   const updateLastActivityTime = useCallback(async (): Promise<void> => {
     const now = Date.now();
     await saveToStorage(STORAGE_KEYS.LAST_ACTIVITY_TIME, now, userId);
@@ -512,7 +520,7 @@ export const useSessionOperations = ({
               ? lastSetEndTime
               : getLocalISOString();
         const note = STORAGE_KEYS.WORKOUT_NOTE
-          ? (await loadFromStorage<string>(STORAGE_KEYS.WORKOUT_NOTE, userId))?.trim() ||
+          ? (await loadFromStorage<string>(STORAGE_KEYS.WORKOUT_NOTE, userId, false))?.trim() ||
             undefined
           : undefined;
 
@@ -691,7 +699,7 @@ export const useSessionOperations = ({
               sync.data.setIndex === setIndex,
           );
 
-        const newCompleted: CompletedDays = { ...completedDays };
+        const newCompleted: CompletedDays = { ...latestCompletedDays.current };
         newCompleted[dayNumber] = { ...newCompleted[dayNumber] };
         newCompleted[dayNumber][exerciseIndex] = {
           ...newCompleted[dayNumber][exerciseIndex],
@@ -708,6 +716,7 @@ export const useSessionOperations = ({
           rir,
           machineName,
         };
+        latestCompletedDays.current = newCompleted;
 
         const savedLocally = await saveToStorage(
           STORAGE_KEYS.COMPLETED_DAYS,

@@ -23,8 +23,18 @@ export interface SealedMessage {
   ciphertext: string
 }
 
+let pendingKey: Promise<DeviceKey> | null = null
+
 /** This device's tracking key pair, made on first use. The private key never leaves the secure store. */
-export async function getDeviceKey(): Promise<DeviceKey> {
+export function getDeviceKey(): Promise<DeviceKey> {
+  // Concurrent first calls share one run, or each would make and store its own key pair.
+  pendingKey ??= loadDeviceKey().finally(() => {
+    pendingKey = null
+  })
+  return pendingKey
+}
+
+async function loadDeviceKey(): Promise<DeviceKey> {
   let secret = await SecureStore.getItemAsync(SECRET_KEY)
   let deviceId = await SecureStore.getItemAsync(DEVICE_ID_KEY)
   if (!secret || !deviceId) {

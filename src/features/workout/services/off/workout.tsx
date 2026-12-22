@@ -229,6 +229,8 @@ export const workoutApi = {
       if (updates.note !== undefined) timing.note = updates.note;
       if (updates.isWarmup !== undefined) timing.isWarmup = updates.isWarmup;
       if (updates.rir !== undefined) timing.rir = updates.rir ?? undefined;
+      if (updates.machineName !== undefined)
+        timing.machineName = updates.machineName ?? undefined;
 
       await sessionsStore.put(session);
       return timing;
@@ -410,7 +412,10 @@ export const workoutApi = {
       return { success: true, deletedCount: toDelete.length };
     }),
 
-  deleteAllUserData: async (_password?: string): Promise<unknown> => {
+  deleteAllUserData: async (
+    _password?: string | null,
+    _idToken?: string,
+  ): Promise<unknown> => {
     await sessionsStore.clear();
     await programApi.deleteProgram();
     return { success: true };

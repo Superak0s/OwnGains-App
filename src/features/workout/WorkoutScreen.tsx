@@ -548,7 +548,7 @@ function WorkoutScreenBody({
       setWorkoutNote("");
       return;
     }
-    loadFromStorage<string>(STORAGE_KEYS.WORKOUT_NOTE, user?.id ?? null)
+    loadFromStorage<string>(STORAGE_KEYS.WORKOUT_NOTE, user?.id ?? null, false)
       .then((stored) => setWorkoutNote(stored ?? ""))
       .catch(() => {});
   }, [workoutStartTime, user?.id]);
@@ -1797,7 +1797,8 @@ Note: ${existing.note}`;
     const removeSet = async () => {
       // Drop the logged data with the row, or it stays counted in
       // getCompletedSetsCount with no way for the user to reach it.
-      if (isLogged) await deleteSetDetails(currentDay, index, removedSetIndex);
+      if (isLogged && !(await deleteSetDetails(currentDay, index, removedSetIndex)))
+        throw new Error("The logged set could not be deleted.");
       await addExtraSetsToExercise(currentDay, selectedSplit!, index, -1);
     };
 

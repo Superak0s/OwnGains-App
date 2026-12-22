@@ -156,6 +156,11 @@ export const deletePhotoFilesFor = async (userId: string): Promise<void> => {
       ),
     ),
   );
+  // Photos from clients this account trains are kept in a folder of their own.
+  await FileSystem.deleteAsync(
+    `${FileSystem.documentDirectory}trainer-tracking/${userId}/`,
+    { idempotent: true },
+  ).catch(() => undefined);
 };
 
 export const repointPhotoUris = (value: string): string =>

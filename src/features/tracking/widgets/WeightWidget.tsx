@@ -95,7 +95,7 @@ function WeightOverview({
           trend
             ? {
                 direction,
-                text: `${Math.abs(trend.diff).toFixed(1)} ${weightUnit} (${trend.percentChange > 0 ? "+" : ""}${trend.percentChange.toFixed(1)}%) vs ${trendAverageDays}-day average`,
+                text: `${toDisplayWeight(Math.abs(trend.diff), weightUnit)} ${weightUnit} (${trend.percentChange > 0 ? "+" : ""}${trend.percentChange.toFixed(1)}%) vs ${trendAverageDays}-day average`,
               }
             : undefined
         }

@@ -370,4 +370,15 @@ describe("deletePhotoFilesFor", () => {
 
     expect(files[`${PHOTOS_DIR}theirs.jpg`]).toBe("b");
   });
+
+  it("removes the photos copied from clients this user trains", async () => {
+    const FileSystem = jest.requireMock("expo-file-system/legacy");
+
+    await deletePhotoFilesFor("1");
+
+    expect(FileSystem.deleteAsync).toHaveBeenCalledWith(
+      `${FileSystem.documentDirectory}trainer-tracking/1/`,
+      { idempotent: true },
+    );
+  });
 });

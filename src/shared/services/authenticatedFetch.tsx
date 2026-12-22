@@ -203,7 +203,8 @@ const retryAfterRefresh = async (
     route: string
   },
 ): Promise<Response> => {
-  const hasRefreshToken = !!(await refreshTokenStorage.get())
+  // An unreadable keystore may still hold one, so it counts as present.
+  const hasRefreshToken = (await refreshTokenStorage.read()) !== null
   // Without a refresh token the refresher answers "rejected", which is what
   // logs the session out instead of failing every request.
   if (mayRefresh && (hasRefreshToken || token) && route !== SIGNOUT_ROUTE) {

@@ -659,6 +659,7 @@ export const useJointSession = ({
   }, [watchTarget, onSocketReconnect, refreshWatch])
 
   const stopWatching = useCallback(() => {
+    watchRequestRef.current++
     setWatchTarget(null)
     setWatchSession(null)
     setWatchError(null)

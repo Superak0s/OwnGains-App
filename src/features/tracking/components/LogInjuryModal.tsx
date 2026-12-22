@@ -68,7 +68,7 @@ export const LogInjuryModal: React.FC<LogInjuryModalProps> = ({
     try {
       setError("");
       setSubmitting(true);
-      await Promise.all(
+      const results = await Promise.allSettled(
         selectedMuscles.map((muscleGroup) =>
           injuryApi.logInjury({
             muscleGroup,
@@ -79,6 +79,15 @@ export const LogInjuryModal: React.FC<LogInjuryModalProps> = ({
           }),
         ),
       );
+      const failedMuscles = selectedMuscles.filter(
+        (_, i) => results[i].status === "rejected",
+      );
+      if (failedMuscles.length > 0) {
+        // Keep only the failed muscles selected so a retry doesn't log the saved ones twice.
+        if (failedMuscles.length < selectedMuscles.length) onSuccess();
+        setSelectedMuscles(failedMuscles);
+        throw (results.find((r) => r.status === "rejected") as PromiseRejectedResult).reason;
+      }
       onSuccess();
       setSelectedMuscles([]);
       setInjuryType("");

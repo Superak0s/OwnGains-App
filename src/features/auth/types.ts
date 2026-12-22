@@ -7,8 +7,9 @@ export type { User as AuthUser } from "@shared/types";
 export interface ProfileUpdate {
   name?: string
   email?: string
-  /** Server mode requires it whenever `email` changes. */
+  /** Server mode requires it, or `idToken` for a Google-only account, whenever `email` changes. */
   currentPassword?: string
+  idToken?: string
   heightCm?: number
   bfFormulaSex?: "male" | "female"
 }

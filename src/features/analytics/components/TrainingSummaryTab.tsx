@@ -106,9 +106,11 @@ export default function TrainingSummaryTab({
     [allSetEntries],
   );
 
+  const today = toDateString(new Date());
   const summaryRange = useMemo(
     () => getPeriodDateRange(summaryPeriod, summaryCustomRange),
-    [summaryPeriod, summaryCustomRange],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- today moves the range forward after midnight
+    [summaryPeriod, summaryCustomRange, today],
   );
 
   const getRangeDecoration = (date: Date) => {

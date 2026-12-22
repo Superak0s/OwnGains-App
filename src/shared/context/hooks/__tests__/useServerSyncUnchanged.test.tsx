@@ -220,3 +220,41 @@ it("keeps a set edit that is still queued instead of showing the server's older 
   const shown = (setCompleted.mock.calls as [CompletedDays][]).map(([d]) => d[1][0][0].weight);
   expect(shown.every((w) => w === 105)).toBe(true);
 });
+
+it("keeps the sets of a day restarted with Start again", async () => {
+  const setCompleted = jest.fn();
+  let sync!: () => Promise<unknown>;
+  const rerun = { weight: 90, reps: 8, completedAt: new Date().toISOString() };
+
+  function Harness() {
+    ({ syncFromServer: sync } = useServerSync({
+      userId: "u1",
+      selectedSplit: "push",
+      workoutData: program,
+      setWorkoutData: jest.fn(),
+      completedDays: { 1: { 0: { 0: rerun } } } as unknown as CompletedDays,
+      lockedDays: {},
+      setCompletedDays: setCompleted,
+      setLockedDays: jest.fn(),
+      currentSessionId: null,
+      unlockedOverrides: { 1: true },
+      saveToStorage: jest.fn().mockResolvedValue(true),
+      STORAGE_KEYS,
+      clearActiveWorkout: jest.fn(),
+      workoutApi: workoutApi as never,
+      programApi: programApi as never,
+    }));
+    return null;
+  }
+
+  await act(async () => {
+    create(<Harness />);
+  });
+  await act(async () => {
+    await sync();
+  });
+
+  for (const [d] of setCompleted.mock.calls as [CompletedDays][]) {
+    expect(d[1][0][0]).toEqual(rerun);
+  }
+});

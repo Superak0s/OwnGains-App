@@ -15,8 +15,9 @@ only what falls under the checks below.
 `src/shared/context/hooks/useWidgets.tsx` drives an independent, per-user widget board for
 each screen. Every board supplies its own `registry` (`Record<T, WidgetDefinition<T>>`),
 `defaults` (`WidgetInstance<T>[]`), and `storageKey`, so boards never share storage or type
-space. There are boards on Home, Analytics, Workout, Plan, three Friends tabs, and eight
-Tracking sub-tabs: sixteen in total, each with its own `STORAGE_KEYS.*_WIDGETS` entry.
+space. There are boards on Home, Analytics, Workout, Plan, two Friends tabs, nine Tracking
+sub-tabs, and the trainer Clients screen and client page: seventeen in total, each with its
+own `STORAGE_KEYS.*_WIDGETS` entry.
 
 The layout is persisted per user, so the code on disk is only half the state. The other
 half is on installed devices. `useWidgets` drops any stored instance whose `type` is no
@@ -54,7 +55,7 @@ widget registry, no `useWidgets` caller, and nothing under
    finding: lookups go by key, so the entry is reachable under a name it does not claim.
 
 3. **Storage key collisions.** Every board needs a distinct `STORAGE_KEYS.*_WIDGETS`.
-   Grep all sixteen call sites and confirm no key is passed to two boards. Two boards
+   Grep every call site and confirm no key is passed to two boards. Two boards
    sharing a key overwrite each other's layout, and each then filters out the other's
    widget types on load.
 

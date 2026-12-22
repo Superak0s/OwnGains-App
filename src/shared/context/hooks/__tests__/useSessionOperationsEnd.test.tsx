@@ -1,7 +1,7 @@
 import { create, act } from "react-test-renderer";
 import { useSessionOperations } from "../useSessionOperations";
 import { workoutApi } from "@features/workout/services/index";
-import * as storage from "@shared/services/storage";
+import * as sqlite from "@shared/services/sqliteStorage";
 import { STORAGE_KEYS } from "@shared/services/storage";
 import type { PendingSync } from "../../../types";
 import { ApiError } from "@shared/services/apiError";
@@ -152,9 +152,12 @@ describe("useSessionOperations endWorkout", () => {
   });
 
   it("sends the workout note with the end, and keeps it on the queued end", async () => {
+    // The note is stored as the raw string saveToStorage writes, not JSON.
     const load = jest
-      .spyOn(storage, "loadFromStorage")
-      .mockResolvedValue("  Felt strong ");
+      .spyOn(sqlite, "getStorageItem")
+      .mockImplementation(async (key) =>
+        key === `${STORAGE_KEYS.WORKOUT_NOTE}_user_user-1` ? "  Felt strong " : null,
+      );
     endSession.mockRejectedValue(new TypeError("Network request failed"));
     const { endWorkout, options } = await renderEndWorkout({
       currentSessionId: "42",

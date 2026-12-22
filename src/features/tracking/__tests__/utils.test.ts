@@ -17,6 +17,8 @@ import {
   isoToLocalDateStr,
   maskTimeInput,
   toNumberOrUndefined,
+  toFeetInches,
+  dropPartialOldestDay,
 } from "../utils";
 import { toDateString } from "@utils/format";
 import type { MenstrualEntry } from "../services/types";
@@ -351,5 +353,26 @@ describe("signedTrend", () => {
   it("signs and colors rises and drops", () => {
     expect(signedTrend(1.25, colors)).toEqual({ text: "↗ +1.3", tone: "e" });
     expect(signedTrend(-0.5, colors)).toEqual({ text: "↘ -0.5", tone: "s" });
+  });
+});
+
+describe("toFeetInches", () => {
+  it("carries 12 rounded inches into the next foot", () => {
+    expect(toFeetInches(182.5)).toEqual({ feet: 6, inches: 0 });
+    expect(toFeetInches(180)).toEqual({ feet: 5, inches: 11 });
+  });
+});
+
+describe("dropPartialOldestDay", () => {
+  const at = (day: number, hour: number) => ({ loggedAt: new Date(2026, 9, day, hour).toISOString() });
+  const page = [at(7, 9), at(6, 20), at(6, 8), at(5, 22)];
+
+  it("drops the oldest day when the page is full", () => {
+    expect(dropPartialOldestDay(page, 4)).toEqual(page.slice(0, 3));
+  });
+
+  it("keeps everything when the page is not full or holds one day", () => {
+    expect(dropPartialOldestDay(page, 5)).toEqual(page);
+    expect(dropPartialOldestDay([at(7, 1), at(7, 2)], 2)).toHaveLength(2);
   });
 });

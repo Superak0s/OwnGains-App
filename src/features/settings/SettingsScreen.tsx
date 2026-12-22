@@ -899,10 +899,14 @@ export default function SettingsScreen(): React.JSX.Element {
     ? "Your completed workout history stays on this device and remains visible in Analytics."
     : "Your completed workout history on the server will remain intact and visible in Analytics.";
 
-  const clearData = async (password: string) => {
+  const clearData = async (password: string | null) => {
     setBusyAction("clearData");
     try {
-      const serverResp = (await workoutApi.deleteAllUserData(password)) as {
+      const idToken = googleOnly ? await getGoogleIdToken() : undefined;
+      const serverResp = (await workoutApi.deleteAllUserData(
+        googleOnly ? null : password,
+        idToken,
+      )) as {
         success?: boolean;
         error?: string;
       } | null;
@@ -927,6 +931,7 @@ export default function SettingsScreen(): React.JSX.Element {
         "success",
       );
     } catch (error) {
+      if (error instanceof GoogleSignInCancelledError) return;
       console.error("Error clearing data:", error);
       alert(
         "Couldn't Clear Data",
@@ -948,8 +953,11 @@ export default function SettingsScreen(): React.JSX.Element {
         {
           text: "Clear",
           style: "destructive",
-          onPress: () =>
-            isOffline ? clearData("") : setShowClearDataModal(true),
+          onPress: () => {
+            if (isOffline) void clearData("");
+            else if (googleOnly) void clearData(null);
+            else setShowClearDataModal(true);
+          },
         },
       ],
       "error",
@@ -1780,7 +1788,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
 
     const emailChanged =
       !isOffline && email.toLowerCase() !== (user?.email ?? "").toLowerCase();
-    if (emailChanged && !profileEmailPassword) {
+    if (emailChanged && !googleOnly && !profileEmailPassword) {
       alert(
         "Password Required",
         "Enter your current password to change your email.",
@@ -1792,11 +1800,12 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
 
     setSavingProfile(true);
     try {
-      const result = await updateProfile({
-        name,
-        email,
-        ...(emailChanged && { currentPassword: profileEmailPassword }),
-      });
+      const proof =
+        emailChanged &&
+        (googleOnly
+          ? { idToken: await getGoogleIdToken() }
+          : { currentPassword: profileEmailPassword });
+      const result = await updateProfile({ name, email, ...proof });
       if (!result.success) {
         alert(
           "Update Failed",
@@ -1827,6 +1836,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       await refreshUser();
       return true;
     } catch (error) {
+      if (error instanceof GoogleSignInCancelledError) return false;
       console.error("Save profile error:", error);
       alert(
         "Couldn't Save Profile",
@@ -2679,6 +2689,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
                 accessibilityLabel="Email address"
               />
               {!isOffline &&
+                !googleOnly &&
                 profileEmail.trim().toLowerCase() !==
                   (user?.email ?? "").toLowerCase() && (
                   <>

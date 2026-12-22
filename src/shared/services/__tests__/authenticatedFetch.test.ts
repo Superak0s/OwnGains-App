@@ -13,7 +13,7 @@ jest.mock("@shared/services/config", () => ({
 
 jest.mock("@shared/services/tokenStorage", () => ({
   tokenStorage: { get: jest.fn(), clearAccess: jest.fn() },
-  refreshTokenStorage: { get: jest.fn() },
+  refreshTokenStorage: { read: jest.fn() },
 }))
 
 import { refreshTokenStorage, tokenStorage } from "@shared/services/tokenStorage"
@@ -22,7 +22,7 @@ import { authenticatedFetch, isOwnServer, setSessionRefresher } from "../authent
 
 const tokenGet = tokenStorage.get as jest.Mock
 const clearAccess = tokenStorage.clearAccess as jest.Mock
-const refreshGet = refreshTokenStorage.get as jest.Mock
+const refreshGet = refreshTokenStorage.read as jest.Mock
 const fetchMock = jest.fn()
 
 const respond = (status: number): Response => new Response("{}", { status })

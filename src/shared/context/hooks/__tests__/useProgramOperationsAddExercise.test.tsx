@@ -111,3 +111,16 @@ describe("addNewExercise", () => {
     );
   });
 });
+
+it("adds a plan row too, so the plan editor keeps the new exercise", async () => {
+  const data = program();
+  data.days[0].exercises = [];
+  const { api, setWorkoutData } = mount(data);
+  await act(async () => {
+    await api.addNewExercise(1, "A", { name: "Air Bike Two", sets: 2 });
+  });
+  const day = setWorkoutData.mock.calls.at(-1)![0].days[0];
+  expect(day.exercises).toEqual([
+    expect.objectContaining({ name: "Air Bike Two", setsBySplit: { A: 2 } }),
+  ]);
+});

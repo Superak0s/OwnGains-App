@@ -97,6 +97,13 @@ async function trainerKey() {
 }
 
 describe("tracking relay", () => {
+  it("makes one key pair for concurrent first calls", async () => {
+    mockSecrets.clear()
+    const [a, b] = await Promise.all([getDeviceKey(), getDeviceKey()])
+    expect(a.publicKey).toBe(b.publicKey)
+    expect((await getDeviceKey()).publicKey).toBe(a.publicKey)
+  })
+
   it("round-trips a box and refuses the wrong key", async () => {
     const key = await trainerKey()
     const other = await (async () => {

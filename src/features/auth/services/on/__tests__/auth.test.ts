@@ -10,7 +10,10 @@ jest.mock("@shared/services/config", () => ({
 
 jest.mock("@shared/services/tokenStorage", () => ({
   tokenStorage: { set: jest.fn().mockResolvedValue(undefined), get: jest.fn() },
-  refreshTokenStorage: { get: jest.fn(), set: jest.fn() },
+  refreshTokenStorage: (() => {
+    const get = jest.fn()
+    return { get, read: () => get(), set: jest.fn(), generation: () => 0 }
+  })(),
   singleRenewal: (run: () => Promise<unknown>) => run(),
 }))
 

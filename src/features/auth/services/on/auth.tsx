@@ -66,13 +66,22 @@ function renewTokens(timeoutMs: number): Promise<string | null> {
 async function rotateTokens(timeoutMs: number): Promise<string | null> {
   try {
     // A session without a refresh token can't be renewed: sign in again.
-    const stored = await refreshTokenStorage.get()
+    const stored = await refreshTokenStorage.read()
+    // An unreadable keystore is transient, and reading it as "no token" would log the user out.
+    if (stored === undefined) throw new ServerUnreachableError()
     if (!stored) return null
+    const generation = refreshTokenStorage.generation()
 
     const data = await unauthenticatedCall<{
       token?: string
       refreshToken?: string
     }>("/api/auth/refresh", { refreshToken: stored }, timeoutMs)
+
+    // A logout or server switch cleared the tokens while this was in flight,
+    // and writing the new ones would sign that session back in.
+    if (refreshTokenStorage.generation() !== generation) {
+      throw new ServerUnreachableError()
+    }
 
     const newToken = data.token
     if (!newToken) {

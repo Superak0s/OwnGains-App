@@ -7,6 +7,9 @@ export const getUserKey = (key: string, userId: string | null = null): string =>
   return `${key}_user_${userId}`
 }
 
+// Metrics go to Firebase, which must never receive an account id, and some keys embed one.
+const metricKey = (key: string): string => key.replace(/[^_@]*\d[^_]*/g, "#")
+
 export const saveToStorage = async (
   key: string,
   value: unknown,
@@ -20,7 +23,7 @@ export const saveToStorage = async (
     return true
   } catch (error) {
     console.error(`Error saving ${key}:`, error)
-    metric.count("storage.op_failed", 1, { attributes: { op: "save", key } })
+    metric.count("storage.op_failed", 1, { attributes: { op: "save", key: metricKey(key) } })
     return false
   }
 }
@@ -40,7 +43,7 @@ export const loadFromStorage = async <T = unknown,>(
     return (parse ? JSON.parse(value) : value) as T
   } catch (error) {
     console.error(`Error loading ${key}:`, error)
-    metric.count("storage.op_failed", 1, { attributes: { op: "load", key } })
+    metric.count("storage.op_failed", 1, { attributes: { op: "load", key: metricKey(key) } })
     // SQLite failures are already reported to Sentry through the storage error handler.
     // A corrupt stored value only shows up as a parse failure here.
     captureException(error, { op: "load", key })
@@ -72,7 +75,7 @@ export const removeFromStorage = async (
     return true
   } catch (error) {
     console.error(`Error removing ${key}:`, error)
-    metric.count("storage.op_failed", 1, { attributes: { op: "remove", key } })
+    metric.count("storage.op_failed", 1, { attributes: { op: "remove", key: metricKey(key) } })
     return false
   }
 }

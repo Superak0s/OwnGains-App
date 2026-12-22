@@ -60,22 +60,30 @@ export async function syncCalendar(entries: ScheduledWorkout[], windowStart: Dat
   const map = (await loadFromStorage<EventMap>(EVENTS_KEY, getRecordStoreUser())) ?? {}
   const next: EventMap = {}
   let calendar: Calendar.ExpoCalendar | null = null
+  let failure: unknown = null
 
   for (const entry of entries.filter((e) => e.status === "accepted")) {
     const known = map[entry.id]
     const details = eventDetails(entry)
-    if (known) {
-      try {
-        await (await Calendar.ExpoCalendarEvent.get(known.eventId)).update(details)
-        next[entry.id] = { eventId: known.eventId, startAt: entry.startAt }
-        continue
-      } catch {
+    try {
+      if (known) {
+        const event = await Calendar.ExpoCalendarEvent.get(known.eventId).catch(() => null)
+        if (event) {
+          // A failed update leaves the event where it is. Recreating it would duplicate it.
+          await event.update(details).catch(() => metric.count("schedule.calendar_event_update_failed"))
+          next[entry.id] = { eventId: known.eventId, startAt: entry.startAt }
+          continue
+        }
         // The user deleted the event in their calendar app. Make it again.
         metric.count("schedule.calendar_event_recreated")
       }
+      calendar ??= await ownCalendar()
+      next[entry.id] = { eventId: (await calendar.createEvent(details)).id, startAt: entry.startAt }
+    } catch (error) {
+      // Saved below either way, or every event made before this one is made again next time.
+      if (known) next[entry.id] = known
+      failure ??= error
     }
-    calendar ??= await ownCalendar()
-    next[entry.id] = { eventId: (await calendar.createEvent(details)).id, startAt: entry.startAt }
   }
 
   for (const [id, known] of Object.entries(map)) {
@@ -89,4 +97,5 @@ export async function syncCalendar(entries: ScheduledWorkout[], windowStart: Dat
       .catch(() => metric.count("schedule.calendar_event_already_gone"))
   }
   await saveToStorage(EVENTS_KEY, next, getRecordStoreUser())
+  if (failure) throw failure
 }

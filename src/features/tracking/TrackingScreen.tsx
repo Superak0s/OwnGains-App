@@ -128,6 +128,7 @@ import {
   getCycleDuration,
   formatDateLabel,
   hasTapeMeasurements,
+  dropPartialOldestDay,
 } from "./utils";
 import { toDateString, formatDate } from "@utils/format";
 import { getUserKey, STORAGE_KEYS } from "@shared/services/storage";
@@ -147,6 +148,8 @@ import {
   trackScreenView,
   reportAndReturn,
 } from "@shared/services/crashReporting";
+
+const HYDRATION_HISTORY_LIMIT = 200;
 
 type TrackingWidgetType =
   | WeightWidgetType
@@ -535,12 +538,12 @@ export default function TrackingScreen({
     },
     hydration: async () => {
       const [h, settings] = await Promise.all([
-        hydrationApi.getHydrationHistory(200),
+        hydrationApi.getHydrationHistory(HYDRATION_HISTORY_LIMIT),
         hydrationApi
           .getSettings()
           .catch(reportAndReturn(null, { stage: "loadHydrationSettings" })),
       ]);
-      _hydration.setHydrationEntries(h?.data ?? []);
+      _hydration.setHydrationEntries(dropPartialOldestDay(h?.data ?? [], HYDRATION_HISTORY_LIMIT));
       if (settings?.data?.goalMl) {
         _hydration.setHydrationGoal(settings.data.goalMl);
       }

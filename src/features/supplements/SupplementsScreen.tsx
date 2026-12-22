@@ -260,6 +260,9 @@ export default function SupplementsScreen(): React.JSX.Element {
       await cancelNextDoseReminder(userId, supp.id);
       return;
     }
+    const config = (await readSupplementReminderConfigs(userId)).find(
+      (c) => c.supplementId === supp.id,
+    );
     await scheduleNextDoseReminder(
       userId,
       supp.id,
@@ -267,6 +270,7 @@ export default function SupplementsScreen(): React.JSX.Element {
       supp.defaultAmount,
       supp.unit,
       due,
+      config?.notificationType,
     );
   };
 

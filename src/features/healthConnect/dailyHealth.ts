@@ -35,6 +35,24 @@ const dayRange = (start: Date, now: Date) => {
   };
 };
 
+/**
+ * Minutes asleep across sessions, counting overlapping time once: a watch and a
+ * phone app often both record the same night.
+ */
+export function sleepMinutes(sessions: { startTime: string; endTime: string }[]): number {
+  const spans = sessions
+    .map((s) => [Date.parse(s.startTime), Date.parse(s.endTime)] as const)
+    .sort((a, b) => a[0] - b[0]);
+  let total = 0;
+  let end = -Infinity;
+  for (const [start, stop] of spans) {
+    if (stop <= end) continue;
+    total += stop - Math.max(start, end);
+    end = stop;
+  }
+  return Math.round(total / 60_000);
+}
+
 // ponytail: one aggregate call per day per type (about 60 per sync), switch to
 // aggregateGroupByPeriod if a sync ever feels slow.
 export async function readRecentDays(
@@ -73,11 +91,12 @@ export async function readRecentDays(
       ),
     granted.includes("SleepSession") &&
       readAll("SleepSession", days[0].toISOString(), now.toISOString()).then((sessions) => {
+        const nights = new Map<string, typeof sessions>();
         for (const session of sessions) {
-          const minutes = (Date.parse(session.endTime) - Date.parse(session.startTime)) / 60_000;
-          const night = day(session.endTime);
-          night.sleepMinutes = Math.round((night.sleepMinutes ?? 0) + minutes);
+          const key = toDateString(session.endTime);
+          nights.set(key, [...(nights.get(key) ?? []), session]);
         }
+        for (const night of nights.values()) day(night[0].endTime).sleepMinutes = sleepMinutes(night);
       }),
   ]);
   return history;
@@ -93,6 +112,8 @@ export const mergeHistory = (older: HealthHistory, newer: HealthHistory): Health
 };
 
 export async function storeRecentDays(userId: string, recent: HealthHistory): Promise<void> {
+  // An import that started before the user turned keeping off must not rewrite deleted history.
+  if (!(await isKeepingHealthData(userId))) return;
   await saveToStorage(
     STORAGE_KEYS.HEALTH_CONNECT_HISTORY,
     mergeHistory(await loadHealthHistory(userId), recent),

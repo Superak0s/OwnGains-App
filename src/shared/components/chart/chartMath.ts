@@ -371,14 +371,16 @@ export function chartModel(
       ? projectionPoints(inRange, settings.goal, now)
       : [];
   const projected = projection.length > 0;
-  let visible = projected ? projection : inRange;
-  if (maxPoints) visible = downsample(visible, maxPoints);
+  const series = projected ? projection : inRange;
+  const visible = maxPoints ? downsample(series, maxPoints) : series;
+  // Trend and records come from the full series: thinning it for drawing would
+  // shift the averages and drop the earlier highs a later point is measured against.
+  const shown = new Set(visible);
   const trendPoints =
     !projected && settings.trend !== "off" && visible.length > 1
-      ? trendValues(visible, settings.trend).map((value, i) => ({
-          date: visible[i].date,
-          value,
-        }))
+      ? trendValues(series, settings.trend)
+          .map((value, i) => ({ date: series[i].date, value }))
+          .filter((_, i) => shown.has(series[i]))
       : [];
   const comparePoints =
     projected || settings.kind === "bar"
@@ -387,7 +389,9 @@ export function chartModel(
   const { dates, values } = alignSeries([visible, trendPoints, comparePoints]);
   const byTime = new Map(visible.map((p) => [p.date.getTime(), p]));
   const recordTimes = settings.showPRs && !projected
-    ? new Set([...recordIndices(visible)].map((i) => visible[i].date.getTime()))
+    ? new Set(
+        [...recordIndices(series)].filter((i) => shown.has(series[i])).map((i) => series[i].date.getTime()),
+      )
     : new Set<number>();
   const plotted = values.flat().filter((v): v is number => v != null);
   if (settings.goal != null) plotted.push(settings.goal);

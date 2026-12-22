@@ -85,7 +85,14 @@ export const muscleFrequency = (
     }
   }
 
-  const weeks = weeksIn(days.length);
+  // Another split's days are not part of this split's cycle. Rest days, with no exercises at all, are.
+  const cycleDays = days.filter(
+    (day) =>
+      !split ||
+      exercisesOf(day, split).length > 0 ||
+      Object.values(day.split ?? {}).every((w) => !w?.exercises?.length),
+  );
+  const weeks = weeksIn(cycleDays.length);
   return Array.from(totals, ([muscle, score]) => ({
     muscle,
     setsPerWeek: Math.round((score / weeks) * 10) / 10,

@@ -115,6 +115,22 @@ it("schedules the next dose from the refreshed count, not the card's stale one",
   expect(due.getTime() - Date.now()).toBeGreaterThan((interval - 1) * 60_000)
 })
 
+it("schedules the next dose as an alarm when the supplement's reminder is set to alarm", async () => {
+  listReturns(
+    [supp({ dosesPerDay: 3, dosesToday: 0, doseIntervalMinutes: 240 })],
+    [supp({ dosesPerDay: 3, dosesToday: 1, doseIntervalMinutes: 240, lastTakenAt: new Date().toISOString() })],
+  )
+  api.log.mockResolvedValue({ success: true, id: 9, streak: 1 })
+  rem.readSupplementReminderConfigs.mockResolvedValue([{ supplementId: 1, notificationType: "alarm" }])
+  await renderWithProviders(<SupplementsScreen />)
+
+  await fireEvent.press(await screen.findByLabelText("Log Creatine"))
+  await fireEvent.press(screen.getByLabelText("Log 5 g of Creatine"))
+
+  await waitFor(() => expect(rem.scheduleNextDoseReminder).toHaveBeenCalled())
+  expect(rem.scheduleNextDoseReminder.mock.calls[0][6]).toBe("alarm")
+})
+
 it("cancels the next-dose reminder when the dose that started it is deleted", async () => {
   const entry = {
     id: 5,

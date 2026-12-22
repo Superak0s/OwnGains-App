@@ -257,4 +257,14 @@ describe("chartModel", () => {
     const small = chartModel(points, { ...settings, goal: 85 }, { maxPoints: 5 });
     expect(small.eta).toEqual(full.eta);
   });
+
+  it("measures records and the trend against the full series when downsampled", () => {
+    const values = [50, 90, 60, 60, 60, 70, 60, 60, 60, 100];
+    const points = values.map((v, i) => day(i + 1, v));
+    const model = chartModel(points, { ...settings, showPRs: true, trend: "ema" }, { maxPoints: 4 });
+    expect(model.main).toEqual([50, 70, 100]);
+    expect([...model.records]).toEqual([2]);
+    const fullTrend = chartModel(points, { ...settings, trend: "ema" }).trend!;
+    expect(model.trend).toEqual([fullTrend[0], fullTrend[5], fullTrend[9]]);
+  });
 });

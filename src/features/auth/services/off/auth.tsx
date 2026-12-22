@@ -77,7 +77,7 @@ export const authService = {
       username: "me",
       email: "",
     }
-    const { currentPassword: _currentPassword, ...fields } = profile
+    const { currentPassword: _currentPassword, idToken: _idToken, ...fields } = profile
     const updated: AuthUser = { ...existing, ...fields }
     await setStorageItem(LOCAL_USER_KEY, JSON.stringify(updated))
     cachedUser = updated

@@ -2,7 +2,7 @@ jest.mock("expo-crypto", () => ({ randomUUID: () => require("crypto").randomUUID
 jest.mock("@shared/services/appMode", () => ({ getAppMode: jest.fn(async () => "online") }))
 jest.mock("@shared/services/tokenStorage", () => ({
   tokenStorage: { get: jest.fn(async () => "tok") },
-  refreshTokenStorage: { get: jest.fn(async () => "refresh") },
+  refreshTokenStorage: { get: jest.fn(async () => "refresh"), read: jest.fn(async () => "refresh") },
 }))
 jest.mock("@shared/services/config", () => ({
   ...jest.requireActual("@shared/services/config"),

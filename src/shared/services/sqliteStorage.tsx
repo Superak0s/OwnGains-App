@@ -256,6 +256,16 @@ export const exportAll = (): Promise<StorageSnapshot> =>
 
 export type ImportMode = "replace" | "merge";
 
+// A trainer's copies of client tracking are stored under `_user_trainer-copy-<trainerId>-<clientId>`.
+const userKvWhere =
+  "WHERE substr(key, -length(?)) = ? OR instr(key, ?) > 0";
+const userRecordsWhere =
+  "WHERE substr(collection, -length(?)) = ? OR instr(collection, ?) > 0";
+const userParams = (userId: string): string[] => {
+  const suffix = `_user_${userId}`;
+  return [suffix, suffix, `_user_trainer-copy-${userId}-`];
+};
+
 /**
  * In `replace` mode every existing row is dropped first, so the device ends up
  * with exactly the snapshot. `merge` keeps what is already here and lets the
@@ -281,14 +291,13 @@ export const importAll = (
           await txn.runAsync("DELETE FROM kv_store");
           await txn.runAsync("DELETE FROM kv_records");
         } else if (clearUserId !== undefined) {
-          const suffix = `_user_${clearUserId}`;
           await txn.runAsync(
-            "DELETE FROM kv_store WHERE substr(key, -length(?)) = ?",
-            [suffix, suffix],
+            `DELETE FROM kv_store ${userKvWhere}`,
+            userParams(clearUserId),
           );
           await txn.runAsync(
-            "DELETE FROM kv_records WHERE substr(collection, -length(?)) = ?",
-            [suffix, suffix],
+            `DELETE FROM kv_records ${userRecordsWhere}`,
+            userParams(clearUserId),
           );
         }
         await runPrepared(txn, upsertKvSql, Object.entries(snapshot.kv ?? {}));
@@ -530,15 +539,8 @@ export const renameCollection = (from: string, to: string): Promise<void> =>
 export const clearUserData = (userId: string): Promise<void> =>
   serializeRecordWrite(async () => {
     syncCache.clear();
-    const suffix = `_user_${userId}`;
-    db.runSync("DELETE FROM kv_store WHERE substr(key, -length(?)) = ?", [
-      suffix,
-      suffix,
-    ]);
-    db.runSync(
-      "DELETE FROM kv_records WHERE substr(collection, -length(?)) = ?",
-      [suffix, suffix],
-    );
+    db.runSync(`DELETE FROM kv_store ${userKvWhere}`, userParams(userId));
+    db.runSync(`DELETE FROM kv_records ${userRecordsWhere}`, userParams(userId));
   });
 
 export const clearCollection =(collection: string): Promise<void> =>

@@ -142,7 +142,7 @@ describe("AuthProvider proactive refresh timer", () => {
     act(() => root.unmount());
   });
 
-  it("retries on the fallback interval when the server is unreachable", async () => {
+  it("retries soon, backing off to the fallback interval, when the server is unreachable", async () => {
     tokenGetMock.mockResolvedValue(jwtExpiringIn(2 * MINUTE));
     refreshTokenMock.mockRejectedValue(new TypeError("Network request failed"));
     const root = await mount();
@@ -151,8 +151,14 @@ describe("AuthProvider proactive refresh timer", () => {
     expect(refreshTokenMock).toHaveBeenCalledTimes(1);
     expect(authService.logout).not.toHaveBeenCalled();
 
-    await advance(FALLBACK_REFRESH_INTERVAL_MS);
+    await advance(15_000);
     expect(refreshTokenMock).toHaveBeenCalledTimes(2);
+    await advance(30_000);
+    expect(refreshTokenMock).toHaveBeenCalledTimes(3);
+
+    const calls = refreshTokenMock.mock.calls.length;
+    await advance(60 * MINUTE);
+    expect(refreshTokenMock.mock.calls.length - calls).toBeLessThanOrEqual(10);
 
     act(() => root.unmount());
   });

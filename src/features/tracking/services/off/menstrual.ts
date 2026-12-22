@@ -51,7 +51,7 @@ export function createMenstrualApi(user?: string) {
     const info = getCyclePhaseInfo(daysSinceStart, periodDays, cycleLengthDays);
     const phaseEndDay = {
       Menstrual: info.periodEnd,
-      Follicular: info.ovulationStart,
+      Follicular: info.ovulationStart - 1,
       Ovulation: info.ovulationEnd,
       Luteal: info.cycleLength,
     }[info.phase];

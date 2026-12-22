@@ -1,8 +1,11 @@
 # OwnGains
 
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/superak0s)
+<a href="https://play.google.com/store/apps/details?id=com.owngains.app"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="60" align="middle"></a>
+<a href="https://ko-fi.com/superak0s"><img alt="Support me on Ko-fi" src="https://ko-fi.com/img/githubbutton_sm.svg" height="40" align="middle"></a>
 
 **Your entire gym life in one app. It works completely offline, without an account, a server or a signup.**
+
+OwnGains is available on [Google Play](https://play.google.com/store/apps/details?id=com.owngains.app). Signed APKs are also attached to every [GitHub release](https://github.com/Superak0s/OwnGains-App/releases).
 
 OwnGains is a fitness tracking app that puts you in control. Build your split, log your workouts, track your body, manage your supplements, and analyze your progress, all from your phone. Unlike every other fitness app, OwnGains doesn't force you into the cloud: it runs **100% offline** with everything stored privately on your device, and the cloud is a strictly optional extra.
 

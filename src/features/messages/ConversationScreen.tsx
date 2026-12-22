@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  AppState,
   FlatList,
   Keyboard,
   Platform,
@@ -58,6 +59,7 @@ export default function ConversationScreen({
   // One key per draft, so a retried send after a dropped response is stored once.
   const sendKeyRef = useRef(generateId("idem"));
   const loadingOlderRef = useRef(false);
+  const unreadWhileAwayRef = useRef(false);
 
   const markRead = useCallback(() => {
     onRead(peer.userUuid);
@@ -91,7 +93,9 @@ export default function ConversationScreen({
       threadEvents.subscribe((e) => {
         if (e.type === "new" && e.fromUuid === peer.userUuid) {
           setMessages((list) => mergeMessages(list ?? [], [e.message]));
-          markRead();
+          // A message that arrives while the app is in the background has not been seen yet.
+          if (AppState.currentState === "active") markRead();
+          else unreadWhileAwayRef.current = true;
         } else if (e.type === "edited" && e.fromUuid === peer.userUuid) {
           setMessages((list) => list && list.map((m) => (m.id === e.message.id ? e.message : m)));
         } else if (e.type === "deleted" && e.fromUuid === peer.userUuid) {
@@ -102,6 +106,15 @@ export default function ConversationScreen({
       }),
     [peer.userUuid, markRead],
   );
+
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state !== "active" || !unreadWhileAwayRef.current) return;
+      unreadWhileAwayRef.current = false;
+      markRead();
+    });
+    return () => sub.remove();
+  }, [markRead]);
 
   // The sheet's modal draws under a translucent status bar, so Android doesn't resize it for the keyboard.
   useEffect(() => {

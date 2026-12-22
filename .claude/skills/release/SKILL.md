@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 `scripts/release.sh` is the whole release path: version bump → `npm install` → lint →
 a11y → typecheck → jest → prebuild → signed per-ABI APKs, then a signed AAB, via
-`local-expo-build` → git push → `gh release create` → Play upload. It takes six phases and several minutes, and it reverts the version
+`local-expo-build` → git push → `gh release create` → Play upload. It takes eight steps and several minutes, and it reverts the version
 bump on failure but not the prebuild.
 
 **You do not run it.** It pushes, publishes a GitHub release and uploads to Play, so the
@@ -20,6 +20,8 @@ user starts it. Your job is everything up to the command, then the handover.
 
    ```bash
    git status --short
+   git rev-parse --abbrev-ref HEAD
+   git fetch -q origin main && git merge-base --is-ancestor origin/main HEAD && echo up-to-date
    git log --oneline -5
    node -p "require('./package.json').version + ' / ' + require('./app.json').expo.version"
    ```
@@ -27,6 +29,10 @@ user starts it. Your job is everything up to the command, then the handover.
    Report uncommitted files and let the user decide. Do not commit or stash for them. If
    `package.json` and `app.json` versions already disagree, say so: the bump writes both,
    so a mismatch means a previous run was interrupted.
+
+   The script refuses to run off `main` or behind `origin/main`, so report either now. It
+   also stops when `SENTRY_AUTH_TOKEN` is unset (in `.env` or the shell) unless given
+   `--no-sourcemaps`, so mention that in the handover.
 
 2. **Run the verification the script will run**, so a failure costs seconds instead of
    showing up four minutes into a build:
@@ -58,6 +64,10 @@ user starts it. Your job is everything up to the command, then the handover.
      if the previous one already went to Play.
    - `apk` if the user only wants a GitHub release and not a Play Store upload. It
      saves the second gradle pass (`bundleRelease`).
+   - `aab` if the user only wants the Play Store bundle, with no GitHub release.
+   - `ota` when the change is JS-only and the native fingerprint matches
+     `.ota-runtime-version`: it publishes an over-the-air update instead of building, with
+     no `versionCode`, Play upload or GitHub release.
 
 4. **Check the changelog has something to release.** The script moves `[Unreleased]` in
    `CHANGELOG.md` under the new version's heading before building (the app shows it
@@ -109,3 +119,15 @@ user starts it. Your job is everything up to the command, then the handover.
   makes it invisible to `npm audit`. If it appears, relay it: it needs a human to check
   <https://cdn.sheetjs.com/> for a newer release.
 - The tag is `v<version>-<timestamp>`, so re-releasing the same version never collides.
+
+## What `release.sh --help` leaves out
+
+- Under WSL each sync wipes the mirror except `node_modules`, `android/` and `.expo/` (where the prebuild stamp is kept).
+- Its prebuild goes through `scripts/prebuild.js`, the same one `npm run android` uses: clean only when packages or their lockfile resolutions, `app.json`/`app.config.js`, `plugins/`, `modules/` or `assets/` changed since the last clean one (hashed into `.expo/prebuild.stamp`, minus the version bump). Otherwise it asks, and runs an incremental one after 30 seconds.
+- Before building it refuses to run off `main`, behind `origin/main`, or with `gh` logged out, and with Play upload on it sets `versionCode` above the highest one Play already has. Every run is logged to `release/release-<timestamp>.log` (last 20 kept), ending with a `FAILED ... during [step]` line when it fails.
+- Before building it stamps `CHANGELOG.md` (`scripts/release-changelog.js`): `[Unreleased]` becomes `[x.y.z] - date` with a fresh empty `[Unreleased]` above, and that section becomes the GitHub release notes.
+- Whenever an AAB is built and `.env` sets `PLAY_SERVICE_ACCOUNT` (the service-account JSON or a path to it), `scripts/play-upload.js` uploads it with `docs/play-release-notes.txt` as its "What's new" text, and empties that file once the upload succeeds. A failed upload only warns and prints the retry command.
+- It sets `KOFI_URL` in `src/shared/distribution.ts` for the APK build only (Settings links to Ko-fi there, and offers the Play Billing tip jar everywhere else) and fails if the AAB bundle contains the link, since Play's Payments policy bans external payment links.
+- Before the push it runs `.github/workflows/ci.yml` under `act` (needs act and Docker), so a broken lockfile or Linux-only failure is caught locally.
+- `ota` publishes a JS-only fix as an over-the-air update instead of building: version bump and changelog stamp (no `versionCode`), checks, `publish-ota.js --upload=$OTA_UPLOAD` (`.env`: an scp target `user@host:/host/path`, the host folder mounted as the server's `UPDATES_DIR`, so key-based SSH is required, separately for Git Bash and WSL), then commit and push, with no GitHub release or Play upload. Store releases write `.ota-runtime-version` (tracked), and `publish-ota.js` refuses a checkout whose fingerprint differs from it.
+- `plugins/withGradleTuning.js` sizes the Gradle/Kotlin heaps and worker count to the machine running prebuild.

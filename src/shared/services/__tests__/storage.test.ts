@@ -3,6 +3,7 @@ jest.mock("@shared/services/sqliteStorage", () =>
 );
 
 import * as sqlite from "@shared/services/sqliteStorage";
+import { metric } from "@shared/services/crashReporting";
 import { kv, resetMemorySqlite } from "test-utils/memorySqlite";
 import {
   getUserKey,
@@ -54,6 +55,20 @@ describe("saveToStorage / loadFromStorage", () => {
     const error = silenceErrors();
     expect(await saveToStorage("plan", { days: 3 })).toBe(false);
     error.mockRestore();
+  });
+
+  it("leaves account ids out of the failure metric", async () => {
+    (sqlite.setStorageItem as jest.Mock).mockRejectedValueOnce(
+      new Error("disk full"),
+    );
+    const count = jest.spyOn(metric, "count").mockImplementation(() => {});
+    const error = silenceErrors();
+    await saveToStorage("@trainer_tracking_copy_c9f2", {}, "42");
+    expect(count).toHaveBeenCalledWith("storage.op_failed", 1, {
+      attributes: { op: "save", key: "@trainer_tracking_copy_#" },
+    });
+    error.mockRestore();
+    count.mockRestore();
   });
 
   it("is null when the stored value is not valid JSON", async () => {

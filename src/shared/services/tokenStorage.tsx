@@ -49,15 +49,20 @@ const deleteSecure = async (key: string): Promise<void> => {
 const cachedSecureKey = (key: string) => {
   let cached: string | null | undefined
   let version = 0
+  /** Resolves undefined when the store could not be read, which is not the same as no token. */
+  const read = async (): Promise<string | null | undefined> => {
+    if (cached !== undefined) return cached
+    const startedAt = version
+    const value = await readSecure(key)
+    if (version !== startedAt) return cached ?? null
+    if (value !== undefined) cached = value
+    return value
+  }
   return {
-    get: async (): Promise<string | null> => {
-      if (cached !== undefined) return cached
-      const startedAt = version
-      const value = await readSecure(key)
-      if (version !== startedAt) return cached ?? null
-      if (value !== undefined) cached = value
-      return value ?? null
-    },
+    read,
+    get: async (): Promise<string | null> => (await read()) ?? null,
+    /** Changes on every set or clear, so a caller can tell the key was replaced while it waited. */
+    generation: (): number => version,
     set: (token: string): Promise<boolean> => {
       version++
       cached = token

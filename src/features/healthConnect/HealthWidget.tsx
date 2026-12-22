@@ -9,7 +9,13 @@ import { toTrendPoints } from "@features/tracking/utils";
 import { startOfToday } from "@utils/format";
 import type { ChartPoint } from "@shared/components/ProgressChart";
 import { captureException } from "@shared/services/crashReporting";
-import { loadHealthHistory, mergeHistory, readRecentDays, type DailyHealth } from "./dailyHealth";
+import {
+  loadHealthHistory,
+  mergeHistory,
+  readRecentDays,
+  sleepMinutes,
+  type DailyHealth,
+} from "./dailyHealth";
 import { getGrantedTypes, type HealthType } from "./healthConnect";
 import type { HealthWidgetType } from "./widgets";
 
@@ -84,9 +90,7 @@ const READERS: Record<HealthWidgetType, Reader> = {
       const { records } = await readRecords("SleepSession", {
         timeRangeFilter: { operator: "between", startTime: evening.toISOString(), endTime: new Date().toISOString() },
       });
-      const minutes = Math.round(
-        records.reduce((sum, r) => sum + Date.parse(r.endTime) - Date.parse(r.startTime), 0) / 60_000,
-      );
+      const minutes = sleepMinutes(records);
       if (minutes === 0) return null;
       return metric({ value: `${Math.floor(minutes / 60)}h ${minutes % 60}m`, meta: "Last night" });
     },

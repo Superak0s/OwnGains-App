@@ -42,11 +42,43 @@ const musclesOf = (
 const setsFor = (exercise: ExerciseWithSets, split: string): number =>
   Number(exercise.setsBySplit?.[split] ?? 0);
 
+// Every custom exercise shares one id, so only a real database id
+// identifies a row, and the rest are told apart by name.
+const sameExercise = (
+  a: { name: string; exerciseId?: string | null },
+  b: { name: string; exerciseId?: string | null },
+): boolean =>
+  b.exerciseId && b.exerciseId !== CUSTOM_EXERCISE_ID
+    ? a.exerciseId === b.exerciseId
+    : a.name === b.name;
+
+/**
+ * Exercises added from the workout screen by older builds exist only in
+ * `day.split`. Without a plan row they would be dropped on the next save here.
+ */
+const withSplitOnlyRows = (day: WorkoutDay): WorkoutDay => {
+  const rows = [...(day.exercises ?? [])];
+  for (const [split, workout] of Object.entries(day.split ?? {})) {
+    for (const ex of workout?.exercises ?? []) {
+      if (rows.some((r) => sameExercise(r, ex))) continue;
+      rows.push({
+        name: ex.name,
+        exerciseId: ex.exerciseId,
+        primaryMuscles: ex.primaryMuscles ?? [],
+        secondaryMuscles: ex.secondaryMuscles ?? [],
+        setsBySplit: { [split]: ex.sets },
+        ...(ex.reps && { reps: ex.reps }),
+      });
+    }
+  }
+  return rows.length === (day.exercises ?? []).length ? day : { ...day, exercises: rows };
+};
+
 export function draftsFromProgram(
   days: readonly WorkoutDay[],
   split: string,
 ): SplitDayDraft[] {
-  return visibleDaysForSplit(days, split).map(({ day, dayIdx }) => ({
+  return visibleDaysForSplit(days.map(withSplitOnlyRows), split).map(({ day, dayIdx }) => ({
     id: `day-${dayIdx}`,
     dayIdx,
     dayTitle: day.dayTitle ?? "",
@@ -75,12 +107,7 @@ function writeDraft(
     const sets =
       d.sets.trim() === "" || !Number.isFinite(parsed) ? DEFAULT_SETS : parsed;
     const reps = d.reps.trim();
-    // Every custom exercise shares one id, so only a real database id
-    // identifies a row, and the rest are told apart by name.
-    const byId = d.exerciseId && d.exerciseId !== CUSTOM_EXERCISE_ID;
-    const existing = exercises.findIndex((e) =>
-      byId ? e.exerciseId === d.exerciseId : e.name === d.name,
-    );
+    const existing = exercises.findIndex((e) => sameExercise(e, d));
     if (existing >= 0) {
       exercises[existing] = {
         ...exercises[existing],
@@ -142,7 +169,7 @@ export function applySplitDraft(
       .map((d) => [d.dayIdx as number, d]),
   );
 
-  const cleared = (workoutData.days ?? []).map((day) => ({
+  const cleared = (workoutData.days ?? []).map(withSplitOnlyRows).map((day) => ({
     ...day,
     exercises: (day.exercises ?? []).map((e) => ({
       ...e,

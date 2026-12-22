@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Switch, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
 import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
@@ -67,10 +67,14 @@ function useClientSchedule(client: { userId: string } | null): Source | null {
   const { user } = useAuth();
   const api = useMemo(() => (client ? makeScheduleApi(traineeFetch(client.userId)) : null), [client]);
   const [entries, setEntries] = useState<ScheduledWorkout[]>([]);
+  // A slower earlier answer, or one for the previous client, must not overwrite the latest.
+  const latestRequest = useRef(0);
   const refresh = useCallback(async () => {
     if (!api) return;
+    const request = ++latestRequest.current;
     const from = new Date(Date.now() - DAY_MS);
-    setEntries(await api.list(from, new Date(from.getTime() + 400 * DAY_MS), true).catch(reportAndReturn([], { stage: "clientScheduleList" })));
+    const list = await api.list(from, new Date(from.getTime() + 400 * DAY_MS), true).catch(reportAndReturn([], { stage: "clientScheduleList" }));
+    if (request === latestRequest.current) setEntries(list);
   }, [api]);
   useEffect(() => {
     if (!client) return;

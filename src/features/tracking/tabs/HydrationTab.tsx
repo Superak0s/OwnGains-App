@@ -384,6 +384,7 @@ export function HydrationSettingsWidget({
   const [measurementErrorPercent, setMeasurementErrorPercent] =
     useState<number>(5);
 
+  const [goalText, setGoalText] = useState<string | null>(null);
   const trackingStyles = useMemo(() => makeTrackingStyles(colors), [colors]);
 
   useEffect(() => {
@@ -409,8 +410,12 @@ export function HydrationSettingsWidget({
   };
 
   const handleSave = async () => {
-    await hydrationApi.setSettings(goalMl, measurementErrorPercent);
-    onSettingsUpdate?.({ goalMl, measurementErrorPercent });
+    const goal =
+      goalText == null ? goalMl : Math.max(500, Number.parseInt(goalText, 10) || 2000);
+    setGoalMl(goal);
+    setGoalText(null);
+    await hydrationApi.setSettings(goal, measurementErrorPercent);
+    onSettingsUpdate?.({ goalMl: goal, measurementErrorPercent });
   };
 
   return (
@@ -424,10 +429,8 @@ export function HydrationSettingsWidget({
         <Text style={trackingStyles.inputLabel}>Daily goal (ml)</Text>
         <TextInput
           style={trackingStyles.input}
-          value={String(goalMl)}
-          onChangeText={(text) =>
-            setGoalMl(Math.max(500, Number.parseInt(text, 10) || 2000))
-          }
+          value={goalText ?? String(goalMl)}
+          onChangeText={setGoalText}
           keyboardType="number-pad"
           accessibilityLabel="Daily hydration goal in millilitres"
         />
@@ -437,7 +440,10 @@ export function HydrationSettingsWidget({
               key={preset}
               label={`${preset / 1000}L`}
               selected={goalMl === preset}
-              onPress={() => setGoalMl(preset)}
+              onPress={() => {
+                setGoalMl(preset);
+                setGoalText(null);
+              }}
             />
           ))}
         </View>

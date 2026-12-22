@@ -35,6 +35,40 @@ const exactExerciseId = (name: string): string => {
     : CUSTOM_EXERCISE_ID;
 };
 
+/**
+ * Adds `sets` to `split` on the day's plan row for `exercise`, creating the row if needed.
+ * The plan editor rebuilds each split from `day.exercises`, so an edit made only
+ * to `day.split` is lost the next time that split is saved there.
+ */
+const addPlanSets = (
+  day: WorkoutDay,
+  split: string,
+  exercise: Pick<Exercise, "name" | "exerciseId" | "primaryMuscles" | "secondaryMuscles" | "reps">,
+  sets: number,
+): void => {
+  if (!Array.isArray(day.exercises)) return;
+  // Every custom exercise shares one id, so those are told apart by name.
+  const byId = !!exercise.exerciseId && exercise.exerciseId !== CUSTOM_EXERCISE_ID;
+  const row = day.exercises.find((e) =>
+    byId ? e.exerciseId === exercise.exerciseId : e.name === exercise.name,
+  );
+  if (row) {
+    row.setsBySplit = {
+      ...row.setsBySplit,
+      [split]: Math.max(0, Number(row.setsBySplit?.[split] ?? 0) + sets),
+    };
+    return;
+  }
+  day.exercises.push({
+    name: exercise.name,
+    exerciseId: exercise.exerciseId,
+    primaryMuscles: exercise.primaryMuscles ?? [],
+    secondaryMuscles: exercise.secondaryMuscles ?? [],
+    setsBySplit: { [split]: sets },
+    ...(exercise.reps && { reps: exercise.reps }),
+  });
+};
+
 /** Builds a plan exercise from what the user entered. */
 export const buildExercise = (exerciseData: NewExerciseData): Exercise => ({
   name: exerciseData.name,
@@ -182,10 +216,12 @@ export const useProgramOperations = ({
         // The old id still points at whatever the exercise used to be, so a
         // rename has to re-resolve it.
         const exerciseId = exactExerciseId(newName);
+        addPlanSets(day, split, exercise, -exercise.sets);
         exercise.name = newName;
         exercise.exerciseId = exerciseId;
         if (newPrimaryMuscles !== undefined) exercise.primaryMuscles = newPrimaryMuscles;
         if (newSecondaryMuscles !== undefined) exercise.secondaryMuscles = newSecondaryMuscles;
+        addPlanSets(day, split, exercise, exercise.sets);
         return () =>
           programApi.renameExercise(
             dayNumber,
@@ -223,6 +259,7 @@ export const useProgramOperations = ({
         if (delta === 0) return;
         exercise.sets += delta;
         day.split[split].totalSets += delta;
+        addPlanSets(day, split, exercise, delta);
         return () => programApi.patchExerciseSets(dayNumber, split, exerciseIndex, delta);
       }),
     [editProgram, programApi],
@@ -235,6 +272,7 @@ export const useProgramOperations = ({
         const newExercise = buildExercise(exerciseData);
         day.split[split].exercises.push(newExercise);
         day.split[split].totalSets += exerciseData.sets;
+        addPlanSets(day, split, newExercise, exerciseData.sets);
         return () => programApi.addExercise(dayNumber, split, newExercise);
       }),
     [editProgram, programApi],

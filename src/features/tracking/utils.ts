@@ -162,11 +162,26 @@ export const toNumberOrUndefined = (value: string): number | undefined =>
   parseDecimal(value) ?? undefined;
 
 export function toFeetInches(cm: number): { feet: number; inches: number } {
-  const totalInches = cm / 2.54;
+  const totalInches = Math.round(cm / 2.54);
   return {
     feet: Math.floor(totalInches / 12),
-    inches: Math.round(totalInches % 12),
+    inches: totalInches % 12,
   };
+}
+
+/**
+ * Drops the oldest day from a page that hit its limit, since that day may be
+ * cut off partway and would show a too-low total.
+ */
+export function dropPartialOldestDay<T extends { loggedAt: string }>(
+  entries: T[],
+  limit: number,
+): T[] {
+  if (entries.length < limit) return entries;
+  const days = entries.map((e) => isoToLocalDateStr(e.loggedAt));
+  const oldest = days.reduce((min, d) => (d < min ? d : min));
+  const kept = entries.filter((_, i) => days[i] !== oldest);
+  return kept.length > 0 ? kept : entries;
 }
 
 export const hasTapeMeasurements = (entry: BodyFatEntryWithFields): boolean =>

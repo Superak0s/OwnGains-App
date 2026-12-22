@@ -43,6 +43,7 @@ import { captureException, log, metric, reportAndReturn } from "@shared/services
 import {
   STORAGE_KEYS,
   saveToStorage,
+  loadFromStorage,
   loadMultipleFromStorage,
   removeFromStorage,
   removeMultipleFromStorage,
@@ -1058,6 +1059,8 @@ export const WorkoutProvider = ({
   );
 
   const loadSavedData = useCallback(async () => {
+    // A load still in flight when the account changes must not apply its data to the next account.
+    const stale = () => userIdRef.current !== userId;
     try {
       const raw = await loadMultipleFromStorage(
         [
@@ -1099,6 +1102,7 @@ export const WorkoutProvider = ({
       const resolvedData =
         json<WorkoutData>(STORAGE_KEYS.WORKOUT_DATA) ??
         (await fetchFallbackProgram());
+      if (stale()) return;
       if (resolvedData) {
         setWorkoutData(resolvedData);
       }
@@ -1144,6 +1148,7 @@ export const WorkoutProvider = ({
         );
       }
 
+      if (stale()) return;
       applyIfSet(split, setSelectedSplit);
       const localDay = day ? intOrNull(day) : null;
       if (localDay !== null) {
@@ -1205,7 +1210,7 @@ export const WorkoutProvider = ({
       console.error("Error loading saved data:", error);
       captureException(error, { stage: "loadSavedData" });
     } finally {
-      setIsLoading(false);
+      if (!stale()) setIsLoading(false);
     }
   }, [
     api.programApi,
@@ -1218,6 +1223,10 @@ export const WorkoutProvider = ({
 
   // In a trainer session the trainee can also log sets from their own phone.
   const traineeActivityRef = useRef(0);
+  // Assigned once endWorkout is defined below, so an auto-end also announces the end and learns rest times.
+  const endWorkoutRef = useRef<(autoCompleted?: boolean) => Promise<boolean>>(
+    async () => false,
+  );
 
   const checkAndEndStaleSession = useCallback(async (): Promise<boolean> => {
     if (!workoutStartTime || !currentSessionId) return false;
@@ -1229,12 +1238,12 @@ export const WorkoutProvider = ({
     );
     if (isSessionInactive(lastActive)) {
       console.info("🔍 Detected stale session, auto-ending...");
-      await sessionOps.endWorkout(true);
+      await endWorkoutRef.current(true);
       console.info("✅ Stale session ended");
       return true;
     }
     return false;
-  }, [workoutStartTime, currentSessionId, lastSetEndTime, sessionOps]);
+  }, [workoutStartTime, currentSessionId, lastSetEndTime]);
 
   const clearAllData = useCallback(async () => {
     if (!userId) return;
@@ -1467,6 +1476,19 @@ export const WorkoutProvider = ({
     if (!isLoading) void endStaleSessionOnLoad();
   }, [isLoading]);
 
+  // Otherwise the weekly reset waits for a cold start, and an app left open over Sunday night keeps last week's progress.
+  const resetWeekOnForeground = useEffectEvent(async () => {
+    const stored = await loadFromStorage<string>(STORAGE_KEYS.LAST_RESET_DATE, userId, false);
+    await checkMondayReset(stored, !!workoutStartTime);
+  });
+  useEffect(() => {
+    if (isLoading || !userId || actAs) return;
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") void resetWeekOnForeground();
+    });
+    return () => sub.remove();
+  }, [isLoading, userId, actAs]);
+
   const pullFromServerOnce = useEffectEvent(() => {
     if (!workoutData || hasSyncedRef.current) return;
     hasSyncedRef.current = true;
@@ -1661,6 +1683,7 @@ export const WorkoutProvider = ({
     },
     [sessionOps, sendSocket, learnRestFromSession],
   );
+  endWorkoutRef.current = endWorkout;
 
   const syncFromServer = useCallback(
     (): Promise<boolean> => serverSync.syncFromServer(),

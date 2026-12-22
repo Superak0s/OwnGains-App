@@ -168,6 +168,14 @@ describe("updateSet", () => {
     });
   });
 
+  it("changes the machine a set was done on", async () => {
+    const id = await startAt("2024-01-01T10:00:00.000Z");
+    const timing = await record(id, "Bench");
+
+    const updated = await workoutApi.updateSet(id, timing.id!, { machineName: "Smith" });
+    expect(updated.machineName).toBe("Smith");
+  });
+
   it("refuses an unknown session or set", async () => {
     const id = await startAt("2024-01-01T10:00:00.000Z");
     await expect(workoutApi.updateSet(99, 1, {})).rejects.toThrow(

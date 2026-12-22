@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react"
+import React, { useCallback, useEffect, useRef, useState } from "react"
 import { FlatList, StyleSheet, TouchableOpacity, View } from "react-native"
 import { Text, TextInput } from "@shared/components/Text"
 import { SafeAreaView } from "react-native-safe-area-context"
@@ -93,19 +93,23 @@ export default function SkinsScreen({ navigation, route }: Props): React.ReactEl
     }
   }
 
+  const fetchSeq = useRef(0)
   const fetchPage = useCallback(
     async (next: number) => {
+      // A response for an older query or page must not overwrite or append to a newer one.
+      const seq = ++fetchSeq.current
       setLoading(true)
       setError(null)
       try {
         const res = await listSkins({ q: query.trim() || undefined, sort, page: next, mine })
+        if (seq !== fetchSeq.current) return
         setSkins((prev) => (next === 1 ? res.skins : [...prev, ...res.skins]))
         setPage(next)
         setHasMore(res.hasMore)
       } catch (e) {
-        setError(userFacingError(e, "Couldn't reach the skin marketplace."))
+        if (seq === fetchSeq.current) setError(userFacingError(e, "Couldn't reach the skin marketplace."))
       } finally {
-        setLoading(false)
+        if (seq === fetchSeq.current) setLoading(false)
       }
     },
     [query, sort, mine],

@@ -35,16 +35,52 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 - The menstrual history uses your period length setting for a period that was never marked over.
 - Muscle frequency no longer counts sets from another split on days that don't include the one you are viewing.
 - A widget you add now always goes to the end of the board.
+- The weight trend shows the difference in lbs when your unit is lbs, not the kg figure.
+- Logging an injury for several muscles at once no longer saves some of them twice when you retry after a partial failure.
+- Health Connect no longer writes back step, heart rate and sleep history you just deleted while a sync was running.
+- Sleep recorded by two apps for the same night is counted once.
+- The oldest day in the hydration history no longer shows a too-low total.
+- A height like 182.5 cm now shows as 6'0" instead of 5'12".
+- The daily hydration goal can be typed freely and is checked when you save.
+- The follicular phase now ends the day before ovulation starts, so its days left and end date are one day earlier.
+- The training summary range moves forward after midnight while the screen stays open.
+- Google-only accounts can now clear all their data and change their email, confirmed with Google sign-in.
+- A message that arrives while the app is in the background is no longer marked read until you open the app.
+- The skin marketplace no longer mixes results from an older search into a newer one.
+- Charts with many points no longer mark false records or shift the trend line.
+- The next-dose reminder for a supplement set to alarm now rings as an alarm.
+- Editing a set now also saves the machine it was done on.
+- Exercises added, renamed or given extra sets from the workout screen are no longer undone the next time you edit that split in the plan editor.
+- Muscle frequency for one split now averages over that split's own days, not every day in the program.
+- A new split's form keeps what you entered when creating the split fails, so you can retry.
+- Removing a logged set from the program no longer removes the row when deleting what you logged failed.
+- Calendar sync no longer makes duplicate events after an event fails to update or save.
+- Undoing an exercise match is now synced to the server, and a failed save while reviewing matches shows an error.
+- A trainer's failed save of a client's program no longer clears that program on the trainer's phone when the client's copy can't be fetched.
+- A trainer switching quickly between clients' schedules no longer sees an older or another client's list.
+- Sets logged after Start again on a finished day are no longer removed by a sync.
+- Switching accounts while the app is still loading no longer shows the previous account's program or queued sets.
+- The weekly reset now also happens when the app returns from the background in a new week, not only after a restart.
+- A set logged while a sync was running is no longer dropped.
+- A workout ended automatically after inactivity now tells your watchers it ended, and its rest times are learned like a manual end.
+- When the server can't be reached to renew your sign-in, the app retries within seconds instead of waiting 12 minutes, so live features reconnect sooner.
+- Stopping watching a friend while their workout was still loading no longer opens it anyway.
 
 ### Security
 
+- Deleting your data now also removes the copies of clients' tracking data and photos kept on a trainer's phone.
+- Storage error counts sent to analytics no longer include account ids taken from storage key names.
 - The privacy policy now covers in-app feedback: what is stored, who reads it, and that it is deleted a year after it was sent.
 
 ### Internal
 
+- Regression tests for the workout note round trip, split editor sync, account switch during load, weekly reset on foreground and calendar sync.
+- README links the Google Play listing with a "Get it on Google Play" badge.
 - Crash reports skip a 5xx proxy error page (such as Cloudflare's 523 while the server is down), as they already skip unreachable-server errors.
 - `CLAUDE.md` and README note the settings feedback service, which posts to the official server and has no `on`/`off` split.
 - `CLAUDE.md`: new Production section listing changes that need the user's okay first, now that the app is in production on Play.
+- `CLAUDE.md` trimmed under the 40k-character warning: the directory tree and tooling lists are removed, and the release script details are moved into the `release` skill.
+- `.claude/` agents, skills and `CLAUDE.md` brought in line with the code: 17 widget boards, `messages` and `trainer` online-only, `skins` and `otaUpdate` listed, release pre-flight checks the branch and covers `ota`/`aab`.
 
 ## [1.2.2] - 2026-11-06
 

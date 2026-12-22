@@ -309,18 +309,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   // Re-armed on every new token, so a successful refresh schedules the next
-  // one, and a failed or unreachable refresh retries on the fallback interval.
+  // one. A failed or unreachable refresh retries after 15s, doubling up to the
+  // fallback interval: until it succeeds the expired token keeps the socket down.
   useEffect(() => {
     if (!isAuthenticated) return;
     let dueAt = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let failures = 0;
     const arm = (delay: number): void => {
       clearTimeout(timer);
       dueAt = Date.now() + delay;
       timer = setTimeout(refreshOrRetry, delay);
     };
     const refreshOrRetry = async (): Promise<void> => {
-      if (!(await refreshToken())) arm(FALLBACK_REFRESH_INTERVAL_MS);
+      if (await refreshToken()) return;
+      arm(Math.min(15_000 * 2 ** failures++, FALLBACK_REFRESH_INTERVAL_MS));
     };
     arm(refreshDelayFor(authToken, receivedTokenRef.current));
     // Timers don't advance while the app is suspended.

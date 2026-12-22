@@ -38,8 +38,9 @@ If the caller named a branch, PR, or path, review that instead.
 1. **on/off surface parity.** For every changed `services/on/*` module, open its `off/`
    twin. A new or renamed export, a changed parameter list, a changed return shape, or a
    new optional field that callers read: each must go into both. A whole module added to
-   `on/` with no `off/` counterpart is a finding (except under `src/features/friends/`,
-   which is deliberately server-only and has no `off/`).
+   `on/` with no `off/` counterpart is a finding, except in a feature whose
+   `services/index.tsx` wraps it in `createOnlineOnlyProxy` (today `friends`, `messages`
+   and `trainer`), which are server-only by design.
 
 2. **Behavioural divergence behind matching signatures.** Same name, same arity, different
    contract: one returns `[]` where the other returns `null`, one throws where the other

@@ -114,6 +114,19 @@ describe("makeWorkoutApi", () => {
     });
   });
 
+  it("sends a Google idToken instead of a password for a Google-only account", async () => {
+    const http = jest.fn<Promise<Response>, Parameters<HttpFetch>>(async () =>
+      jsonResponse({ success: true }),
+    );
+
+    await makeWorkoutApi(http).deleteAllUserData(null, "google-token");
+
+    expect(JSON.parse(http.mock.calls[0][1]?.body as string)).toEqual({
+      confirmDelete: "DELETE_ALL_DATA",
+      idToken: "google-token",
+    });
+  });
+
   it("keeps two instances independent", async () => {
     const a = jest.fn(async () => jsonResponse({ session: { id: 1 } }));
     const b = jest.fn(async () => jsonResponse({ session: { id: 2 } }));

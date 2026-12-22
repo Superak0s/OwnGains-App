@@ -160,10 +160,23 @@ describe("sqliteStorage per-user import", () => {
     await storage.importAll({ kv: { "@g_user_7": "1" }, records: {} }, "merge", "7");
 
     expect(txn.runAsync).toHaveBeenCalledWith(
-      "DELETE FROM kv_store WHERE substr(key, -length(?)) = ?",
-      ["_user_7", "_user_7"],
+      "DELETE FROM kv_store WHERE substr(key, -length(?)) = ? OR instr(key, ?) > 0",
+      ["_user_7", "_user_7", "_user_trainer-copy-7-"],
     );
     expect(main.runSync).not.toHaveBeenCalled();
+  });
+});
+
+describe("sqliteStorage clearUserData", () => {
+  it("also removes the copies of client tracking held by this account as a trainer", async () => {
+    const { storage, main } = loadStorage();
+
+    await storage.clearUserData("7");
+
+    expect(main.runSync).toHaveBeenCalledWith(
+      "DELETE FROM kv_records WHERE substr(collection, -length(?)) = ? OR instr(collection, ?) > 0",
+      ["_user_7", "_user_7", "_user_trainer-copy-7-"],
+    );
   });
 });
 

@@ -2,4 +2,4 @@
 • Settings → Give Feedback sends your bug report or idea straight to the developer, even offline.
 • Machine weight steps can be set in kg or lbs. The arrows now move 5 kg (10 lbs) by default.
 • Fixed: a failed backup restore no longer deletes your data.
-• Fixed: many workout timing, sync and restore bugs, faster reconnects after a server error, and period length a day short.
+• Fixed: many workout, tracking, sync and restore bugs, faster reconnects after a server error, and period length a day short.

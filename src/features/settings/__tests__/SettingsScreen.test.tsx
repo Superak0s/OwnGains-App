@@ -139,7 +139,7 @@ describe("Clear All Data", () => {
     await pressText("Clear Everything")
 
     expect(await screen.findByText("Incorrect password")).toBeTruthy()
-    expect(deleteAllUserData).toHaveBeenCalledWith("nope")
+    expect(deleteAllUserData).toHaveBeenCalledWith("nope", undefined)
     expect(current.workout.clearAllData).not.toHaveBeenCalled()
   })
 
@@ -165,7 +165,17 @@ describe("Clear All Data", () => {
     await press("Clear")
 
     await waitFor(() => expect(current.workout.clearAllData).toHaveBeenCalled())
-    expect(deleteAllUserData).toHaveBeenCalledWith("")
+    expect(deleteAllUserData).toHaveBeenCalledWith("", undefined)
+  })
+
+  it("clears a Google-only account's data with a Google re-auth instead of a password", async () => {
+    await mount({ auth: { user: { ...user, hasPassword: false } } })
+    await openPrivacy()
+    await press("Clear all data")
+    await press("Clear")
+
+    await waitFor(() => expect(deleteAllUserData).toHaveBeenCalledWith(null, "google-id-token"))
+    await waitFor(() => expect(current.workout.clearAllData).toHaveBeenCalled())
   })
 })
 

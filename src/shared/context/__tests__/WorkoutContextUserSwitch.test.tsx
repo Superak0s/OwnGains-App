@@ -110,3 +110,25 @@ it("does not carry one account's live session and sync queue over to the next ac
   expect(ctx.current!.workoutStartTime).toBeNull()
   expect(queue.current!.pendingSyncs).toEqual([])
 })
+
+it("does not apply a load still in flight for an account that is no longer seated", async () => {
+  const fetchSavedProgram = jest.requireMock("@features/plan/services").programApi.fetchSavedProgram as jest.Mock
+  let resolveFetch!: (v: unknown) => void
+  fetchSavedProgram.mockImplementationOnce(() => new Promise((r) => (resolveFetch = r)))
+  await saveToStorage(STORAGE_KEYS.SELECTED_SPLIT, "B", "u2")
+
+  mockUser.current = { id: "u2", username: "other" }
+  await act(async () => {
+    root!.update(tree())
+  })
+  mockUser.current = { id: "u1", username: "tester" }
+  await act(async () => {
+    root!.update(tree())
+  })
+  await act(async () => {
+    resolveFetch(program)
+    await new Promise((r) => setTimeout(r, 0))
+  })
+
+  expect(ctx.current!.selectedSplit).toBe("A")
+})

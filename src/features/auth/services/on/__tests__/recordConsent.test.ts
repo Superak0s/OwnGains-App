@@ -97,6 +97,7 @@ describe("authService.logout", () => {
     const { refreshTokenStorage, tokenStorage } = jest.requireActual("@shared/services/tokenStorage")
     let refresh = "old-refresh"
     jest.spyOn(refreshTokenStorage, "get").mockImplementation(async () => refresh)
+    jest.spyOn(refreshTokenStorage, "read").mockImplementation(async () => refresh)
     jest.spyOn(refreshTokenStorage, "set").mockImplementation(async (v: unknown) => {
       refresh = String(v)
       return true

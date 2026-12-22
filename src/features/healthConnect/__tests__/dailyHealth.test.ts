@@ -7,6 +7,8 @@ import {
   isKeepingHealthData,
   loadHealthHistory,
   readRecentDays,
+  setKeepingHealthData,
+  sleepMinutes,
   storeRecentDays,
 } from "../dailyHealth";
 
@@ -65,4 +67,21 @@ it("keeps stored days and fields that a later read no longer returns", async () 
 
 it("keeps data by default", async () => {
   await expect(isKeepingHealthData("u1")).resolves.toBe(true);
+});
+
+it("counts overlapping sleep sessions from two sources once", () => {
+  expect(
+    sleepMinutes([
+      { startTime: local(5, 23), endTime: local(6, 6) },
+      { startTime: local(6, 0), endTime: local(6, 7) },
+      { startTime: local(6, 1), endTime: local(6, 2) },
+      { startTime: local(6, 14), endTime: local(6, 15) },
+    ]),
+  ).toBe(540);
+});
+
+it("does not store history once the user stopped keeping it", async () => {
+  await setKeepingHealthData("u1", false);
+  await storeRecentDays("u1", { "2026-10-06": { steps: 200 } });
+  expect(await loadHealthHistory("u1")).toEqual({});
 });

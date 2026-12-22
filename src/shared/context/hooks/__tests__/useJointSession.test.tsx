@@ -498,6 +498,23 @@ describe("useJointSession watching", () => {
     expect(result.current.watchError).toBe("session_ended")
   })
 
+  it("ignores a watch response that arrives after stop", async () => {
+    let resolve: (v: unknown) => void = () => {}
+    api.getFriendLiveSession.mockImplementationOnce(() => new Promise((r) => (resolve = r)) as never)
+    const { result } = await setup()
+    let pending: Promise<boolean> = Promise.resolve(true)
+    await act(async () => {
+      pending = result.current.startWatching("u2", "buddy", "s9")
+    })
+    await act(async () => result.current.stopWatching())
+    await act(async () => {
+      resolve({ id: "live" })
+      await pending
+    })
+    expect(result.current.watchSession).toBeNull()
+    expect(result.current.watchLoading).toBe(false)
+  })
+
   it("clears everything on stop", async () => {
     api.getFriendLiveSession.mockResolvedValue({ id: "live" } as never)
     const { result } = await setup()

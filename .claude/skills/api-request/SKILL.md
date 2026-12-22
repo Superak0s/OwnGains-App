@@ -28,7 +28,7 @@ user build it from the spec.
 
    ```ts
    import { apiCall } from "@shared/services/apiClient";
-   const result = await apiCall<ThingResponse>(`${serverUrl}/api/things/${id}`);
+   const result = await apiCall<ThingResponse>(`/api/things/${id}`);
    ```
 
    `apiCall` throws `ApiError` on `!res.ok` or on a `{ success: false }` body, so the spec's

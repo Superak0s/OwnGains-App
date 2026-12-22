@@ -49,17 +49,7 @@ Every bug fix that gets a `Fixed` changelog entry also gets a regression test, c
 Builds are local only. This project does not use EAS. `scripts/sync-eas-version.js` only pushes the built `versionCode` up to EAS and no-ops when `app.json` has no `projectId`.
 
 - **Local** (via `local-expo-build`): `npm run build:android:apk` / `:clean` (full prebuild) / `:debug` (debug APK, no prebuild)
-- `scripts/release.sh` is the full release path (version bump → lint/typecheck/test → prebuild → signed APKs + AAB via `local-expo-build` → git push → `gh release create` → Play upload). One script for Windows (Git Bash), WSL and native Linux. `scripts/release.sh --help` lists every flag. What the help leaves out:
-  - Under WSL on a `/mnt/c` path it mirrors the project to `$HOME` first because gradle over 9p is unusably slow. Each sync wipes the mirror except `node_modules`, `android/` and `.expo/` (where the prebuild stamp is kept).
-  - Its prebuild goes through `scripts/prebuild.js`, the same one `npm run android` uses: clean only when packages or their lockfile resolutions, `app.json`/`app.config.js`, `plugins/`, `modules/` or `assets/` changed since the last clean one (hashed into `.expo/prebuild.stamp`, minus the version bump). Otherwise it asks, and runs an incremental one after 30 seconds.
-  - Before building it refuses to run off `main`, behind `origin/main`, or with `gh` logged out, and with Play upload on it sets `versionCode` above the highest one Play already has. Every run is logged to `release/release-<timestamp>.log` (last 20 kept), ending with a `FAILED ... during [step]` line when it fails.
-  - It refuses to run without `SENTRY_AUTH_TOKEN` unless given `--no-sourcemaps`, since crash reports would be unreadable.
-  - Before building it stamps `CHANGELOG.md` (`scripts/release-changelog.js`): `[Unreleased]` becomes `[x.y.z] - date` with a fresh empty `[Unreleased]` above, and that section becomes the GitHub release notes.
-  - Whenever an AAB is built and `.env` sets `PLAY_SERVICE_ACCOUNT` (the service-account JSON or a path to it), `scripts/play-upload.js` uploads it with `docs/play-release-notes.txt` as its "What's new" text, and empties that file once the upload succeeds. A failed upload only warns and prints the retry command.
-  - It sets `KOFI_URL` in `src/shared/distribution.ts` for the APK build only (Settings links to Ko-fi there, and offers the Play Billing tip jar everywhere else) and fails if the AAB bundle contains the link, since Play's Payments policy bans external payment links. Keep that file `null` in commits.
-  - Before the push it runs `.github/workflows/ci.yml` under `act` (needs act and Docker), so a broken lockfile or Linux-only failure is caught locally.
-  - `ota` publishes a JS-only fix as an over-the-air update instead of building: version bump and changelog stamp (no `versionCode`), checks, `publish-ota.js --upload=$OTA_UPLOAD` (`.env`: an scp target `user@host:/host/path`, the host folder mounted as the server's `UPDATES_DIR`, so key-based SSH is required, separately for Git Bash and WSL), then commit and push, with no GitHub release or Play upload. Store releases write `.ota-runtime-version` (tracked), and `publish-ota.js` refuses a checkout whose fingerprint differs from it.
-  - `plugins/withGradleTuning.js` sizes the Gradle/Kotlin heaps and worker count to the machine running prebuild.
+- `scripts/release.sh` is the full release path (bump, checks, prebuild, signed APKs + AAB, push, GitHub release, Play upload). The `release` skill has what its `--help` leaves out. It sets `KOFI_URL` in `src/shared/distribution.ts` for the APK build only, so keep that file `null` in commits.
 - **Claude doesn't run it**: it pushes, publishes a GitHub release and uploads to Play. The `/release` skill does the pre-flight (dirty tree, lint/typecheck/test, native-dep check, `gh auth status`) and hands over the exact command for the user to run, with `--bump=` and `--message=` so the run needs no prompts.
 
 ## Architecture
@@ -84,38 +74,7 @@ The `new-feature-service` skill creates the four files when adding a service mod
 
 ### Structure
 
-```
-src/
-  features/          # analytics, auth, friends, healthConnect, homescreen, messages, plan, schedule, settings, supplements, tracking, trainer, tutorial, workout
-                      # screen(s) + any of components/, hooks/, utils/, services/{on,off}/
-                      # analytics, healthConnect, homescreen and tutorial have no services/ (settings has only feedback.ts, which always posts to the official server)
-  data/              # bundled exercise database (exercises.json/.ts)
-  shared/
-    components/       # CustomAlert, ModalSheet, ProgressChart, UniversalCalendar, ui (Button, Chip, Placeholder…), widgets/
-    context/           # AuthContext, WorkoutContext, ThemeContext, TabBarContext, JointSessionContext
-    context/hooks/      # useJointSession, useProgramOperations, useRealtimeSocket, useServerSync,
-                         # useSessionOperations, useSyncManager, useTwoFingerPull, useWidgets
-    services/          # apiClient, apiError, apiErrorClasses, appMode, appRole, authenticatedFetch, config, crashReporting,
-                        # dispatchProxy, githubUpdate, jwt, lanDiscovery, localOnlyFeatures, notifications, offlineHelpers,
-                        # pendingSyncStore, playUpdate, programDirty, serverVersion, sqliteStorage, startCrashReporting, storage,
-                        # storageMigrations, supplementAlarms, supplementReminders, tabOrder, tokenStorage, traineeFetch, trainerEvents
-    types.ts
-  utils/              # format helpers, parsers
-  test-utils/         # memorySqlite.ts: in-memory expo-sqlite used by __mocks__/expo-sqlite.js
-scripts/              # build-privacy-policy, release.sh, sonar-scan.sh, api_audit.py,
-                      # find_unused_styles.py, find-unlabeled-icons.py,
-                      # plus the local-expo-build helpers (see Off-limits)
-plugins/              # Expo config plugins, all applied during prebuild: withGradleTuning (JVM tuning),
-                      # withDebugAppIdSuffix (side-by-side debug install),
-                      # withAndroidNetworkSecurity (cleartext to a self-hosted LAN server)
-                      # withAbiSplits (one release APK per ABI, ignored for the AAB)
-                      # withHealthConnectRationale (Health Connect's rationale screen opens the privacy policy, as Play review requires)
-                      # withCMakeVersion (pins CMake 3.31.6 so ninja handles Windows paths over 248 characters)
-                      # withNativeDebugSymbols (native symbol tables in the AAB for Play vitals)
-modules/              # local Android-only Expo modules (Kotlin), autolinked: autofill, exact-alarms (supplement alarms),
-                      # hydration-tiles (Quick Settings water tiles). JS loads them with requireOptionalNativeModule,
-                      # so they are null in Jest and Expo Go. Changes need a native rebuild.
-```
+`modules/` holds local Android-only Expo modules (Kotlin, autolinked). JS loads them with `requireOptionalNativeModule`, so they are null in Jest and Expo Go. Changes need a native rebuild.
 
 `index.ts` is the entrypoint (`package.json` `main`): it imports `shared/services/startCrashReporting` before `App` so Sentry is running before any other module loads. `App.tsx` imports with relative paths (`./src/...`), not the `@features/@shared/@utils` aliases used everywhere else (configured in `tsconfig.json` `paths`, which Metro reads natively, and mirrored in the Jest `moduleNameMapper` in `package.json`).
 
@@ -153,10 +112,6 @@ The layout is persisted per user, so the code on disk is only half the state. `u
 
 Checked into the repo under `.claude/` and `.mcp.json`, so it applies to every session here.
 
-- **Hooks.** `PostToolUse` on `Edit|Write` runs `.claude/hooks/post-edit.js`: `eslint --fix` on the edited file, `scripts/find-unlabeled-icons.py` for any `.tsx` (CI keeps that count at zero, so a hit is from the current edit), and for anything under `services/on|off/` an offline-twin existence check plus the `serviceModeContract` test. `Stop` runs `.claude/hooks/stop-typecheck.js` (`tsc --noEmit`) and `.claude/hooks/stop-readme.js`, which blocks once per distinct set of `src/features/` edits (tests excluded) when `README.md` wasn't touched, so the README gets updated or explicitly skipped, `.claude/hooks/stop-tutorial.js`, which blocks once per distinct set of new `Added`/`Changed`/`Removed` changelog bullets when `src/features/tutorial/` wasn't touched, so the tutorial gets updated or explicitly skipped, and `.claude/hooks/stop-min-server-version.js`, which (when the diff adds an `/api/` line) audits the app against the sibling server's `v<MIN_SERVER_VERSION>` tag via `api_audit.py --server-root` and blocks once per gap with the oldest server tag that closes it. All five exit 2 to block, so a failure comes back as feedback rather than silently passing.
-- **Permissions.** `.claude/settings.json` allows the read-only shell verbs plus the test/typecheck/lint scripts, and denies reading **and** editing the signing material (`.env`, `*.jks`, `*.keystore`, `*.p12`, `keystore.properties`, `credentials.json`, `secrets/`), plus editing `ios/`, `package-lock.json` and `src/data/exercises.*`.
-- **Agents.** `appmode-parity-reviewer` (on/off divergence, `local_` ID leaks, storage bypass, sync-queue drops) and `widget-board-reviewer` (registry/defaults mismatches, renamed widget types, storage-key collisions).
-- **Skills.** `api-request` (spec a missing server endpoint), `new-feature-service` (scaffold an on/off service pair), `release` (release pre-flight and handover), `comment-cleanup` (applying the Code Comments rules when writing or trimming comments), `comment-add` (adding why-comments and TSDoc under the same rules), `comment-sweep` (batched repo-wide comment pass), `readme-audit` (find and fix README drift against the code).
 - **MCP.** `.mcp.json` declares `context7` (version-accurate docs for the pinned Expo 58 / RN 0.88 / React 19 / Reanimated 4 surface. Don't answer API questions about these from memory), `glitchtip` (the self-hosted GlitchTip at `glitchtip.superak0s.com/mcp`, this project's crash reports. The instance must run with `GLITCHTIP_ENABLE_MCP=True` or the endpoint 404s) and `mobile-mcp` (drives an Android emulator/device over adb for screenshots and taps on the dev build, launched via `cmd /c npx` because it's configured for Windows). `github` (the hosted GitHub MCP at `api.githubcopilot.com/mcp/`: issues, PRs, CI runs). The HTTP servers need a one-time OAuth approval in an interactive session. SonarQube MCP is separate (see the Gotchas entry below).
 
 ## Gotchas

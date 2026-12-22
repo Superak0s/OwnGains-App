@@ -40,6 +40,7 @@ export interface UpdateSetParams {
   note?: string;
   isWarmup?: boolean;
   rir?: number | null;
+  machineName?: string | null;
 }
 
 export interface RecordSetParams {
@@ -394,11 +395,15 @@ export const makeWorkoutApi = (http: HttpFetch) => {
     },
 
     // Wipes the user's server-side data while keeping the account. The server
-    // requires the confirmation token and the account password in the body.
-    deleteAllUserData: async (password: string): Promise<unknown> => {
+    // requires the confirmation token and the account password (or, for a
+    // Google-only account, a fresh Google idToken) in the body.
+    deleteAllUserData: async (
+      password: string | null,
+      idToken?: string,
+    ): Promise<unknown> => {
       const res = await sendJson("/api/auth/account/data", "DELETE", {
         confirmDelete: "DELETE_ALL_DATA",
-        password,
+        ...(idToken ? { idToken } : { password }),
       });
       return parseApiResponse(res);
     },
@@ -435,6 +440,7 @@ export async function replaceSet(
     note: params.note || "",
     isWarmup: params.isWarmup || false,
     rir: params.rir ?? null,
+    machineName: params.machineName ?? null,
     startTime: params.startTime,
     endTime: params.endTime,
   });

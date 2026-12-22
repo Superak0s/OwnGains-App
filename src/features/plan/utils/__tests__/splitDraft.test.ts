@@ -164,3 +164,34 @@ describe("day muscle labels", () => {
     expect(pull?.primaryMuscles).toEqual(["chest"]);
   });
 });
+
+describe("exercises only in the split view", () => {
+  // Older builds added workout-screen exercises to day.split alone.
+  const withWorkoutOnly = (): WorkoutData => {
+    const data = program();
+    data.days[0].split.Me.exercises.push({ name: "Dips", sets: 2 });
+    data.days[0].split.Me.totalSets = 5;
+    data.days[1].split.Alex.exercises.push({ name: "Curl", sets: 3 });
+    data.days.push({
+      dayNumber: 3,
+      exercises: [],
+      split: {
+        Me: { exercises: [], totalSets: 0 },
+        Alex: { exercises: [{ name: "Shrug", sets: 2 }], totalSets: 2 },
+      },
+    });
+    return data;
+  };
+
+  it("are kept when another split, or their own, is saved from the editor", () => {
+    const data = withWorkoutOnly();
+    const me = applySplitDraft(data, "Me", draftsFromProgram(data.days, "Me"));
+    expect(me.days[0].split.Me.exercises.map((e) => e.name)).toEqual(["Bench", "Dips"]);
+    expect(me.days).toHaveLength(3);
+    expect(me.days[2].exercises?.[0]).toMatchObject({ name: "Shrug", setsBySplit: { Alex: 2 } });
+
+    const alex = applySplitDraft(me, "Alex", draftsFromProgram(me.days, "Alex"));
+    expect(alex.days[1].split.Alex.exercises.map((e) => e.name)).toEqual(["Row", "Curl"]);
+    expect(alex.days[2].split.Alex.exercises.map((e) => e.name)).toEqual(["Shrug"]);
+  });
+});
