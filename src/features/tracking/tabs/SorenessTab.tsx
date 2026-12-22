@@ -1,15 +1,12 @@
 import { useState } from "react";
-import { View, StyleSheet, Modal } from "react-native";
+import { View, ScrollView, StyleSheet, Modal } from "react-native";
 import { Text } from "@shared/components/Text";
 import type { WidgetDefinition } from "@shared/types";
 import { toDefaultWidgets } from "@shared/types";
 import { useTheme } from "@shared/context/ThemeContext";
-import {
-  MUSCLE_GROUPS,
-  MUSCLE_GROUP_LABELS,
-  type MuscleGroup,
-} from "../types/muscleRecovery";
+import type { MuscleGroup } from "../types/muscleRecovery";
 
+import { MusclePicker } from "../components/MusclePicker";
 import { MuscleSorenessModal } from "../components/MuscleSorenessModal";
 import { DOMSFollowUp } from "../components/DOMSFollowUp";
 import { DOMSHeatmap } from "../components/DOMSHeatmap";
@@ -18,8 +15,8 @@ import { LogInjuryModal } from "../components/LogInjuryModal";
 import { MuscleDashboard } from "../components/MuscleDashboard";
 import type { SorenessEntry } from "../services/types";
 import { dayLabel } from "../utils";
-import { muscleDisplayName } from "@features/workout/utils";
-import { Button, Chip, Metric, Note, radius, space } from "@shared/components/ui";
+import { MUSCLE_GROUP_LABELS } from "../types/muscleRecovery";
+import { Button, Metric, Note, radius, space } from "@shared/components/ui";
 
 export type SorenessWidgetType =
   | "soreness_log"
@@ -107,20 +104,6 @@ function MuscleDashboardOverlay({
   );
 }
 
-function MusclePicker({
-  onPick,
-}: {
-  readonly onPick: (muscle: MuscleGroup) => void;
-}) {
-  return (
-    <View style={styles.musclePicker}>
-      {MUSCLE_GROUPS.map((m) => (
-        <Chip key={m} label={MUSCLE_GROUP_LABELS[m]} selected={false} onPress={() => onPick(m)} />
-      ))}
-    </View>
-  );
-}
-
 export function SorenessLogWidget({
   latest,
   onLogged,
@@ -137,12 +120,12 @@ export function SorenessLogWidget({
           label="Latest soreness"
           value={String(latest.intensity ?? 0)}
           unit="/ 10"
-          meta={[latest.muscleGroup && muscleDisplayName(latest.muscleGroup), dayLabel(latest.loggedAt)]
+          meta={[latest.muscleGroup && MUSCLE_GROUP_LABELS[latest.muscleGroup], dayLabel(latest.loggedAt)]
             .filter(Boolean)
             .join(", ")}
         />
       )}
-      <MusclePicker onPick={setTappedMuscle} />
+      <MusclePicker onToggle={setTappedMuscle} />
       <Note>Tap a muscle to log soreness</Note>
       {tappedMuscle && (
         <MuscleSorenessModal
@@ -250,7 +233,9 @@ export function LogSorenessModal({
             </Text>
             <Button label="Done" size="sm" variant="quiet" onPress={onClose} />
           </View>
-          <MusclePicker onPick={setTappedMuscle} />
+          <ScrollView>
+            <MusclePicker onToggle={setTappedMuscle} />
+          </ScrollView>
         </View>
       </View>
 
@@ -268,7 +253,6 @@ export function LogSorenessModal({
 }
 
 const styles = StyleSheet.create({
-  musclePicker: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   quickLogBackdrop: { flex: 1, justifyContent: "flex-end" },
   quickLogSheet: {
     borderTopLeftRadius: radius.lg,

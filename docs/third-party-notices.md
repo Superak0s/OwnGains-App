@@ -1,6 +1,15 @@
 # Third-party notices
 
-OwnGains includes the open-source packages below.
+OwnGains includes the open-source packages below, and a 3D body made from open anatomy data.
+
+## BodyParts3D
+
+The 3D body in `src/shared/components/bodyMap/bodyMesh.json` is adapted from BodyParts3D: muscles were grouped, simplified and partly reshaped.
+
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+
+- Source: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html
+- License: https://creativecommons.org/licenses/by/4.0/
 
 ## @babel/code-frame@7.29.7
 
@@ -2001,7 +2010,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## @expo/cli@58.1.15
+## @expo/cli@58.1.18
 
 License: MIT
 
@@ -2081,7 +2090,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @expo/config-plugins@58.0.10
+## @expo/config-plugins@58.0.11
 
 License: MIT
 
@@ -2137,7 +2146,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @expo/config@58.0.8
+## @expo/config@58.0.10
 
 License: MIT
 
@@ -2278,7 +2287,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @expo/fingerprint@0.21.6
+## @expo/fingerprint@0.21.8
 
 License: MIT
 
@@ -2306,7 +2315,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @expo/image-utils@0.12.5
+## @expo/image-utils@0.12.6
 
 License: MIT
 
@@ -2334,7 +2343,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @expo/inline-modules@0.2.7
+## @expo/inline-modules@0.2.8
 
 License: MIT
 
@@ -2390,7 +2399,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @expo/local-build-cache-provider@58.0.8
+## @expo/local-build-cache-provider@58.0.10
 
 License: MIT
 
@@ -2446,7 +2455,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @expo/log-box@58.0.13
+## @expo/log-box@58.0.14
 
 License: MIT
 
@@ -2474,7 +2483,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @expo/metro-config@58.0.17
+## @expo/metro-config@58.0.20
 
 License: MIT
 
@@ -2559,7 +2568,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @expo/modules-macros-win32-x64@0.22.0
+## @expo/modules-macros-win32-x64@0.27.1
 
 License: MIT
 
@@ -2699,7 +2708,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @expo/prebuild-config@58.0.16
+## @expo/prebuild-config@58.0.18
 
 License: MIT
 
@@ -2727,7 +2736,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @expo/require-utils@58.0.4
+## @expo/require-utils@58.0.5
 
 License: MIT
 
@@ -2755,7 +2764,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @expo/router-server@58.0.17
+## @expo/router-server@58.0.20
 
 License: MIT
 
@@ -2783,7 +2792,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @expo/schema-utils@58.0.2
+## @expo/schema-utils@58.0.3
 
 License: MIT
 
@@ -3778,7 +3787,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @noxcturnal/noxcturnal-win32-x64-msvc@0.1.9
+## @noxcturnal/noxcturnal-win32-x64-msvc@0.1.11
 
 License: MIT
 
@@ -4308,47 +4317,47 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @react-native/asset-utils@0.88.0
+## @react-native/asset-utils@0.88.1
 
 License: MIT
 
-## @react-native/babel-plugin-codegen@0.88.0
+## @react-native/babel-plugin-codegen@0.88.1
 
 License: MIT
 
-## @react-native/codegen@0.88.0
+## @react-native/codegen@0.88.1
 
 License: MIT
 
-## @react-native/community-cli-plugin@0.88.0
+## @react-native/community-cli-plugin@0.88.1
 
 License: MIT
 
-## @react-native/debugger-frontend@0.88.0
+## @react-native/debugger-frontend@0.88.1
 
 License: BSD-3-Clause
 
-## @react-native/debugger-shell@0.88.0
+## @react-native/debugger-shell@0.88.1
 
 License: MIT
 
-## @react-native/dev-middleware@0.88.0
+## @react-native/dev-middleware@0.88.1
 
 License: MIT
 
-## @react-native/gradle-plugin@0.88.0
+## @react-native/gradle-plugin@0.88.1
 
 License: MIT
 
-## @react-native/js-polyfills@0.88.0
+## @react-native/js-polyfills@0.88.1
 
 License: MIT
 
-## @react-native/normalize-colors@0.88.0
+## @react-native/normalize-colors@0.88.1
 
 License: MIT
 
-## @react-native/virtualized-lists@0.88.0
+## @react-native/virtualized-lists@0.88.1
 
 License: MIT
 
@@ -5742,6 +5751,34 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
+## arg@4.1.3
+
+License: MIT
+
+```
+MIT License
+
+Copyright (c) 2017-2019 Zeit, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## arg@5.0.2
 
 License: MIT
@@ -6260,7 +6297,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## babel-preset-expo@58.0.20
+## babel-preset-expo@58.0.23
 
 License: MIT
 
@@ -8026,34 +8063,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## deepmerge@4.3.1
-
-License: MIT
-
-```
-The MIT License (MIT)
-
-Copyright (c) 2012 James Halliday, Josh Duff, and other contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-```
-
 ## defaults@1.0.4
 
 License: MIT
@@ -8924,7 +8933,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-asset@58.0.18
+## expo-asset@58.0.19
 
 License: MIT
 
@@ -8952,7 +8961,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-build-properties@58.0.11
+## expo-build-properties@58.0.12
 
 License: MIT
 
@@ -9008,7 +9017,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-camera@58.0.12
+## expo-camera@58.0.14
 
 License: MIT
 
@@ -9036,7 +9045,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-constants@58.0.13
+## expo-constants@58.0.14
 
 License: MIT
 
@@ -9092,7 +9101,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-dev-client@58.0.15
+## expo-dev-client@58.0.18
 
 License: MIT
 
@@ -9120,7 +9129,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-dev-launcher@58.0.15
+## expo-dev-launcher@58.0.18
 
 License: MIT
 
@@ -9176,7 +9185,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-dev-menu@58.0.11
+## expo-dev-menu@58.0.12
 
 License: MIT
 
@@ -9232,7 +9241,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-file-system@58.0.11
+## expo-eas-client@58.0.2
 
 License: MIT
 
@@ -9260,7 +9269,63 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-font@58.0.10
+## expo-file-system@58.0.13
+
+License: MIT
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## expo-font@58.0.11
+
+License: MIT
+
+```
+The MIT License (MIT)
+
+Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## expo-gl@58.0.4
 
 License: MIT
 
@@ -9344,7 +9409,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-image-manipulator@58.0.15
+## expo-image-manipulator@58.0.16
 
 License: MIT
 
@@ -9400,7 +9465,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-image@58.0.17
+## expo-image@58.0.18
 
 License: MIT
 
@@ -9540,7 +9605,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-modules-autolinking@58.0.15
+## expo-modules-autolinking@58.0.16
 
 License: MIT
 
@@ -9568,7 +9633,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-modules-cli@0.3.2
+## expo-modules-cli@0.4.0
 
 License: MIT
 
@@ -9596,7 +9661,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-modules-core@58.0.26
+## expo-modules-core@58.0.29
 
 License: MIT
 
@@ -9624,7 +9689,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-modules-jsi@58.0.19
+## expo-modules-jsi@58.0.21
 
 License: MIT
 
@@ -9652,7 +9717,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-modules-macros@0.22.0
+## expo-modules-macros@0.27.1
 
 License: MIT
 
@@ -9708,7 +9773,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-notifications@58.1.6
+## expo-notifications@58.1.7
 
 License: MIT
 
@@ -9820,7 +9885,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-sharing@58.0.20
+## expo-sharing@58.0.21
 
 License: MIT
 
@@ -9848,7 +9913,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-splash-screen@58.0.11
+## expo-splash-screen@58.0.12
 
 License: MIT
 
@@ -9876,7 +9941,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-sqlite@58.0.14
+## expo-sqlite@58.0.15
 
 License: MIT
 
@@ -9932,7 +9997,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo-system-ui@58.0.6
+## expo-structured-headers@58.0.1
+
+License: MIT
+
+## expo-system-ui@58.0.7
 
 License: MIT
 
@@ -9988,7 +10057,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## expo@58.0.19
+## expo-updates@58.0.20
+
+License: MIT
+
+## expo@58.0.22
 
 License: MIT
 
@@ -10728,7 +10801,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## hermes-compiler@260318099.0.4
+## hermes-compiler@260318099.0.5
 
 License: MIT
 
@@ -14087,7 +14160,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## noxcturnal@0.1.9
+## noxcturnal@0.1.11
 
 License: MIT
 
@@ -14765,7 +14838,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## postcss@8.5.31
+## postcss@8.5.32
 
 License: MIT
 
@@ -15467,7 +15540,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## react-native-screens@4.30.0
+## react-native-screens@4.30.1
 
 License: MIT
 
@@ -15654,7 +15727,7 @@ Copyright (c) 2002-2020 Apple Inc. All rights reserved.
 Licensed under the Apache License, Version 2.0.
 ```
 
-## react-native@0.88.0
+## react-native@0.88.1
 
 License: MIT
 
@@ -15690,34 +15763,6 @@ License: MIT
 MIT License
 
 Copyright (c) Facebook, Inc. and its affiliates.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
-## react-refresh@0.18.0
-
-License: MIT
-
-```
-MIT License
-
-Copyright (c) Meta Platforms, Inc. and affiliates.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -16251,6 +16296,28 @@ IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
 ## semver@7.8.5
+
+License: ISC
+
+```
+The ISC License
+
+Copyright (c) Isaac Z. Schlueter and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
+IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+## semver@7.8.6
 
 License: ISC
 
@@ -19470,34 +19537,6 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-```
-
-## zod@3.25.76
-
-License: MIT
-
-```
-MIT License
-
-Copyright (c) 2025 Colin McDonnell
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 ```
 
 ## zxing-wasm@3.1.3

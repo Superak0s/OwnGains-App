@@ -84,7 +84,7 @@ Every tracking sub-tab is its own widget board: the calendar, the "today" card, 
 - **Body fat**: track body-fat measurements over time (height-aware).
 - **Body measurements**: log waist, arms, chest, and define your own custom measurement types.
 - **Hydration**: daily water intake against a goal, with a ± margin per drink, a weekly goal view and history. Android Quick Settings tiles log water without opening the app.
-- **Recovery**: log muscle soreness by picking a muscle, with a calendar, history, a morning recovery check (also on Home when a sore muscle is due), a per-muscle dashboard with personal notes, recovery analytics, and injury logging/history.
+- **Recovery**: log muscle soreness by tapping a 3D body you can turn and zoom (or a list), with a calendar, history, a morning recovery check (also on Home when a sore muscle is due), a per-muscle dashboard with personal notes, recovery analytics, and injury logging/history.
 - **Cycle**: log cycles, per-day flow intensity, and symptoms, with cycle status, predicted period windows, and calendar decorations.
 - **Health** _(Android)_: steps, heart rate and sleep from Health Connect, with trend charts. Weight, body fat, hydration and nutrition can be imported from it too. A daily copy is kept on the phone, so days older than Health Connect's 30-day limit remain.
 - Every metric has a trend chart and a history list.
@@ -178,6 +178,7 @@ The web copies of the legal text are generated from the in-app screens: [privacy
 - **State:** React Context (no Redux): `AuthContext`, `WorkoutContext`, `ThemeContext`, `TabBarContext`, `JointSessionContext`, plus custom hooks under `src/shared/context/hooks`.
 - **Local storage:** **`expo-sqlite`** (WAL mode) behind `src/shared/services/sqliteStorage.tsx`, a key/value + record store. Plus `expo-file-system` for photos and `expo-secure-store` for auth tokens.
 - **Charts:** `react-native-gifted-charts` + `react-native-svg`, with `expo-screen-orientation` for the landscape chart view and `react-native-view-shot` for chart image export.
+- **3D body:** `expo-gl` with plain WebGL (`src/shared/components/bodyMap/`). Taps are matched to muscles in JS (`pickMuscle`).
 - **UI/animation:** `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `expo-linear-gradient`, `react-native-pager-view`, `react-native-safe-area-context`, `react-native-screens`.
 - **Media/files:** `expo-camera` (also scans friend QR codes), `expo-image`, `expo-image-picker`, `expo-image-manipulator`, `expo-document-picker`, `expo-sharing`, `xlsx`, `react-native-qrcode-svg`.
 - **Health:** `react-native-health-connect` (Android Health Connect, read only).
@@ -304,7 +305,7 @@ OwnGains and the official server are built and run by one developer. If the app 
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The OwnGains name and app icon are not covered by it: a fork or redistributed build must use its own name and icon.
+The code is released under the [MIT License](LICENSE). The OwnGains name and app icon are not covered by it: a fork or redistributed build must use its own name and icon. The 3D body is adapted from [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html), © The Database Center for Life Science licensed under CC Attribution 4.0 International.
 
 ---
 

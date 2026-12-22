@@ -32,6 +32,15 @@ for (const dir of dirs) {
   seen.set(key, { key, license, texts });
 }
 
+const DATA_NOTICES = `## BodyParts3D
+
+The 3D body in \`src/shared/components/bodyMap/bodyMesh.json\` is adapted from BodyParts3D: muscles were grouped, simplified and partly reshaped.
+
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+
+- Source: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html
+- License: https://creativecommons.org/licenses/by/4.0/`;
+
 const entries = [...seen.values()].sort((a, b) => a.key.localeCompare(b.key));
 const body = entries
   .map(({ key, license, texts }) =>
@@ -41,6 +50,6 @@ const body = entries
 
 fs.writeFileSync(
   out,
-  `# Third-party notices\n\nOwnGains includes the open-source packages below.\n\n${body}\n`,
+  `# Third-party notices\n\nOwnGains includes the open-source packages below, and a 3D body made from open anatomy data.\n\n${DATA_NOTICES}\n\n${body}\n`,
 );
 console.log(`Wrote ${path.relative(root, out)} (${entries.length} packages)`);

@@ -1,5 +1,6 @@
 jest.mock("@shared/components/ScrollTabBar", () => ({ __esModule: true, default: () => null }))
 jest.mock("@shared/components/ZoomableImage", () => ({ __esModule: true, default: () => null }))
+jest.mock("@shared/components/bodyMap/BodyMap3D", () => ({ BodyMap3D: () => null }))
 jest.mock("@shared/services/sqliteStorage", () => require("test-utils/memorySqlite"))
 jest.mock("@shared/context/AuthContext", () => require("test-utils/renderWithProviders").authModule)
 jest.mock("@shared/context/WorkoutContext", () => require("test-utils/renderWithProviders").workoutModule)
