@@ -40,14 +40,25 @@ const ABBREVIATIONS: Record<string, string> = {
 const singularize = (token: string): string =>
   token.length > 3 && token.endsWith("s") ? token.slice(0, -1) : token;
 
-const normalizeTokens = (name: string): string[] =>
+const normalizeTokens = (name: string, separators = /[^a-z0-9\s]/g): string[] =>
   name
     .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(separators, " ")
     .split(/\s+/)
     .filter(Boolean)
     .flatMap((token) => (ABBREVIATIONS[token] ?? token).split(" "))
     .map(singularize);
+
+/**
+ * The form in which an exercise name and a file name for it are equal. Unlike
+ * database matching it keeps letters outside a-z, so custom exercises in other
+ * alphabets stay apart.
+ */
+export const exerciseKey = (name: string): string =>
+  normalizeTokens(
+    name.normalize("NFC").replace(/['\u2019]/g, ""),
+    /[^a-z0-9\s\u0080-\uffff]/g,
+  ).join(" ");
 
 const diceSets = (setA: Set<string>, setB: Set<string>): number => {
   if (setA.size === 0 || setB.size === 0) return 0;

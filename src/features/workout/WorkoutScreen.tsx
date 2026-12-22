@@ -3366,6 +3366,7 @@ export const makeStyles = (colors: ThemeColors) => {
       gap: 24,
       marginBottom: 4,
     },
+    exerciseTitle: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
     exerciseName: {
       fontSize: 16,
       fontWeight: "700",

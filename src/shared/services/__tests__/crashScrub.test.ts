@@ -126,6 +126,14 @@ describe("scrubSpans", () => {
     expect(scrubbed?.[1].description).toBe("/api/tracking/photos/muscle/group/{name}");
   });
 
+  it("masks the repository the user loads exercise pictures from", () => {
+    const scrubbed = scrubSpans([
+      span({ description: "GET https://api.github.com/repos/sam/lifts/git/trees/HEAD?recursive=1" }),
+    ]);
+
+    expect(scrubbed?.[0].description).toBe("/repos/{name}/git/trees/HEAD");
+  });
+
   it("returns undefined when there are no spans", () => {
     expect(scrubSpans(undefined)).toBeUndefined();
   });

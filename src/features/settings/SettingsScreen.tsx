@@ -72,6 +72,8 @@ import EditWorkoutHistoryModal from "./components/EditWorkoutHistoryModal";
 import ChangelogSheet from "./components/ChangelogSheet";
 import TipJarSheet from "./components/TipJarSheet";
 import FeedbackSheet from "./components/FeedbackSheet";
+import ExercisePicturesSheet from "./components/ExercisePicturesSheet";
+import { usePictureSource } from "@shared/services/exercisePictures";
 import { SettingsGroup, SettingsRow } from "./components/SettingsRow";
 import { showToast } from "@shared/components/toast";
 import ModalSheet from "@shared/components/ModalSheet";
@@ -450,6 +452,8 @@ export default function SettingsScreen(): React.JSX.Element {
   const [showChangelog, setShowChangelog] = useState<boolean>(false);
   const [showTipJar, setShowTipJar] = useState<boolean>(false);
   const [showFeedback, setShowFeedback] = useState<boolean>(false);
+  const [showExercisePictures, setShowExercisePictures] = useState<boolean>(false);
+  const pictureSource = usePictureSource();
   const [tabOrder, setTabOrder] = useState<MainTabName[]>([]);
   const [tabOrderRole, setTabOrderRole] = useState<AppRole>("personal");
 
@@ -2098,6 +2102,15 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         })}
       </SettingsGroup>
 
+      <SettingsGroup title="Exercise pictures">
+        <SettingsRow
+          label="Your pictures"
+          description="Show your own pictures from GitHub or a zip file"
+          value={pictureSource?.name ?? "Not set"}
+          onPress={() => setShowExercisePictures(true)}
+        />
+      </SettingsGroup>
+
       <SettingsGroup title="History">
         <SettingsRow
           label="Edit workout history"
@@ -3141,6 +3154,10 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       />
       <TipJarSheet visible={showTipJar} onClose={() => setShowTipJar(false)} />
       <FeedbackSheet visible={showFeedback} onClose={() => setShowFeedback(false)} />
+      <ExercisePicturesSheet
+        visible={showExercisePictures}
+        onClose={() => setShowExercisePictures(false)}
+      />
       {AlertComponent}
       <TutorialMenuSheet
         visible={showTutorialMenu}

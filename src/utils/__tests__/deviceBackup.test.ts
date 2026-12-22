@@ -154,6 +154,15 @@ describe("deviceBackup", () => {
     expect(store.snapshot.records.notes_user_2).toEqual(other.notes_user_2);
   });
 
+  it("leaves the exercise pictures of the phone as they are", async () => {
+    store.snapshot.kv["@exercise_pictures"] = "from the old phone";
+    const backup = await buildDeviceBackup("1");
+
+    store.snapshot.kv = { "@exercise_pictures": "from this phone" };
+    await restoreDeviceBackup(backup, "replace");
+    expect(store.snapshot.kv["@exercise_pictures"]).toBe("from this phone");
+  });
+
   it("keeps the newest photos within the size budget and reports the rest", async () => {
     const mb = 1024 * 1024;
     const photo = (name: string, size: number, modificationTime: number) => {

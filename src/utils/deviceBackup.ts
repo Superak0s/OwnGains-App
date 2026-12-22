@@ -171,6 +171,7 @@ const DEVICE_SCOPED_KEYS = new Set([
   "appMode",
   "@onboarding_complete",
   "app_theme_v1",
+  "@exercise_pictures",
 ]);
 
 const repointSnapshot = (backup: DeviceBackup): StorageSnapshot => ({

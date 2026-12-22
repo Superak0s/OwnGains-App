@@ -12,6 +12,7 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 - Give Feedback in Settings now opens a form that sends your bug report or idea straight to the developer, in offline mode too, instead of opening your email app. Email remains as a fallback if sending fails.
 - A machine's weight step can be set in kg or lbs, whichever unit you log in, so a lbs weight stack can be stepped through while logging in kg.
 - Workout notes: write a note for the whole workout above Finish workout, and read or edit it later from the workout's details in your history. Online, a server older than this release keeps no workout note.
+- Your own exercise pictures: under Settings → Workout, enter the address of a public GitHub repository with your pictures or choose a zip file, and they show in your workout and when you pick an exercise. Tap a picture in your workout to see them all.
 
 ### Changed
 
@@ -77,6 +78,7 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 - Deleting your data now also removes the copies of clients' tracking data and photos kept on a trainer's phone.
 - Storage error counts sent to analytics no longer include account ids taken from storage key names.
 - The privacy policy now covers in-app feedback: what is stored, who reads it, and that it is deleted a year after it was sent.
+- The privacy policy now covers exercise pictures. They load straight from GitHub, only after you enter a repository, and the address is left out of crash reports and backups.
 
 ### Internal
 
@@ -90,6 +92,7 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 - `CLAUDE.md`: new Production section listing changes that need the user's okay first, now that the app is in production on Play.
 - `CLAUDE.md` trimmed under the 40k-character warning: the directory tree and tooling lists are removed, and the release script details are moved into the `release` skill.
 - `.claude/` agents, skills and `CLAUDE.md` brought in line with the code: 17 widget boards, `messages` and `trainer` online-only, `skins` and `otaUpdate` listed, release pre-flight checks the branch and covers `ota`/`aab`.
+- Added the `picture-zip` native module, which unpacks the pictures of a zip file. README no longer lists the removed demonstration photos.
 
 ## [1.2.2] - 2026-11-06
 

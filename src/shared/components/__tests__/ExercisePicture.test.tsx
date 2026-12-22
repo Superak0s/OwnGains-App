@@ -1,0 +1,63 @@
+import React from "react";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { ExercisePicture } from "../ExercisePicture";
+
+let mockPictures: { uri: string }[] = [];
+
+jest.mock("@shared/services/exercisePictures", () => ({
+  useExercisePictures: () => mockPictures,
+}));
+jest.mock("expo-image", () => {
+  const { View } = jest.requireActual("react-native");
+  return {
+    Image: (props: { source: { uri: string } }) => <View testID={props.source.uri} {...props} />,
+  };
+});
+jest.mock("@shared/context/ThemeContext", () => ({ useTheme: () => ({ colors: {} }) }));
+jest.mock("@shared/components/ModalSheet", () => ({
+  __esModule: true,
+  default: ({ visible, children }: { visible: boolean; children: React.ReactNode }) =>
+    visible ? children : null,
+}));
+
+const fail = (uri: string) => act(async () => fireEvent(screen.getByTestId(uri), "error"));
+
+beforeEach(() => {
+  mockPictures = [{ uri: "first" }, { uri: "second" }];
+});
+
+describe("ExercisePicture", () => {
+  it("takes no space without a picture or after a failed load", async () => {
+    mockPictures = [];
+    const { rerender } = await render(<ExercisePicture name="Barbell Curl" />);
+    expect(screen.toJSON()).toBeNull();
+
+    mockPictures = [{ uri: "first" }];
+    await rerender(<ExercisePicture name="Barbell Curl" />);
+    await fail("first");
+    expect(screen.toJSON()).toBeNull();
+
+    mockPictures = [{ uri: "other" }];
+    await rerender(<ExercisePicture name="Dip" />);
+    expect(screen.getByTestId("other")).toBeTruthy();
+  });
+
+  it("opens every picture in order on a tap", async () => {
+    await render(<ExercisePicture name="Barbell Curl" enlargeable />);
+    expect(screen.queryByTestId("second")).toBeNull();
+
+    await act(async () =>
+      fireEvent.press(screen.getByRole("button", { name: "Show pictures of Barbell Curl" })),
+    );
+
+    expect(screen.getByLabelText("Picture 1 of 2")).toHaveProp("testID", "first");
+    expect(screen.getByLabelText("Picture 2 of 2")).toHaveProp("testID", "second");
+    await fail("second");
+    expect(screen.queryByTestId("second")).toBeNull();
+  });
+
+  it("is only decoration in a list", async () => {
+    await render(<ExercisePicture name="Barbell Curl" />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});

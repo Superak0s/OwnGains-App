@@ -1,8 +1,9 @@
 import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { TouchableOpacity, StyleSheet } from "react-native";
+import { TouchableOpacity, StyleSheet, View } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
 import { Button, radius, space } from "@shared/components/ui";
 import ModalSheet from "@shared/components/ModalSheet";
+import { ExercisePicture } from "@shared/components/ExercisePicture";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import {
   filterExercises,
@@ -137,18 +138,21 @@ export function ExercisePickerModal({
             disabled={isDuplicate}
             onPress={() => handleSelect(exercise)}
           >
-            <Text style={styles.resultName}>{exercise.name}</Text>
-            {isDuplicate && (
-              <Text style={styles.duplicate}>Already in this day</Text>
-            )}
-            <Text style={styles.resultMeta}>
-              {[
-                muscleLabel(exercise.primaryMuscles, exercise.secondaryMuscles),
-                exercise.equipment,
-              ]
-                .filter(Boolean)
-                .join(", ")}
-            </Text>
+            <ExercisePicture name={exercise.name} />
+            <View style={styles.resultText}>
+              <Text style={styles.resultName}>{exercise.name}</Text>
+              {isDuplicate && (
+                <Text style={styles.duplicate}>Already in this day</Text>
+              )}
+              <Text style={styles.resultMeta}>
+                {[
+                  muscleLabel(exercise.primaryMuscles, exercise.secondaryMuscles),
+                  exercise.equipment,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </Text>
+            </View>
           </TouchableOpacity>
           );
         })
@@ -174,10 +178,14 @@ const makeStyles = (colors: ThemeColors) =>
       color: colors.textPrimary,
     },
     result: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: space.md,
       paddingVertical: space.md,
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.separator,
     },
+    resultText: { flex: 1 },
     resultName: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
     resultMeta: { fontSize: 14, color: colors.textMuted },
     duplicate: { fontSize: 14, color: colors.warning },

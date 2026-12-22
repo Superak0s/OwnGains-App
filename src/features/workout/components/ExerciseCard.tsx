@@ -6,6 +6,7 @@ import type { ThemeColors } from "@shared/context/ThemeContext";
 import type { PartnerProgress } from "@shared/context/hooks/useJointSession";
 import { normalizeExerciseName } from "@utils/exerciseMatching";
 import { MuscleTags } from "@shared/components/MuscleTags";
+import { ExercisePicture } from "@shared/components/ExercisePicture";
 import type { MachineMeta, SetDetail } from "@shared/types";
 import { activeMachine, kgToDisplay } from "../utils";
 import type { makeStyles } from "../WorkoutScreen";
@@ -293,13 +294,16 @@ export const ExerciseCard = React.memo(function ExerciseCard({
       )}
 
       <View style={styles.exerciseHeader}>
-        <Text
-          numberOfLines={2}
-          style={[styles.exerciseName, allDone && styles.exerciseNameComplete]}
-        >
-          {exercise.name}
-          {isAssisted && <Text style={styles.muscleGroup}>, assisted</Text>}
-        </Text>
+        <View style={styles.exerciseTitle}>
+          <ExercisePicture name={exercise.name} enlargeable />
+          <Text
+            numberOfLines={2}
+            style={[styles.exerciseName, allDone && styles.exerciseNameComplete]}
+          >
+            {exercise.name}
+            {isAssisted && <Text style={styles.muscleGroup}>, assisted</Text>}
+          </Text>
+        </View>
         <Figure style={styles.exerciseProgressText}>
           {completedSets}/{exercise.sets}
         </Figure>

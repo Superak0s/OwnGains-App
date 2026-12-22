@@ -51,6 +51,7 @@ import {
 import { clearUserData } from "../services/sqliteStorage";
 import { loadPendingSyncs } from "../services/pendingSyncStore";
 import { deletePhotoFilesFor } from "@utils/deviceBackup";
+import { removePictures } from "@shared/services/exercisePictures";
 
 import { isServerless } from "@shared/services/appMode";
 import {
@@ -1250,6 +1251,7 @@ export const WorkoutProvider = ({
     const keys = Object.values(STORAGE_KEYS);
     await cancelAllSupplementReminders(userId);
     await deletePhotoFilesFor(userId);
+    await removePictures();
     await removeMultipleFromStorage(keys, userId);
     // The named keys are only this feature's. Everything tracking-related is
     // in kv_records and in keys this list doesn't know about.
