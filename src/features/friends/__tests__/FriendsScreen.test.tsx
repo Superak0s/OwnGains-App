@@ -112,7 +112,7 @@ describe("mounting with edge-case data", () => {
     await mount()
 
     expect(await screen.findByText("No friends yet")).toBeTruthy()
-    expect(screen.getByText("Your Friends (0)")).toBeTruthy()
+    expect(screen.getByText("Your friends (0)")).toBeTruthy()
   })
 
   it("offers a retry rather than 'No friends yet' when the friends list fails to load", async () => {
@@ -132,7 +132,7 @@ describe("mounting with edge-case data", () => {
 
     await openBuddy()
 
-    expect(await screen.findByText("Danger Zone")).toBeTruthy()
+    expect(await screen.findByText("Danger zone")).toBeTruthy()
     expect(sharing.getFriendSessions).not.toHaveBeenCalled()
   })
 
@@ -144,7 +144,7 @@ describe("mounting with edge-case data", () => {
     await openBuddy()
     await fireEvent.press(await screen.findByRole("button", { name: "Oct 1" }))
 
-    expect(await screen.findByText("Workout Details")).toBeTruthy()
+    expect(await screen.findByText("Workout details")).toBeTruthy()
     expect(sharing.getFriendSessionDetails).toHaveBeenCalledWith(friend.id, 99)
     expect(screen.queryByText("Exercises")).toBeNull()
   })
@@ -236,7 +236,7 @@ describe("removing a friend", () => {
     await mount({ friends: [friend] })
 
     await openBuddy()
-    await fireEvent.press(await screen.findByText("Remove Friend"))
+    await fireEvent.press(await screen.findByText("Remove friend"))
     expect(await screen.findByText("Remove buddy from your friends list?")).toBeTruthy()
     await fireEvent.press(screen.getByText("Cancel"))
 
@@ -248,7 +248,7 @@ describe("removing a friend", () => {
     await mount({ friends: [friend] })
 
     await openBuddy()
-    await fireEvent.press(await screen.findByText("Remove Friend"))
+    await fireEvent.press(await screen.findByText("Remove friend"))
     await fireEvent.press(await screen.findByText("Remove"))
 
     await waitFor(() => expect(friends.removeFriend).toHaveBeenCalledWith(friend.id))
@@ -294,7 +294,7 @@ describe("friend programs", () => {
     await openBuddy()
     await fireEvent.press(await screen.findByRole("tab", { name: "Program" }))
     await fireEvent.press((await screen.findAllByText("B"))[0])
-    await fireEvent.press(screen.getByText("← Back"))
+    await fireEvent.press(screen.getByText("Back"))
     await fireEvent.press(await screen.findByText("pal"))
     await fireEvent.press(await screen.findByRole("tab", { name: "Program" }))
 

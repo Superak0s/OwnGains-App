@@ -5,7 +5,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Switch,
-  Platform,
   ActivityIndicator,
   Linking,
 } from "react-native";
@@ -34,7 +33,7 @@ import {
 import { parseDecimal, toTimeString } from "@utils/format";
 import TimeWheel from "@shared/components/TimeWheel";
 import ModalSheet from "@shared/components/ModalSheet";
-import { Stepper } from "@shared/components/ui";
+import { Button, Chip, Stepper, radius, space } from "@shared/components/ui";
 import { useAlert } from "@shared/components/CustomAlert";
 import {
   promptForAlarmPermissions,
@@ -131,7 +130,7 @@ export default function SupplementSettingsModal({
     const amt = parseDecimal(defaultAmount);
     if (amt === null || amt <= 0) {
       alert(
-        "Invalid Amount",
+        "Invalid amount",
         "Please enter a valid default amount.",
         [{ text: "OK" }],
         "error",
@@ -145,7 +144,7 @@ export default function SupplementSettingsModal({
     const hours = parseDecimal(intervalHours);
     if (hours === null || hours <= 0 || hours > 24) {
       alert(
-        "Invalid Interval",
+        "Invalid interval",
         "Time between doses must be between 0 and 24 hours, or left empty.",
         [{ text: "OK" }],
         "error",
@@ -163,7 +162,7 @@ export default function SupplementSettingsModal({
     const notifReady = await initializeSupplementNotifications();
     if (!notifReady) {
       alert(
-        "Notifications Required",
+        "Notifications required",
         "Turn on notifications for OwnGains in its app settings for reminders to work.",
         [
           { text: "Not now", style: "cancel" },
@@ -380,7 +379,7 @@ export default function SupplementSettingsModal({
 
   const handleDisable = () => {
     alert(
-      "Disable Reminders",
+      "Disable reminders",
       `Turn off all reminders for ${supplement.name}?`,
       [
         { text: "Cancel", style: "cancel" },
@@ -405,7 +404,7 @@ export default function SupplementSettingsModal({
       showConfirmButton={false}
       title={`${supplement.icon || "💊"} ${supplement.name}`}
     >
-      <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ flex: 1 }}>
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size='large' color={colors.accent} />
@@ -417,10 +416,9 @@ export default function SupplementSettingsModal({
               contentContainerStyle={styles.content}
               showsVerticalScrollIndicator={false}
             >
-              <View style={styles.heroBanner}>
-                <Text style={styles.heroIcon}>{supplement.icon || "💊"}</Text>
-                <Text style={styles.heroTitle}>Reminder Settings</Text>
-                <Text style={styles.heroSubtitle}>
+              <View style={styles.intro}>
+                <Text style={styles.sectionTitle}>Reminder settings</Text>
+                <Text style={styles.sectionSubtitle}>
                   Set up a daily reminder so you never miss a dose of{" "}
                   {supplement.name}.
                 </Text>
@@ -428,7 +426,7 @@ export default function SupplementSettingsModal({
 
               <View style={styles.section}>
                 <Text style={styles.sectionTitle}>
-                  {dosesPerDay > 1 ? "Amount per Dose" : "Default Amount"}
+                  {dosesPerDay > 1 ? "Amount per dose" : "Default amount"}
                 </Text>
                 <View style={styles.amountRow}>
                   <TextInput
@@ -439,22 +437,17 @@ export default function SupplementSettingsModal({
                     placeholder={String(supplement.defaultAmount)}
                     placeholderTextColor={colors.textMuted}
                   />
-                  <View style={styles.amountUnit}>
-                    <Text style={styles.amountUnitText}>{supplement.unit}</Text>
-                  </View>
+                  <Text style={styles.amountUnitText}>{supplement.unit}</Text>
                 </View>
               </View>
 
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <View style={styles.sectionHeaderLeft}>
-                    <Text style={styles.sectionIcon}>🔁</Text>
-                    <View>
-                      <Text style={styles.sectionTitle}>Doses per Day</Text>
-                      <Text style={styles.sectionSubtitle}>
-                        Split the daily intake into several doses
-                      </Text>
-                    </View>
+                  <View style={styles.sectionHeaderText}>
+                    <Text style={styles.sectionTitle}>Doses per day</Text>
+                    <Text style={styles.sectionSubtitle}>
+                      Split the daily intake into several doses
+                    </Text>
                   </View>
                   <Stepper
                     label='doses per day'
@@ -480,9 +473,7 @@ export default function SupplementSettingsModal({
                         placeholderTextColor={colors.textMuted}
                         accessibilityLabel='Hours between doses'
                       />
-                      <View style={styles.amountUnit}>
-                        <Text style={styles.amountUnitText}>h</Text>
-                      </View>
+                      <Text style={styles.amountUnitText}>h</Text>
                     </View>
                     <Text style={styles.sectionSubtitle}>
                       {(() => {
@@ -501,16 +492,11 @@ export default function SupplementSettingsModal({
 
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <View style={styles.sectionHeaderLeft}>
-                    <Text style={styles.sectionIcon}>🕐</Text>
-                    <View>
-                      <Text style={styles.sectionTitle}>
-                        Time-Based Reminder
-                      </Text>
-                      <Text style={styles.sectionSubtitle}>
-                        Remind daily at a specific time
-                      </Text>
-                    </View>
+                  <View style={styles.sectionHeaderText}>
+                    <Text style={styles.sectionTitle}>Time-based reminder</Text>
+                    <Text style={styles.sectionSubtitle}>
+                      Remind daily at a specific time
+                    </Text>
                   </View>
                   <Switch
                     value={timeBasedEnabled}
@@ -535,52 +521,37 @@ export default function SupplementSettingsModal({
 
               {timeBasedEnabled && (
                 <View style={styles.section}>
-                  <Text style={styles.sectionTitle}>Notification Type</Text>
+                  <Text style={styles.sectionTitle}>Notification type</Text>
                   <View style={styles.notifRow}>
                     {[
                       {
                         key: "notification",
-                        icon: "🔔",
                         label: "Notification",
                         desc: "Standard alert",
                       },
                       {
                         key: "alarm",
-                        icon: "⏰",
                         label: "Alarm",
                         desc: "Rings until dismissed",
                       },
                     ].map((opt) => (
-                      <TouchableOpacity
+                      <Chip
                         key={opt.key}
-                        style={[
-                          styles.notifOption,
-                          notificationType === opt.key &&
-                            styles.notifOptionActive,
-                        ]}
+                        label={opt.label}
+                        sub={opt.desc}
+                        selected={notificationType === opt.key}
                         onPress={() => selectNotificationType(opt.key)}
-                      >
-                        <Text style={styles.notifIcon}>{opt.icon}</Text>
-                        <Text
-                          style={[
-                            styles.notifLabel,
-                            notificationType === opt.key &&
-                              styles.notifLabelActive,
-                          ]}
-                        >
-                          {opt.label}
-                        </Text>
-                        <Text style={styles.notifDesc}>{opt.desc}</Text>
-                      </TouchableOpacity>
+                        accessibilityRole="radio"
+                      />
                     ))}
                   </View>
                 </View>
               )}
 
               {timeBasedEnabled && (
-                <View style={styles.summaryCard}>
-                  <Text style={styles.summaryTitle}>📋 Summary</Text>
-                  <Text style={styles.summaryText}>
+                <View style={styles.section}>
+                  <Text style={styles.sectionTitle}>Summary</Text>
+                  <Text style={styles.sectionSubtitle}>
                     You'll be reminded to take {dosesPerDay > 1 && "the first dose of "}{supplement.name} daily at{" "}
                     {reminderTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.
                   </Text>
@@ -589,6 +560,7 @@ export default function SupplementSettingsModal({
 
               {supplement.reminderEnabled && (
                 <TouchableOpacity
+                  accessibilityRole='button'
                   style={styles.disableBtn}
                   onPress={handleDisable}
                 >
@@ -600,17 +572,12 @@ export default function SupplementSettingsModal({
             </ScrollView>
 
             <View style={styles.footer}>
-              <TouchableOpacity
-                style={[styles.saveBtn, saving && { opacity: 0.6 }]}
-                onPress={handleSave}
+              <Button
+                label={saving ? "Saving…" : "Save settings"}
+                full
+                onPress={() => void handleSave()}
                 disabled={saving}
-              >
-                {saving ? (
-                  <ActivityIndicator color={colors.textOnAccent} />
-                ) : (
-                  <Text style={styles.saveBtnText}>✓ Save Settings</Text>
-                )}
-              </TouchableOpacity>
+              />
             </View>
           </>
         )}
@@ -629,176 +596,70 @@ const makeStyles = (colors: ThemeColors) =>
       justifyContent: "center",
     },
 
-    content: { padding: 10, paddingBottom: 20 },
-
-    heroBanner: {
-      backgroundColor: colors.infoLight,
-      borderRadius: 16,
-      padding: 20,
-      alignItems: "center",
-      marginBottom: 24,
-    },
-    heroIcon: { fontSize: 48, marginBottom: 10 },
-    heroTitle: {
-      fontSize: 18,
-      fontWeight: "700",
-      color: colors.textPrimary,
-      marginBottom: 6,
-    },
-    heroSubtitle: {
-      fontSize: 14,
-      color: colors.textSecondary,
-      textAlign: "center",
-      lineHeight: 20,
-    },
-
+    content: { paddingBottom: space.lg },
+    intro: { paddingBottom: space.lg },
     section: {
-      backgroundColor: colors.surface,
-      borderRadius: 16,
-      padding: 16,
-      marginBottom: 14,
+      paddingVertical: space.lg,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.separator,
     },
     sectionHeader: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
+      gap: space.md,
     },
-    sectionHeaderLeft: {
-      flexDirection: "row",
-      alignItems: "center",
-      flex: 1,
-      gap: 12,
-    },
-    sectionIcon: { fontSize: 24 },
+    sectionHeaderText: { flex: 1 },
     sectionTitle: {
       fontSize: 16,
-      fontWeight: "700",
+      fontWeight: "600",
       color: colors.textPrimary,
     },
     sectionSubtitle: {
-      fontSize: 13,
+      fontSize: 14,
+      lineHeight: 20,
       color: colors.textMuted,
       marginTop: 2,
     },
-    sectionBody: { marginTop: 16, gap: 12 },
+    sectionBody: { marginTop: space.lg, gap: space.sm },
 
     amountRow: {
       flexDirection: "row",
-      marginTop: 10,
-      gap: 10,
+      marginTop: space.sm,
+      gap: space.md,
       alignItems: "center",
     },
     amountInput: {
       flex: 1,
       backgroundColor: colors.inputBackground,
-      borderRadius: 12,
-      paddingHorizontal: 16,
-      paddingVertical: 12,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      borderRadius: radius.md,
+      paddingHorizontal: space.lg,
+      paddingVertical: space.md,
       fontSize: 20,
       fontWeight: "700",
+      fontVariant: ["tabular-nums"],
       color: colors.textPrimary,
-      borderWidth: 1,
-      borderColor: colors.inputBorder,
     },
-    amountUnit: {
-      backgroundColor: colors.inputBackground,
-      borderRadius: 12,
-      paddingHorizontal: 16,
-      paddingVertical: 12,
-      borderWidth: 1,
-      borderColor: colors.inputBorder,
-    },
-    amountUnitText: {
-      fontSize: 16,
-      fontWeight: "600",
-      color: colors.textMuted,
-    },
-
+    amountUnitText: { fontSize: 16, color: colors.textMuted },
 
     notifRow: {
       flexDirection: "row",
-      gap: 12,
-      marginTop: 10,
-    },
-    notifOption: {
-      flex: 1,
-      backgroundColor: colors.inputBackground,
-      borderRadius: 12,
-      padding: 14,
-      alignItems: "center",
-      borderWidth: 2,
-      borderColor: colors.inputBorder,
-    },
-    notifOptionActive: {
-      backgroundColor: colors.infoLight,
-      borderColor: colors.accent,
-    },
-    notifIcon: { fontSize: 28, marginBottom: 6 },
-    notifLabel: {
-      fontSize: 14,
-      fontWeight: "700",
-      color: colors.textSecondary,
-      marginBottom: 3,
-    },
-    notifLabelActive: { color: colors.accent },
-    notifDesc: {
-      fontSize: 11,
-      color: colors.textMuted,
-      textAlign: "center",
+      flexWrap: "wrap",
+      gap: space.sm,
+      marginTop: space.md,
     },
 
-    summaryCard: {
-      backgroundColor: colors.surface,
-      borderRadius: 16,
-      padding: 16,
-      borderWidth: 2,
-      borderColor: colors.accent,
-      marginBottom: 14,
-    },
-    summaryTitle: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.textPrimary,
-      marginBottom: 8,
-    },
-    summaryText: {
-      fontSize: 14,
-      color: colors.textSecondary,
-      lineHeight: 20,
-    },
-
-    disableBtn: {
-      padding: 16,
-      alignItems: "center",
-      marginBottom: 8,
-    },
+    disableBtn: { minHeight: 44, justifyContent: "center" },
     disableBtnText: {
-      fontSize: 15,
+      fontSize: 16,
       color: colors.error,
       fontWeight: "600",
     },
 
     footer: {
-      padding: 20,
-      paddingBottom: Platform.OS === "ios" ? 34 : 20,
-      borderTopWidth: 1,
-      borderTopColor: colors.inputBorder,
-      backgroundColor: colors.surface,
-    },
-    saveBtn: {
-      backgroundColor: colors.accent,
-      paddingVertical: 16,
-      borderRadius: 14,
-      alignItems: "center",
-      shadowColor: colors.accent,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.3,
-      shadowRadius: 8,
-      elevation: 6,
-    },
-    saveBtnText: {
-      fontSize: 18,
-      fontWeight: "700",
-      color: colors.textOnAccent,
+      paddingTop: space.md,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.separator,
     },
   });

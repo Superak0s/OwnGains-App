@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
 import ModalSheet from "@shared/components/ModalSheet";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import { userFacingError } from "@shared/services/apiError";
@@ -36,7 +37,7 @@ export default function ReportUserSheet({
       await friendsApi.reportUser(target.id, reason, details.trim() || undefined);
       onClose();
       onResult(
-        "Report Sent",
+        "Report sent",
         "Whoever runs this server can now review it. You can also block this user to cut off contact straight away.",
         true,
       );
@@ -53,7 +54,7 @@ export default function ReportUserSheet({
       onClose={onClose}
       title={target ? `Report ${target.username}` : "Report"}
       subtitle='Reports go to the operator of the server you are signed in to.'
-      confirmText={submitting ? "Sending…" : "Submit Report"}
+      confirmText={submitting ? "Sending…" : "Submit report"}
       confirmDisabled={!reason || submitting}
       onConfirm={submit}
       scrollable={true}
@@ -62,7 +63,7 @@ export default function ReportUserSheet({
         {REPORT_REASONS.map((r) => (
           <TouchableOpacity
             key={r.key}
-            style={[styles.reasonRow, reason === r.key && styles.reasonRowActive]}
+            style={styles.reasonRow}
             onPress={() => setReason(r.key)}
             activeOpacity={0.7}
             accessibilityRole='radio'
@@ -70,7 +71,7 @@ export default function ReportUserSheet({
             accessibilityLabel={r.label}
           >
             <Text style={styles.reasonText}>{r.label}</Text>
-            {reason === r.key && <Text style={styles.reasonCheck}>✓</Text>}
+            {reason === r.key && <Icon name='check' color={colors.accent} />}
           </TouchableOpacity>
         ))}
         <TextInput
@@ -90,33 +91,24 @@ export default function ReportUserSheet({
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    content: { paddingHorizontal: 20, paddingBottom: 12, gap: 8 },
+    content: { paddingBottom: 12 },
     reasonRow: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      paddingVertical: 14,
-      paddingHorizontal: 16,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      backgroundColor: colors.surface,
+      minHeight: 48,
+      paddingVertical: 12,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
-    reasonRowActive: {
-      borderColor: colors.accent,
-      backgroundColor: colors.accentLight,
-    },
-    reasonText: { fontSize: 15, color: colors.textPrimary, flex: 1 },
-    reasonCheck: { fontSize: 16, color: colors.accent, fontWeight: "700" },
+    reasonText: { fontSize: 16, color: colors.textPrimary, flex: 1 },
     detailsInput: {
-      marginTop: 8,
-      minHeight: 90,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.inputBorder,
+      marginTop: 16,
+      minHeight: 96,
+      borderRadius: 10,
       backgroundColor: colors.inputBackground,
-      padding: 14,
-      fontSize: 15,
+      padding: 12,
+      fontSize: 16,
       color: colors.textPrimary,
       textAlignVertical: "top",
     },

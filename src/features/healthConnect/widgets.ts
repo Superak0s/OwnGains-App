@@ -18,7 +18,7 @@ export const HEALTH_WIDGET_REGISTRY: Record<HealthWidgetType, WidgetDefinition<H
   },
   health_heart_rate: {
     type: "health_heart_rate",
-    title: "Heart Rate",
+    title: "Heart rate",
     description: "Today's average, lowest and highest heart rate from Health Connect",
     availableSizes: ["small", "medium"],
     defaultSize: "small",
@@ -32,21 +32,21 @@ export const HEALTH_WIDGET_REGISTRY: Record<HealthWidgetType, WidgetDefinition<H
   },
   health_steps_trend: {
     type: "health_steps_trend",
-    title: "Steps Trend",
+    title: "Steps trend",
     description: "Steps each day",
     availableSizes: ["medium", "large"],
     defaultSize: "medium",
   },
   health_heart_rate_trend: {
     type: "health_heart_rate_trend",
-    title: "Heart Rate Trend",
+    title: "Heart rate trend",
     description: "Average heart rate each day",
     availableSizes: ["medium", "large"],
     defaultSize: "medium",
   },
   health_sleep_trend: {
     type: "health_sleep_trend",
-    title: "Sleep Trend",
+    title: "Sleep trend",
     description: "Hours slept each night",
     availableSizes: ["medium", "large"],
     defaultSize: "medium",

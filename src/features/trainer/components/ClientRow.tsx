@@ -1,9 +1,9 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
-import { Text } from "@shared/components/Text";
-import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
+import { Figure, Text } from "@shared/components/Text";
+import { useUi } from "@shared/components/ui";
 import type { ClientSummary } from "../types";
-import { weeklyTarget } from "../utils/roster";
+import { clientStatus, weeklyTarget } from "../utils/roster";
 import { daysSinceLocal } from "@utils/format";
 
 export const daysAgoText = (iso: string, now: Date): string => {
@@ -18,47 +18,49 @@ const lastWorkoutText = (lastWorkoutAt: string | null, now: Date): string =>
 
 export const clientStatusLine = (client: ClientSummary, now: Date): string => {
   const target = weeklyTarget(client.activeProgramDayCount);
-  const week = target === null ? "" : ` · ${client.sessionsThisWeek} of ${target} this week`;
+  const week = target === null ? "" : `, ${client.sessionsThisWeek} of ${target} this week`;
   return lastWorkoutText(client.lastWorkoutAt, now) + week;
 };
 
 interface ClientRowProps {
   readonly client: ClientSummary;
   readonly now: Date;
+  readonly last: boolean;
   readonly onPress: (client: ClientSummary) => void;
 }
 
-export default function ClientRow({ client, now, onPress }: ClientRowProps): React.JSX.Element {
-  const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
-  const line = clientStatusLine(client, now);
+export default function ClientRow({ client, now, last, onPress }: ClientRowProps): React.JSX.Element {
+  const { ui, colors } = useUi();
+  const status = clientStatus(client, now);
+  const target = weeklyTarget(client.activeProgramDayCount);
+  const behind = status === "behind" ? ". Behind" : "";
   return (
     <TouchableOpacity
-      style={styles.row}
+      style={[ui.row, !last && ui.rowRule]}
       onPress={() => onPress(client)}
       accessibilityRole="button"
-      accessibilityLabel={`${client.username}. ${line}. Open client`}
+      accessibilityLabel={`${client.username}. ${clientStatusLine(client, now)}${behind}. Open client`}
     >
-      <View style={{ flex: 1 }}>
-        <Text style={styles.name}>{client.username}</Text>
-        <Text style={styles.line}>{line}</Text>
+      <View style={ui.rowMain}>
+        <Text style={ui.rowTitle}>{client.username}</Text>
+        <Text style={[ui.rowMeta, status === "inactive" && { color: colors.warning }]}>
+          {lastWorkoutText(client.lastWorkoutAt, now)}
+        </Text>
+        {behind !== "" && <Text style={[ui.rowMeta, { color: colors.warning }]}>Behind</Text>}
+      </View>
+      <View style={styles.week}>
+        <View style={styles.count}>
+          <Figure style={[styles.sessions, { color: colors.textPrimary }]}>{client.sessionsThisWeek}</Figure>
+          {target !== null && <Text style={ui.rowMeta}>{`of ${target}`}</Text>}
+        </View>
+        <Text style={ui.metricMeta}>this week</Text>
       </View>
     </TouchableOpacity>
   );
 }
 
-const makeStyles = (colors: ThemeColors) =>
-  StyleSheet.create({
-    row: {
-      minHeight: 56,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
-      padding: 12,
-      borderRadius: 12,
-      marginBottom: 8,
-      backgroundColor: colors.surface,
-    },
-    name: { color: colors.textPrimary, fontSize: 16, fontWeight: "600" },
-    line: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
-  });
+const styles = StyleSheet.create({
+  week: { alignItems: "flex-end" },
+  count: { flexDirection: "row", alignItems: "baseline", gap: 4 },
+  sessions: { fontSize: 20 },
+});

@@ -1,8 +1,8 @@
 import React from "react";
-import { View, ScrollView, TouchableOpacity } from "react-native";
+import { View, ScrollView } from "react-native";
 import { Text } from "@shared/components/Text";
 import { formatDate } from "@utils/format";
-import { EmptyState } from "@shared/components/ui";
+import { Button, Chip, EmptyState } from "@shared/components/ui";
 import {
   ProgramDayHeader,
   ProgramExerciseRow,
@@ -69,7 +69,7 @@ function ProgramPeopleSelector({
   styles,
 }: ProgramPeopleSelectorProps): React.JSX.Element {
   return (
-    <View style={styles.peopleSelectorContainer}>
+    <View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -80,20 +80,12 @@ function ProgramPeopleSelector({
             selectedProgram === option ||
             (option === "All" && !selectedProgram);
           return (
-            <TouchableOpacity
+            <Chip
               key={option}
-              style={[styles.peoplePill, active && styles.peoplePillActive]}
+              label={option}
+              selected={active}
               onPress={() => onSelect(option === "All" ? null : option)}
-            >
-              <Text
-                style={[
-                  styles.peoplePillText,
-                  active && styles.peoplePillTextActive,
-                ]}
-              >
-                {option}
-              </Text>
-            </TouchableOpacity>
+            />
           );
         })}
       </ScrollView>
@@ -125,7 +117,6 @@ export function FriendProgramTab({
   if (!programsFromFriend.length) {
     return (
       <EmptyState
-        icon="🔒"
         title="No program shared"
         text={`${selectedFriend?.username ?? ""} hasn't shared a program with you.`}
         style={styles.emptyState}
@@ -150,27 +141,24 @@ export function FriendProgramTab({
       />
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 16, paddingBottom: 40 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16, paddingBottom: 40 }}
       >
         <View style={styles.programViewHeader}>
           <Text style={styles.programViewTitle}>
-            {pd?.name || "Shared Program"}
+            {pd?.name || "Shared program"}
           </Text>
           <Text style={styles.programViewMeta}>
             {pd?.totalDays} days
-            {splitNames.length ? ` • ${splitNames.join(" / ")}` : ""}
+            {splitNames.length ? `, ${splitNames.join(" / ")}` : ""}
           </Text>
           <Text style={styles.programViewShared}>
             Shared {formatDate(program.sharedAt)}
           </Text>
-          <TouchableOpacity
-            style={styles.primaryButton}
-            onPress={() => onUsePlan(program)}
-            accessibilityRole="button"
+          <Button
+            label='Use this plan'
             accessibilityLabel={`Use ${pd?.name || "this plan"} as your plan`}
-          >
-            <Text style={styles.primaryButtonText}>Use this plan</Text>
-          </TouchableOpacity>
+            onPress={() => onUsePlan(program)}
+          />
         </View>
         {Array.isArray(pd?.days) &&
           pd.days.map((day, dayIdx) => (

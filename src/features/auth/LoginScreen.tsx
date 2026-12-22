@@ -15,6 +15,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@shared/context/AuthContext";
 import { useTheme } from "@shared/context/ThemeContext";
 import ModalSheet from "@shared/components/ModalSheet";
+import { Icon } from "@shared/components/Icon";
+import { Button, radius, space, type } from "@shared/components/ui";
 import { useAlert } from "@shared/components/CustomAlert";
 import {
   getServerUrl,
@@ -53,14 +55,14 @@ const SUPPORT_EMAIL = "kostissuperak0s@gmail.com";
 const MODE_COPY = {
   online: {
     subtitle: "Sign in to continue your fitness journey",
-    identifierLabel: "Username or Email",
+    identifierLabel: "Username or email",
     identifierPlaceholder: "Enter username or email",
     autoCapitalize: "none",
     keyboardType: "email-address",
     autoComplete: "username",
     textContentType: "username",
     returnKeyType: "next",
-    submitLabel: "Sign In",
+    submitLabel: "Sign in",
     submitAccessibilityLabel: "Sign in",
     modeSwitchPrompt: "Prefer to keep everything on this device?",
   },
@@ -73,7 +75,7 @@ const MODE_COPY = {
     autoComplete: "off",
     textContentType: "none",
     returnKeyType: "go",
-    submitLabel: "Continue Offline",
+    submitLabel: "Continue offline",
     submitAccessibilityLabel: "Continue offline",
     modeSwitchPrompt: "Want to sync with a server instead?",
   },
@@ -115,7 +117,7 @@ export default function LoginScreen({
       "If you would rather not use a server at all, switch to offline mode: your data stays on this device and no password is needed.";
     if (isOfficialServer()) {
       alert(
-        "Forgot Password?",
+        "Forgot password?",
         `Email ${SUPPORT_EMAIL} from the address you signed up with, and the password on the official server will be reset for you.\n\n${offlineNote}`,
         [
           { text: "Close", style: "cancel" },
@@ -137,7 +139,7 @@ export default function LoginScreen({
       return;
     }
     alert(
-      "Forgot Password?",
+      "Forgot password?",
       `Ask whoever runs ${currentServerUrl} to reset it for you.\n\nIf you run this server, reset it with \`owngains passwd <username> <newpassword>\` on the server.\n\n${offlineNote}`,
       [{ text: "OK" }],
       "info",
@@ -149,7 +151,7 @@ export default function LoginScreen({
     void getAppMode().then(setAppMode);
     const unsubscribeMode = onAppModeChange.subscribe(setAppMode);
     // The URL can change under this screen (a restore, or Settings), and the
-    // badge and the password-recovery copy both name it.
+    // server row and the password-recovery copy both name it.
     const unsubscribeUrl = onServerUrlChange(setCurrentServerUrl);
     return () => {
       unsubscribeMode();
@@ -341,7 +343,7 @@ This server does not store ${describeLocalOnlyFeatures(localOnly)}. Those are ke
   const handleResetServerUrl = useCallback((): void => {
     const defaultUrl = getDefaultServerUrl();
     alert(
-      "Reset Server URL?",
+      "Reset server URL?",
       `This will reset the server URL to the default: ${defaultUrl}`,
       [
         { text: "Cancel", style: "cancel" },
@@ -377,213 +379,207 @@ This server does not store ${describeLocalOnlyFeatures(localOnly)}. Those are ke
         style={styles.container}
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={styles.content}
           keyboardShouldPersistTaps='handled'
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.content}>
-            <View style={styles.header}>
-              <Text
-                style={styles.title}
-                accessibilityRole='header'
-                accessibilityLabel='OwnGains'
-              >
-                💪 OwnGains
+          <View style={styles.header}>
+            <Text
+              style={styles.title}
+              accessibilityRole='header'
+              accessibilityLabel='OwnGains'
+            >
+              OwnGains
+            </Text>
+            <Text style={styles.subtitle}>
+              {copy.subtitle}
+            </Text>
+          </View>
+
+          <View>
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>
+                {copy.identifierLabel}
               </Text>
-              <Text style={styles.subtitle}>
-                {copy.subtitle}
-              </Text>
+              <TextInput
+                ref={identifierRef}
+                style={[styles.input, missingField === "identifier" && styles.inputInvalid]}
+                placeholder={copy.identifierPlaceholder}
+                placeholderTextColor={colors.textMuted}
+                value={usernameOrEmail}
+                onChangeText={(value) => {
+                  setUsernameOrEmail(value);
+                  if (missingField === "identifier") setMissingField(null);
+                }}
+                accessibilityLabel={copy.identifierLabel}
+                autoCapitalize={copy.autoCapitalize}
+                autoCorrect={false}
+                keyboardType={copy.keyboardType}
+                autoComplete={copy.autoComplete}
+                textContentType={copy.textContentType}
+                editable={!busy}
+                returnKeyType={copy.returnKeyType}
+                onSubmitEditing={() => {
+                  if (isOnline) passwordRef.current?.focus();
+                  else void handleLogin();
+                }}
+              />
+              {missingField === "identifier" && (
+                <Text style={styles.errorText} accessibilityLiveRegion='polite'>
+                  {isOnline
+                    ? "Enter your username or email"
+                    : "Enter a name for this device profile"}
+                </Text>
+              )}
             </View>
 
             {isOnline && (
+            <View style={styles.inputContainer}>
+              <Text style={styles.inputLabel}>Password</Text>
+              <PasswordField
+                ref={passwordRef}
+                toggleLabel='password'
+                style={missingField === "password" && styles.inputInvalid}
+                placeholder='Enter your password'
+                value={password}
+                onChangeText={(value) => {
+                  setPassword(value);
+                  if (missingField === "password") setMissingField(null);
+                }}
+                accessibilityLabel='Password'
+                autoComplete='current-password'
+                textContentType='password'
+                editable={!busy}
+                returnKeyType='go'
+                onSubmitEditing={handleLogin}
+              />
+              {missingField === "password" && (
+                <Text style={styles.errorText} accessibilityLiveRegion='polite'>
+                  Enter your password
+                </Text>
+              )}
+            </View>
+            )}
+
+            {isOnline && (
               <TouchableOpacity
-                style={styles.serverBadge}
+                style={[styles.textButton, styles.forgotPassword]}
+                onPress={showPasswordRecoveryHelp}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel="Forgot password help"
+              >
+                <Text style={styles.link}>
+                  Forgot password?
+                </Text>
+              </TouchableOpacity>
+            )}
+
+            <TouchableOpacity
+              style={[
+                styles.loginButton,
+                busy && styles.loginButtonDisabled,
+              ]}
+              onPress={handleLogin}
+              disabled={busy}
+              accessibilityRole='button'
+              accessibilityLabel={copy.submitAccessibilityLabel}
+              accessibilityState={{ disabled: busy, busy: isLoading }}
+            >
+              {isLoading ? (
+                <ActivityIndicator color={colors.textOnAccent} />
+              ) : (
+                <Text style={styles.loginButtonText}>
+                  {copy.submitLabel}
+                </Text>
+              )}
+            </TouchableOpacity>
+
+            {isOnline && isGoogleSignInAvailable() && (
+              <>
+                <View style={styles.divider}>
+                  <View style={styles.dividerLine} />
+                  <Text style={styles.dividerText}>or</Text>
+                  <View style={styles.dividerLine} />
+                </View>
+                <GoogleSignInButton
+                  disabled={isLoading}
+                  onBusyChange={setGoogleBusy}
+                  onForgotPassword={showPasswordRecoveryHelp}
+                  onError={(message) =>
+                    alert("Sign-in failed", message, [{ text: "OK" }], "error")
+                  }
+                />
+              </>
+            )}
+
+            {isOnline && (
+              <>
+                <Text style={styles.signupPrompt}>New to OwnGains?</Text>
+                <Button
+                  label='Create new account'
+                  accessibilityLabel='Create a new account'
+                  variant='quiet'
+                  full
+                  onPress={() => navigation.navigate("Signup")}
+                  disabled={busy}
+                />
+              </>
+            )}
+          </View>
+
+          <View style={styles.footer}>
+            {isOnline && (
+              <TouchableOpacity
+                style={styles.serverRow}
                 onPress={handleOpenServerModal}
                 disabled={busy}
                 accessibilityRole='button'
                 accessibilityLabel={`Change server. Currently ${currentServerUrl}`}
               >
-                <Text style={styles.serverIcon}>🌐</Text>
-                <View style={styles.serverBadgeContent}>
-                  <Text style={styles.serverBadgeLabel}>Server</Text>
-                  <Text style={styles.serverBadgeUrl} numberOfLines={1}>
+                <View style={styles.serverText}>
+                  <Text style={styles.serverLabel}>Server</Text>
+                  <Text style={styles.serverUrl} numberOfLines={1}>
                     {currentServerUrl}
                   </Text>
                 </View>
-                <Text style={styles.serverBadgeArrow}>⚙️</Text>
+                <Icon name='chevronRight' color={colors.textMuted} />
               </TouchableOpacity>
             )}
 
-            <View style={styles.form}>
-              <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>
-                  {copy.identifierLabel}
-                </Text>
-                <TextInput
-                  ref={identifierRef}
-                  style={[styles.input, missingField === "identifier" && styles.inputInvalid]}
-                  placeholder={copy.identifierPlaceholder}
-                  placeholderTextColor={colors.textMuted}
-                  value={usernameOrEmail}
-                  onChangeText={(value) => {
-                    setUsernameOrEmail(value);
-                    if (missingField === "identifier") setMissingField(null);
-                  }}
-                  accessibilityLabel={copy.identifierLabel}
-                  autoCapitalize={copy.autoCapitalize}
-                  autoCorrect={false}
-                  keyboardType={copy.keyboardType}
-                  autoComplete={copy.autoComplete}
-                  textContentType={copy.textContentType}
-                  editable={!busy}
-                  returnKeyType={copy.returnKeyType}
-                  onSubmitEditing={() => {
-                    if (isOnline) passwordRef.current?.focus();
-                    else void handleLogin();
-                  }}
-                />
-                {missingField === "identifier" && (
-                  <Text style={styles.errorText} accessibilityLiveRegion='polite'>
-                    {isOnline
-                      ? "Enter your username or email"
-                      : "Enter a name for this device profile"}
-                  </Text>
-                )}
-              </View>
-
-              {isOnline && (
-              <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>Password</Text>
-                <PasswordField
-                  ref={passwordRef}
-                  toggleLabel='password'
-                  style={missingField === "password" && styles.inputInvalid}
-                  placeholder='Enter your password'
-                  value={password}
-                  onChangeText={(value) => {
-                    setPassword(value);
-                    if (missingField === "password") setMissingField(null);
-                  }}
-                  accessibilityLabel='Password'
-                  autoComplete='current-password'
-                  textContentType='password'
-                  editable={!busy}
-                  returnKeyType='go'
-                  onSubmitEditing={handleLogin}
-                />
-                {missingField === "password" && (
-                  <Text style={styles.errorText} accessibilityLiveRegion='polite'>
-                    Enter your password
-                  </Text>
-                )}
-              </View>
-              )}
-
-              {isOnline && (
-                <TouchableOpacity
-                  style={styles.forgotPassword}
-                  onPress={showPasswordRecoveryHelp}
-                  disabled={busy}
-                  accessibilityRole="button"
-                  accessibilityLabel="Forgot password help"
-                >
-                  <Text style={styles.forgotPasswordText}>
-                    Forgot Password?
-                  </Text>
-                </TouchableOpacity>
-              )}
-
-              <TouchableOpacity
-                style={[
-                  styles.loginButton,
-                  busy && styles.loginButtonDisabled,
-                ]}
-                onPress={handleLogin}
-                disabled={busy}
-                accessibilityRole='button'
-                accessibilityLabel={copy.submitAccessibilityLabel}
-                accessibilityState={{ disabled: busy, busy: isLoading }}
-              >
-                {isLoading ? (
-                  <ActivityIndicator color={colors.textOnAccent} />
-                ) : (
-                  <Text style={styles.loginButtonText}>
-                    {copy.submitLabel}
-                  </Text>
-                )}
-              </TouchableOpacity>
-
-              {isOnline && isGoogleSignInAvailable() && (
-                <>
-                  <View style={styles.divider}>
-                    <View style={styles.dividerLine} />
-                    <Text style={styles.dividerText}>OR</Text>
-                    <View style={styles.dividerLine} />
-                  </View>
-                  <GoogleSignInButton
-                    disabled={isLoading}
-                    onBusyChange={setGoogleBusy}
-                    onForgotPassword={showPasswordRecoveryHelp}
-                    onError={(message) =>
-                      alert("Sign-in failed", message, [{ text: "OK" }], "error")
-                    }
-                  />
-                </>
-              )}
-
-              {isOnline && (
-                <>
-                  <Text style={styles.signupPrompt}>New to OwnGains?</Text>
-                  <TouchableOpacity
-                    style={styles.signupButton}
-                    onPress={() => navigation.navigate("Signup")}
-                    disabled={busy}
-                    accessibilityRole='button'
-                    accessibilityLabel='Create a new account'
-                  >
-                    <Text style={styles.signupButtonText}>
-                      Create New Account
-                    </Text>
-                  </TouchableOpacity>
-                </>
-              )}
-            </View>
-
-            <View style={styles.footer}>
-              <TouchableOpacity
-                style={styles.modeSwitchButton}
-                onPress={() => void restartOnboarding()}
-                disabled={busy}
-                accessibilityRole='button'
-                accessibilityLabel='Change how OwnGains stores your data'
-              >
-                <Text style={styles.modeSwitchLink}>
-                  {copy.modeSwitchPrompt}
-                </Text>
-              </TouchableOpacity>
-
-              <Text style={styles.footerText}>
-                By continuing, you agree to our
+            <TouchableOpacity
+              style={styles.textButton}
+              onPress={() => void restartOnboarding()}
+              disabled={busy}
+              accessibilityRole='button'
+              accessibilityLabel='Change how OwnGains stores your data'
+            >
+              <Text style={styles.link}>
+                {copy.modeSwitchPrompt}
               </Text>
-              <View style={styles.footerLinks}>
-                <TouchableOpacity
-                  style={styles.footerLinkButton}
-                  onPress={() => navigation.navigate("TermsOfService")}
-                  accessibilityRole='link'
-                  accessibilityLabel='Read the terms of service'
-                >
-                  <Text style={styles.footerLink}>Terms of Service</Text>
-                </TouchableOpacity>
-                <Text style={styles.footerText}> and </Text>
-                <TouchableOpacity
-                  style={styles.footerLinkButton}
-                  onPress={() => navigation.navigate("PrivacyPolicy")}
-                  accessibilityRole='link'
-                  accessibilityLabel='Read the privacy policy'
-                >
-                  <Text style={styles.footerLink}>Privacy Policy</Text>
-                </TouchableOpacity>
-              </View>
+            </TouchableOpacity>
+
+            <View style={styles.footerLinks}>
+              <Text style={styles.footerText}>
+                By continuing, you agree to our{" "}
+              </Text>
+              <TouchableOpacity
+                style={styles.textButton}
+                onPress={() => navigation.navigate("TermsOfService")}
+                accessibilityRole='link'
+                accessibilityLabel='Read the terms of service'
+              >
+                <Text style={styles.footerLink}>Terms of Service</Text>
+              </TouchableOpacity>
+              <Text style={styles.footerText}> and </Text>
+              <TouchableOpacity
+                style={styles.textButton}
+                onPress={() => navigation.navigate("PrivacyPolicy")}
+                accessibilityRole='link'
+                accessibilityLabel='Read the privacy policy'
+              >
+                <Text style={styles.footerLink}>Privacy Policy</Text>
+              </TouchableOpacity>
             </View>
           </View>
         </ScrollView>
@@ -591,16 +587,16 @@ This server does not store ${describeLocalOnlyFeatures(localOnly)}. Those are ke
         <ModalSheet
           visible={showServerModal}
           onClose={() => setShowServerModal(false)}
-          title='Server Configuration'
+          title='Server configuration'
           onConfirm={handleSaveServerUrl}
           confirmText='Save'
           dirty={normalizeServerUrl(tempServerUrl) !== currentServerUrl}
         >
-          <Text style={styles.modalDescription}>
+          <Text style={styles.modalText}>
             Enter the address of your OwnGains server, like owngains.example.com
           </Text>
           <TextInput
-            style={styles.modalInput}
+            style={[styles.input, styles.modalInput]}
             value={tempServerUrl}
             onChangeText={setTempServerUrl}
             keyboardType='url'
@@ -625,31 +621,28 @@ This server does not store ${describeLocalOnlyFeatures(localOnly)}. Those are ke
               accessibilityRole='button'
               accessibilityLabel={`Use the server found on this network: ${detectedLanUrl}`}
             >
-              <Text style={styles.lanSuggestionText}>
+              <Text style={[styles.lanSuggestionText, styles.lanSuggestionLink]}>
                 {detectedLanUrl.startsWith("https://")
-                  ? `📡 A device on this network points to ${detectedLanUrl}. Use it only if you recognise the address (tap to use)`
-                  : `📡 Found on this network: ${detectedLanUrl} (tap to use)`}
+                  ? `A device on this network points to ${detectedLanUrl}. Use it only if you recognise the address (tap to use)`
+                  : `Found on this network: ${detectedLanUrl} (tap to use)`}
               </Text>
             </TouchableOpacity>
           )}
-          <View style={styles.modalWarning}>
-            <Text style={styles.modalWarningIcon}>⚠️</Text>
-            <Text style={styles.modalWarningText}>
-              Use https:// for any server on the internet, so your data is
-              encrypted
-            </Text>
-          </View>
+          <Text style={styles.modalText}>
+            Use https:// for any server on the internet, so your data is
+            encrypted
+          </Text>
+          <Text style={styles.modalText}>
+            Make sure you can reach this server before logging in
+          </Text>
           <TouchableOpacity
-            style={styles.resetButton}
+            style={styles.textButton}
             onPress={handleResetServerUrl}
             accessibilityRole='button'
             accessibilityLabel='Reset server URL to default'
           >
-            <Text style={styles.resetButtonText}>Reset to Default</Text>
+            <Text style={styles.link}>Reset to default</Text>
           </TouchableOpacity>
-          <Text style={styles.modalHelperText}>
-            💡 Make sure you can reach this server before logging in
-          </Text>
         </ModalSheet>
 
         {AlertComponent}
@@ -661,229 +654,104 @@ This server does not store ${describeLocalOnlyFeatures(localOnly)}. Those are ke
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-    scrollContent: { flexGrow: 1, paddingBottom: 40 },
-    content: { paddingHorizontal: 24, paddingTop: 32, minHeight: "100%" },
-    header: { marginBottom: 24, alignItems: "center" },
-    title: {
-      fontSize: 36,
-      fontWeight: "bold",
-      color: colors.textPrimary,
-      marginBottom: 8,
-    },
-    subtitle: {
-      fontSize: 16,
-      color: colors.textSecondary,
-      textAlign: "center",
-    },
-    serverBadge: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 12,
-      flexDirection: "row",
-      alignItems: "center",
-      marginBottom: 24,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.1,
-      shadowRadius: 2,
-      elevation: 2,
-    },
-    serverIcon: { fontSize: 20, marginRight: 12 },
-    serverBadgeContent: { flex: 1 },
-    serverBadgeLabel: {
-      fontSize: 12,
-      color: colors.textMuted,
-      fontWeight: "600",
-      marginBottom: 2,
-    },
-    serverBadgeUrl: {
-      fontSize: 14,
-      color: colors.textPrimary,
-      fontWeight: "500",
-    },
-    serverBadgeArrow: { fontSize: 18, marginLeft: 8 },
-    form: { width: "100%" },
-    inputContainer: { marginBottom: 20 },
+    content: { padding: space.xl, paddingBottom: 40 },
+    header: { marginBottom: space.xl, gap: space.xs },
+    title: { ...type.title, color: colors.textPrimary },
+    subtitle: { ...type.body, color: colors.textSecondary },
+    inputContainer: { marginBottom: space.lg },
     inputLabel: {
-      fontSize: 14,
-      fontWeight: "600",
+      ...type.label,
       color: colors.textPrimary,
-      marginBottom: 8,
+      marginBottom: space.sm,
     },
     input: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
+      backgroundColor: colors.inputBackground,
+      borderRadius: radius.md,
+      padding: space.md,
       fontSize: 16,
       color: colors.textPrimary,
       borderWidth: 1,
-      borderColor: colors.surfaceBorder,
+      borderColor: colors.inputBorder,
     },
-    forgotPassword: {
-      alignSelf: "flex-end",
+    inputInvalid: { borderColor: colors.error },
+    errorText: { ...type.small, color: colors.error, marginTop: space.xs },
+    textButton: {
+      alignSelf: "flex-start",
       minHeight: 44,
       justifyContent: "center",
-      paddingHorizontal: 4,
-      marginBottom: 12,
     },
-    forgotPasswordText: {
-      fontSize: 14,
-      color: colors.accent,
-      fontWeight: "600",
-    },
+    forgotPassword: { marginTop: -space.sm, marginBottom: space.sm },
+    link: { ...type.label, color: colors.accent },
     loginButton: {
       backgroundColor: colors.accent,
-      borderRadius: 12,
-      padding: 16,
+      borderRadius: radius.md,
+      minHeight: 48,
+      paddingHorizontal: space.lg,
       alignItems: "center",
-      shadowColor: colors.accent,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.3,
-      shadowRadius: 8,
-      elevation: 5,
+      justifyContent: "center",
     },
     loginButtonDisabled: { opacity: 0.6 },
     loginButtonText: {
       color: colors.textOnAccent,
-      fontSize: 18,
-      fontWeight: "bold",
+      fontSize: 16,
+      fontWeight: "600",
     },
-    divider: {
-      flexDirection: "row",
-      alignItems: "center",
-      marginTop: 24,
-      marginBottom: 0,
+    divider: { flexDirection: "row", alignItems: "center", marginTop: space.lg },
+    dividerLine: {
+      flex: 1,
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: colors.separator,
     },
-    dividerLine: { flex: 1, height: 1, backgroundColor: colors.surfaceBorder },
     dividerText: {
-      marginHorizontal: 16,
-      fontSize: 14,
+      ...type.small,
+      marginHorizontal: space.md,
       color: colors.textMuted,
-      fontWeight: "600",
-    },
-    inputInvalid: { borderColor: colors.error },
-    errorText: {
-      fontSize: 13,
-      color: colors.error,
-      marginTop: 6,
-      fontWeight: "600",
     },
     signupPrompt: {
-      fontSize: 14,
+      ...type.small,
       color: colors.textSecondary,
-      textAlign: "center",
-      marginTop: 36,
-      marginBottom: 12,
+      marginTop: space.xl,
+      marginBottom: space.sm,
     },
-    signupButton: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
+    footer: { marginTop: space.xl },
+    serverRow: {
+      flexDirection: "row",
       alignItems: "center",
-      borderWidth: 2,
-      borderColor: colors.accent,
-    },
-    signupButtonText: {
-      color: colors.accent,
-      fontSize: 18,
-      fontWeight: "bold",
-    },
-    footer: { marginTop: 40, alignItems: "center" },
-    modeSwitchButton: {
+      gap: space.md,
       minHeight: 44,
-      justifyContent: "center",
-      paddingHorizontal: 8,
-      marginBottom: 12,
+      paddingVertical: space.md,
+      marginBottom: space.sm,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderColor: colors.separator,
     },
-    modeSwitchLink: {
-      fontSize: 13,
-      color: colors.accent,
-      fontWeight: "600",
-      textAlign: "center",
-      textDecorationLine: "underline",
-    },
-    footerText: {
-      fontSize: 12,
-      color: colors.textMuted,
-      textAlign: "center",
-      lineHeight: 18,
-    },
+    serverText: { flex: 1 },
+    serverLabel: { ...type.caption, color: colors.textMuted },
+    serverUrl: { ...type.small, color: colors.textPrimary },
     footerLinks: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "center",
       flexWrap: "wrap",
     },
-    footerLinkButton: {
-      minHeight: 44,
-      justifyContent: "center",
-      paddingHorizontal: 4,
-    },
-    footerLink: { fontSize: 12, color: colors.accent, fontWeight: "600" },
-    modalDescription: {
-      fontSize: 15,
+    footerText: { ...type.caption, color: colors.textMuted },
+    footerLink: { ...type.caption, color: colors.accent, fontWeight: "600" },
+    modalText: {
+      ...type.small,
       color: colors.textSecondary,
-      marginBottom: 20,
-      lineHeight: 22,
+      marginBottom: space.md,
     },
-    modalInput: {
-      backgroundColor: colors.background,
-      borderRadius: 12,
-      padding: 16,
-      fontSize: 16,
-      color: colors.textPrimary,
-      borderWidth: 2,
-      borderColor: colors.surfaceBorder,
-      marginBottom: 16,
-    },
-    modalWarning: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      backgroundColor: colors.warningLight,
-      borderRadius: 8,
-      padding: 12,
-      marginBottom: 16,
-      borderLeftWidth: 3,
-      borderLeftColor: colors.warning,
-    },
-    modalWarningIcon: { fontSize: 16, marginRight: 8, marginTop: 2 },
-    modalWarningText: {
-      flex: 1,
-      fontSize: 13,
-      color: colors.textSecondary,
-      lineHeight: 18,
-    },
-    resetButton: {
-      minHeight: 44,
-      justifyContent: "center",
-      alignItems: "center",
-      marginBottom: 8,
-    },
-    resetButtonText: {
-      color: colors.textSecondary,
-      fontSize: 15,
-      fontWeight: "600",
-    },
-    modalHelperText: {
-      fontSize: 13,
-      color: colors.accent,
-      textAlign: "center",
-      fontStyle: "italic",
-    },
+    modalInput: { marginBottom: space.md },
     lanSuggestion: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 8,
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 12,
-      marginBottom: 16,
+      gap: space.sm,
+      minHeight: 44,
+      marginBottom: space.sm,
     },
     lanSuggestionText: {
+      ...type.small,
       color: colors.textSecondary,
-      fontSize: 14,
       flexShrink: 1,
     },
+    lanSuggestionLink: { color: colors.accent, fontWeight: "600" },
   });

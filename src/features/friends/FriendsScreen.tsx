@@ -36,7 +36,8 @@ import type { ThemeColors } from "@shared/context/ThemeContext";
 import type { SocketSubscriber } from "@shared/context/hooks/useRealtimeSocket";
 import type { WatchTarget } from "@shared/context/hooks/useJointSession";
 import ModalSheet from "@shared/components/ModalSheet";
-import { Button, EmptyState } from "@shared/components/ui";
+import { Icon } from "@shared/components/Icon";
+import { Button, EmptyState, Row } from "@shared/components/ui";
 import UniversalCalendar from "@shared/components/UniversalCalendar";
 import ScrollTabBar from "@shared/components/ScrollTabBar";
 import { useAlert } from "@shared/components/CustomAlert";
@@ -44,10 +45,7 @@ import { getActiveTrainee, setActiveTrainee } from "@shared/services/trainerEven
 import ExerciseAnalytics from "@features/analytics/components/ExerciseAnalytics";
 import LiveSessionTab from "./components/LiveSessionTab";
 import { InviteBanner } from "./components/InviteBanner";
-import {
-  LiftTogetherButton,
-  makeLiftStyles,
-} from "./components/LiftTogetherButton";
+import { LiftTogetherButton } from "./components/LiftTogetherButton";
 import { trackingGrantConfirmation, trainerGrantConfirmation } from "./components/FriendPermissions";
 import {
   RequestsPendingWidget,
@@ -235,8 +233,6 @@ interface FriendsListWidgetProps {
   readonly onFindFriends: () => void;
   readonly onSendInvite: (friend: Friend) => void;
   readonly styles: ReturnType<typeof makeStyles>;
-  readonly liftStyles: ReturnType<typeof makeLiftStyles>;
-  readonly watchStyles: ReturnType<typeof makeWatchStyles>;
   readonly colors: ThemeColors;
   readonly loadFailed: boolean;
   readonly onRetry: () => void;
@@ -253,17 +249,13 @@ const FriendsListWidget = React.memo(function FriendsListWidget({
   onFindFriends,
   onSendInvite,
   styles,
-  liftStyles,
-  watchStyles,
   colors,
   loadFailed,
   onRetry,
 }: FriendsListWidgetProps): React.JSX.Element {
   return (
     <View>
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Your Friends ({friends.length})</Text>
-      </View>
+      <Text style={styles.subsectionTitle}>Your friends ({friends.length})</Text>
       {friends.length === 0 && loadFailed && (
         <EmptyState
           title="Couldn't load your friends"
@@ -275,21 +267,19 @@ const FriendsListWidget = React.memo(function FriendsListWidget({
       )}
       {friends.length === 0 && !loadFailed && (
         <EmptyState
-          icon='👋'
           title='No friends yet'
           text='Search for users to add friends and share your progress'
           style={styles.emptyState}
         >
-          <Button label='Find Friends' onPress={onFindFriends} />
+          <Button label='Find friends' onPress={onFindFriends} />
         </EmptyState>
       )}
       {friends.length > 0 && (
         <ScrollView
           style={styles.friendListBounded}
-          contentContainerStyle={styles.friendListContent}
           nestedScrollEnabled
         >
-          {friends.map((friend) => {
+          {friends.map((friend, i) => {
             const friendIsWorkingOut = !!friendSessionStatuses[friend.id];
             const cardStatus = getInviteStatusForFriend(friend.id);
             const showLiftButton =
@@ -299,17 +289,25 @@ const FriendsListWidget = React.memo(function FriendsListWidget({
             const isBeingWatched =
               isWatching && watchTarget?.friendId === String(friend.id);
             let metaText = `Friends since ${formatDate(friend.createdAt)}`;
-            if (isBeingWatched) metaText = "👀 Watching their session";
-            else if (friendIsWorkingOut) metaText = "🏋️ Working out now";
+            let metaTone: string | undefined;
+            if (cardStatus === "active") {
+              metaText = "Together";
+              metaTone = colors.success;
+            } else if (isBeingWatched) {
+              metaText = "Watching their session";
+              metaTone = colors.info;
+            } else if (friendIsWorkingOut) {
+              metaText = "Working out now";
+              metaTone = colors.success;
+            }
 
             return (
               <TouchableOpacity
                 accessibilityRole='button'
                 key={String(friend.id)}
                 style={[
-                  styles.friendCard,
-                  friendIsWorkingOut && styles.friendCardActive,
-                  isBeingWatched && watchStyles.friendCardWatched,
+                  styles.personRow,
+                  i < friends.length - 1 && styles.rowDivider,
                 ]}
                 onPress={() => onSelectFriend(friend)}
                 activeOpacity={0.85}
@@ -317,21 +315,23 @@ const FriendsListWidget = React.memo(function FriendsListWidget({
                 <View style={styles.friendInfo}>
                   <Avatar
                     name={friend.username}
-                    size={48}
+                    size={44}
                     userId={friend.id}
                     photoHash={friend.photoHash}
-                    style={friendIsWorkingOut && styles.avatarActive}
-                  >
-                    {friendIsWorkingOut && (
-                      <View style={styles.workingOutDot} />
-                    )}
-                  </Avatar>
+                  />
                   <View style={styles.friendDetails}>
                     <Text style={styles.friendName}>{friend.username}</Text>
-                    <Text style={styles.friendMeta}>{metaText}</Text>
+                    <Text
+                      style={[
+                        styles.friendMeta,
+                        metaTone ? { color: metaTone } : null,
+                      ]}
+                    >
+                      {metaText}
+                    </Text>
                   </View>
                 </View>
-                <View style={styles.friendCardRight}>
+                <View style={styles.rowActions}>
                   {showLiftButton && (
                     <LiftTogetherButton
                       small
@@ -339,18 +339,7 @@ const FriendsListWidget = React.memo(function FriendsListWidget({
                       onPress={() => onSendInvite(friend)}
                     />
                   )}
-                  {cardStatus === "active" && (
-                    <View
-                      style={[
-                        liftStyles.button,
-                        liftStyles.buttonSmall,
-                        { backgroundColor: colors.success },
-                      ]}
-                    >
-                      <Text style={liftStyles.labelSmall}>✓ Together</Text>
-                    </View>
-                  )}
-                  <Text style={styles.chevronRight}>›</Text>
+                  <Icon name='chevronRight' color={colors.textMuted} />
                 </View>
               </TouchableOpacity>
             );
@@ -368,9 +357,6 @@ export default function FriendsScreen({
 } = {}): React.JSX.Element {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const liftStyles = useMemo(() => makeLiftStyles(colors), [colors]);
-  const watchStyles = useMemo(() => makeWatchStyles(colors), [colors]);
-  const jointStyles = useMemo(() => makeJointStyles(colors), [colors]);
   const { user } = useAuth();
   const { workoutData, workoutStartTime, currentSessionId, saveWorkoutData } =
     useWorkoutPick(
@@ -478,7 +464,7 @@ export default function FriendsScreen({
   // Two-finger pull opens the active tab's widget panel, as on Home/Tracking.
   const widgetBoard = useWidgetBoard<FriendsBoardWidgetType>(
     activeBoard.addWidget,
-    { onError: (m) => alert("Can't Add Widget", m, [{ text: "OK" }]) },
+    { onError: (m) => alert("Can't add widget", m, [{ text: "OK" }]) },
   );
 
   // Edit mode from one tab must not linger on the next.
@@ -676,7 +662,7 @@ export default function FriendsScreen({
   const handleGrantProgramPermission = async (friend: Friend) => {
     if (!workoutData) {
       alert(
-        "No Program Loaded",
+        "No program loaded",
         "Load a workout program first before sharing it.",
         [{ text: "OK" }],
         "info",
@@ -783,7 +769,7 @@ export default function FriendsScreen({
     if (!friend) return;
     if (isWatching && watchTarget?.friendId === String(friend.id)) {
       alert(
-        "Already Watching",
+        "Already watching",
         `You're already watching ${friend.username}'s session. Switch to the Workout tab.`,
         [{ text: "OK" }],
         "info",
@@ -797,7 +783,7 @@ export default function FriendsScreen({
       const activeSession = await sharingApi.getFriendActiveSession(friend.id);
       if (!activeSession) {
         alert(
-          "No Active Session",
+          "No active session",
           `${friend.username} doesn't have an active workout session right now.`,
           [{ text: "OK" }],
           "info",
@@ -812,14 +798,14 @@ export default function FriendsScreen({
       );
       if (ok) {
         alert(
-          "Watching 👀",
+          "Watching",
           `You're now watching ${friend.username}'s workout. Switch to the Workout tab to see it live.`,
           [{ text: "Go to Workout" }],
           "success",
         );
       } else {
         alert(
-          "Session Ended",
+          "Session ended",
           `${friend.username}'s session may have just ended.`,
           [{ text: "OK" }],
           "info",
@@ -954,7 +940,7 @@ export default function FriendsScreen({
       const result = await requestCameraPermission();
       if (!result.granted) {
         alert(
-          "Camera Access Needed",
+          "Camera access needed",
           "Enable camera access in your device settings to scan a friend's QR code.",
           [{ text: "OK" }],
           "error",
@@ -973,7 +959,7 @@ export default function FriendsScreen({
     const payload = parseFriendQrPayload(result.data);
     if (!payload) {
       alert(
-        "Invalid Code",
+        "Invalid code",
         "That doesn't look like a friend QR code from this app.",
         [{ text: "OK", onPress: () => setQrScanLocked(false) }],
         "error",
@@ -983,7 +969,7 @@ export default function FriendsScreen({
 
     if (payload.username === user?.username || payload.id === user?.id) {
       alert(
-        "That's You!",
+        "That's you!",
         "You can't add yourself as a friend.",
         [{ text: "OK", onPress: () => setQrScanLocked(false) }],
         "error",
@@ -996,7 +982,7 @@ export default function FriendsScreen({
     );
     if (isFriend) {
       alert(
-        "Already Friends",
+        "Already friends",
         `You and ${payload.username} are already friends.`,
         [{ text: "OK", onPress: () => setShowScanQrModal(false) }],
         "info",
@@ -1010,7 +996,7 @@ export default function FriendsScreen({
       await loadFriends();
       setShowScanQrModal(false);
       alert(
-        "Request Sent",
+        "Request sent",
         `Friend request sent to ${payload.username}.`,
         [{ text: "OK" }],
         "success",
@@ -1094,7 +1080,7 @@ export default function FriendsScreen({
 
   const declineTrainerRequest = (request: TrainerRequest): void =>
     confirmDestructive(
-      "Decline Request",
+      "Decline request",
       `Decline ${request.fromUsername}'s trainer request?`,
       "Decline",
       async () => {
@@ -1109,7 +1095,7 @@ export default function FriendsScreen({
     username: string,
   ): void =>
     confirmDestructive(
-      "Reject Request",
+      "Reject request",
       `Reject friend request from ${username}?`,
       "Reject",
       async () => {
@@ -1124,9 +1110,9 @@ export default function FriendsScreen({
     username: string,
   ): void =>
     confirmDestructive(
-      "Cancel Request",
+      "Cancel request",
       `Cancel your friend request to ${username}?`,
-      "Cancel Request",
+      "Cancel request",
       async () => {
         await friendsApi.rejectFriendRequest(friendshipId);
         await loadFriends();
@@ -1142,7 +1128,7 @@ export default function FriendsScreen({
 
   const handleRemoveFriend = (friend: Friend): void => {
     confirmDestructive(
-      "Remove Friend",
+      "Remove friend",
       `Remove ${friend.username} from your friends list?`,
       "Remove",
       async () => {
@@ -1157,7 +1143,7 @@ export default function FriendsScreen({
 
   const handleBlockFriend = (friend: UserRef): void => {
     confirmDestructive(
-      "Block User",
+      "Block user",
       `Block ${friend.username}? They will be removed from your friends, ` +
         `everything you share with each other stops, and neither of you can ` +
         `send the other a friend request until you unblock them.`,
@@ -1323,7 +1309,7 @@ export default function FriendsScreen({
     const msg =
       LOCK_MESSAGE_BY_TAB[tabKey] ??
       `${selectedFriend?.username} hasn't granted you analytics access yet.`;
-    alert("Not Available", msg, [{ text: "OK" }], "lock");
+    alert("Not available", msg, [{ text: "OK" }], "lock");
   };
 
   const inviteForBanner: { fromUsername: string } | null = pendingJointInvite
@@ -1388,8 +1374,6 @@ export default function FriendsScreen({
             onFindFriends={handleFindFriends}
             onSendInvite={handleSendInvite}
             styles={styles}
-            liftStyles={liftStyles}
-            watchStyles={watchStyles}
             colors={colors}
             loadFailed={loadFailed}
             onRetry={handleRetryLoad}
@@ -1463,7 +1447,8 @@ export default function FriendsScreen({
               style={styles.backButton}
               onPress={closeFriendDetail}
             >
-              <Text style={styles.backButtonText}>← Back</Text>
+              <Icon name='chevronLeft' color={colors.accent} />
+              <Text style={styles.backButtonText}>Back</Text>
             </TouchableOpacity>
             <Text style={styles.modalHeaderTitle}>
               {selectedFriend?.username || ""}
@@ -1480,7 +1465,7 @@ export default function FriendsScreen({
               accessibilityRole='button'
               accessibilityLabel={`Message ${selectedFriend?.username ?? ""}`}
             >
-              <Text style={styles.backButtonText}>💬 Message</Text>
+              <Text style={styles.backButtonText}>Message</Text>
             </TouchableOpacity>
             ) : (
               <View style={styles.backButton} />
@@ -1495,41 +1480,35 @@ export default function FriendsScreen({
             onSelectTab={setActiveFriendTab}
             onLockedTab={handleLockedFriendTab}
             showSchedule={selectedFriend != null && isMyTrainer(String(selectedFriend.id))}
-            styles={styles}
           />
 
           {activeFriendTab === "history" &&
             (hasFriendSharedHistoryWith(selectedFriend?.id) ? (
               <ScrollView style={styles.modalScroll}>
                 <View style={styles.friendDetailContent}>
-                  <View style={styles.workoutHistorySection}>
-                    <Text style={styles.sectionTitleLarge}>
-                      📅 Workout History
-                    </Text>
-                    {loadingFriendSessions ? (
-                      <View style={styles.calendarLoading}>
-                        <ActivityIndicator size='large' color={colors.accent} />
-                      </View>
-                    ) : (
-                      <>
-                        <Text style={styles.calendarHint}>
-                          Tap a date to view workout details
-                        </Text>
-                        <UniversalCalendar
-                          hasDataOnDate={hasSessionOnDate}
-                          onDatePress={handleDatePress}
-                          initialView='month'
-                          dotColor={colors.success}
-                          legendText='Workout day'
-                        />
-                      </>
-                    )}
-                  </View>
+                  <Text style={styles.sectionTitle}>Workout history</Text>
+                  {loadingFriendSessions ? (
+                    <View style={styles.calendarLoading}>
+                      <ActivityIndicator size='large' color={colors.accent} />
+                    </View>
+                  ) : (
+                    <>
+                      <Text style={styles.calendarHint}>
+                        Tap a date to view workout details
+                      </Text>
+                      <UniversalCalendar
+                        hasDataOnDate={hasSessionOnDate}
+                        onDatePress={handleDatePress}
+                        initialView='month'
+                        dotColor={colors.success}
+                        legendText='Workout day'
+                      />
+                    </>
+                  )}
                 </View>
               </ScrollView>
             ) : (
               <EmptyState
-                icon='🔒'
                 title='Not shared yet'
                 text={`${selectedFriend?.username ?? ""} hasn't granted you history access.`}
                 style={styles.emptyState}
@@ -1554,7 +1533,7 @@ export default function FriendsScreen({
                   }
                   workoutData={null}
                   selectedSplit={null}
-                  title={`📊 ${selectedFriend?.username}'s Analytics`}
+                  title={`${selectedFriend?.username}'s analytics`}
                   completedDays={{}}
                   currentBodyWeight={null}
                 />
@@ -1594,8 +1573,6 @@ export default function FriendsScreen({
             <FriendActionsTab
               selectedFriend={selectedFriend}
               styles={styles}
-              watchStyles={watchStyles}
-              jointStyles={jointStyles}
               colors={colors}
               workoutData={workoutData}
               getGrantedPermission={getGrantedPermission}
@@ -1637,35 +1614,25 @@ export default function FriendsScreen({
         scrollable={true}
       >
         {selectedDate &&
-          getSessionsForDate(selectedDate).map((session) => (
-            <TouchableOpacity
-              accessibilityRole='button'
+          getSessionsForDate(selectedDate).map((session, i, sessions) => (
+            <Row
               key={String(session.id)}
-              style={styles.sessionListItem}
+              title={[dayLabel(session.dayNumber), sessionTitle(session)]
+                .filter(Boolean)
+                .join(", ")}
+              meta={[
+                formatClockTime(session.startTime ?? ""),
+                session.totalDuration
+                  ? formatTime(session.totalDuration, "N/A")
+                  : "",
+                `${session.completedSets} sets`,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+              last={i === sessions.length - 1}
               onPress={() => handleSessionPress(session, selectedFriend)}
-            >
-              <View style={styles.sessionListLeft}>
-                <Text style={styles.sessionListTitle}>
-                  {[dayLabel(session.dayNumber), sessionTitle(session)]
-                    .filter(Boolean)
-                    .join(" - ")}
-                </Text>
-                <View style={styles.sessionListMeta}>
-                  <Text style={styles.sessionListTime}>
-                    {`⏱️ ${formatClockTime(session.startTime ?? "")}`}
-                  </Text>
-                  {!!session.totalDuration && (
-                    <Text style={styles.sessionListDuration}>
-                      {` • ${formatTime(session.totalDuration ?? 0, "N/A")}`}
-                    </Text>
-                  )}
-                  <Text style={styles.sessionListSets}>
-                    {` • ${session.completedSets} sets`}
-                  </Text>
-                </View>
-              </View>
-              <Text style={styles.sessionListArrow}>›</Text>
-            </TouchableOpacity>
+              right={<Icon name='chevronRight' color={colors.textMuted} />}
+            />
           ))}
       </ModalSheet>
 
@@ -1678,7 +1645,7 @@ export default function FriendsScreen({
       <ModalSheet
         visible={showMyQrModal}
         onClose={() => setShowMyQrModal(false)}
-        title='My QR Code'
+        title='My QR code'
         showCancelButton={false}
         showConfirmButton={false}
       >
@@ -1708,7 +1675,7 @@ export default function FriendsScreen({
       <ModalSheet
         visible={showScanQrModal}
         onClose={() => setShowScanQrModal(false)}
-        title="Scan Friend's QR Code"
+        title="Scan friend's QR code"
         showCancelButton={false}
         showConfirmButton={false}
         fullHeight={true}
@@ -1733,24 +1700,20 @@ export default function FriendsScreen({
               )}
             </>
           ) : (
-            <View style={styles.emptyStateSmall}>
-              <Text style={styles.emptyTextSmall}>
-                Camera access is needed to scan QR codes. You can enable it in
-                your device settings.
-              </Text>
-            </View>
+            <Text style={styles.qrScannerHint}>
+              Camera access is needed to scan QR codes. You can enable it in
+              your device settings.
+            </Text>
           )}
         </View>
-        <TouchableOpacity
-          style={styles.primaryButton}
+        <Button
+          full
+          label='Show my code'
           onPress={() => {
             setShowScanQrModal(false);
             setShowMyQrModal(true);
           }}
-          accessibilityRole="button"
-        >
-          <Text style={styles.primaryButtonText}>Show My Code</Text>
-        </TouchableOpacity>
+        />
       </ModalSheet>
 
       <ReportUserSheet
@@ -1782,24 +1745,24 @@ export default function FriendsScreen({
           />
 
           {isInJointSession && (
-            <View style={styles.activeSessionPill}>
+            <View style={styles.sessionStatus}>
               <View style={styles.liveIndicator} />
-              <Text style={styles.activeSessionText}>Joint session active</Text>
+              <Text style={styles.sessionStatusText}>Joint session active</Text>
               <TouchableOpacity
                 onPress={confirmLeaveJointSession}
                 hitSlop={14}
                 accessibilityRole='button'
                 accessibilityLabel='Leave joint session'
               >
-                <Text style={styles.leaveText}>Leave</Text>
+                <Text style={styles.textActionDanger}>Leave</Text>
               </TouchableOpacity>
             </View>
           )}
 
           {isWatching && (
-            <View style={[styles.activeSessionPill, watchStyles.pill]}>
-              <Text style={watchStyles.pillIcon}>👀</Text>
-              <Text style={watchStyles.pillText}>
+            <View style={styles.sessionStatus}>
+              <View style={[styles.liveIndicator, { backgroundColor: colors.info }]} />
+              <Text style={styles.sessionStatusText}>
                 Watching {watchTarget?.friendUsername}
               </Text>
               <TouchableOpacity
@@ -1808,7 +1771,7 @@ export default function FriendsScreen({
                 accessibilityRole='button'
                 accessibilityLabel={`Stop watching ${watchTarget?.friendUsername ?? "session"}`}
               >
-                <Text style={styles.leaveText}>Stop</Text>
+                <Text style={styles.textActionDanger}>Stop</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -1852,13 +1815,7 @@ export default function FriendsScreen({
                   <Text style={styles.emptyText}>
                     No widgets on this tab yet
                   </Text>
-                  <TouchableOpacity
-                    accessibilityRole='button'
-                    style={styles.emptyButton}
-                    onPress={widgetBoard.openGallery}
-                  >
-                    <Text style={styles.emptyButtonText}>+ Add a Widget</Text>
-                  </TouchableOpacity>
+                  <Button label='Add a widget' onPress={widgetBoard.openGallery} />
                 </View>
               )}
 
@@ -1898,73 +1855,6 @@ export default function FriendsScreen({
   );
 }
 
-export const makeWatchStyles = (colors: ThemeColors) =>
-  StyleSheet.create({
-    pill: {
-      backgroundColor: colors.infoLight,
-      borderBottomColor: colors.surfaceBorder,
-    },
-    pillIcon: { fontSize: 16 },
-    pillText: { flex: 1, fontSize: 13, fontWeight: "600", color: colors.info },
-    friendCardWatched: {
-      borderWidth: 2,
-      borderColor: colors.info,
-      backgroundColor: colors.infoLight,
-    },
-    activeRow: {
-      backgroundColor: colors.infoLight,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-    },
-    availableRow: {
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      backgroundColor: colors.infoLight,
-    },
-    stopBtn: {
-      backgroundColor: colors.errorLight,
-      paddingHorizontal: 12,
-      paddingVertical: 7,
-      borderRadius: 10,
-    },
-    stopBtnText: { color: colors.error, fontSize: 13, fontWeight: "600" },
-  });
-
-export const makeJointStyles = (colors: ThemeColors) =>
-  StyleSheet.create({
-    activeRow: {
-      backgroundColor: colors.successLight,
-      borderWidth: 1,
-      borderColor: colors.success,
-    },
-    inviteRow: {
-      borderWidth: 1,
-      borderColor: colors.accent,
-      backgroundColor: colors.accentLight,
-    },
-    liveDot: {
-      width: 10,
-      height: 10,
-      borderRadius: 5,
-      backgroundColor: colors.success,
-      marginRight: 14,
-      shadowColor: colors.success,
-      shadowOffset: { width: 0, height: 0 },
-      shadowOpacity: 0.8,
-      shadowRadius: 4,
-      elevation: 3,
-    },
-    leaveBtn: {
-      backgroundColor: colors.errorLight,
-      paddingHorizontal: 12,
-      paddingVertical: 7,
-      minHeight: 48,
-      justifyContent: "center",
-      borderRadius: 10,
-    },
-    leaveBtnText: { color: colors.error, fontSize: 13, fontWeight: "600" },
-  });
-
 export const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
@@ -1976,205 +1866,113 @@ export const makeStyles = (colors: ThemeColors) =>
       backgroundColor: colors.background,
     },
     loadingText: { marginTop: 12, color: colors.textSecondary, fontSize: 16 },
-    sectionHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 15,
+    tabsRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 },
+    tabsBar: { flexGrow: 1, flexBasis: 0, marginBottom: 0 },
+    emptyState: { padding: 24, alignItems: "center" },
+    emptyText: { fontSize: 16, color: colors.textMuted, marginBottom: 16 },
+    emptyTextSmall: {
+      fontSize: 14,
+      color: colors.textMuted,
+      paddingVertical: 8,
     },
+    sessionStatus: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      minHeight: 44,
+      paddingHorizontal: 16,
+      backgroundColor: colors.background,
+    },
+    sessionStatusText: { flex: 1, fontSize: 14, color: colors.textPrimary },
+    liveIndicator: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.success,
+    },
+    textAction: { minHeight: 44, minWidth: 44, justifyContent: "center", alignItems: "flex-end" },
+    textActionDanger: { fontSize: 14, fontWeight: "600", color: colors.error },
     sectionTitle: {
       fontSize: 20,
-      fontWeight: "bold",
+      fontWeight: "700",
       color: colors.textPrimary,
+      marginBottom: 8,
     },
     subsectionTitle: {
-      fontSize: 17,
+      fontSize: 14,
       fontWeight: "600",
-      color: colors.textPrimary,
-      marginBottom: 12,
+      color: colors.textSecondary,
+      marginBottom: 4,
     },
-    listContainer: { gap: 12 },
     friendListBounded: { maxHeight: 480 },
-    friendListContent: { gap: 12 },
-    friendCard: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
+    personRow: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
+      gap: 12,
+      minHeight: 68,
+      paddingVertical: 12,
     },
-    friendCardActive: {
-      borderWidth: 2,
-      borderColor: colors.info,
-      backgroundColor: colors.infoLight,
+    rowDivider: {
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
-    friendCardRight: { flexDirection: "row", alignItems: "center", gap: 8 },
-    friendInfo: { flexDirection: "row", alignItems: "center", flex: 1, gap: 12 },
-    avatarActive: { backgroundColor: colors.accentDark },
-    workingOutDot: {
-      position: "absolute",
-      bottom: 0,
-      right: 0,
-      width: 14,
-      height: 14,
-      borderRadius: 7,
-      backgroundColor: colors.success,
-      borderWidth: 2,
-      borderColor: colors.surface,
-    },
-    friendDetails: { flex: 1 },
-    friendName: {
-      fontSize: 16,
-      fontWeight: "600",
-      color: colors.textPrimary,
-      marginBottom: 2,
-    },
-    friendMeta: { fontSize: 13, color: colors.textMuted },
-    requestCard: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-    },
-    requestActions: { flexDirection: "row", alignItems: "center", gap: 8 },
-    acceptButton: {
-      width: 48,
-      height: 48,
-      borderRadius: 24,
-      backgroundColor: colors.successLight,
-      justifyContent: "center",
-      alignItems: "center",
-    },
-    acceptButtonText: {
-      color: colors.success,
-      fontSize: 20,
-      fontWeight: "bold",
-    },
-    rejectButton: {
-      width: 48,
-      height: 48,
-      borderRadius: 24,
-      backgroundColor: colors.errorLight,
-      justifyContent: "center",
-      alignItems: "center",
-    },
-    rejectButtonText: { color: colors.error, fontSize: 20, fontWeight: "bold" },
-    sentRequestCard: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-    },
-    statusBadge: {
-      backgroundColor: colors.warningLight,
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: 12,
-    },
-    statusBadgeText: { color: colors.warning, fontSize: 12, fontWeight: "600" },
-    statusBadgeFriend: { backgroundColor: colors.successLight },
+    friendInfo: { flexDirection: "row", alignItems: "center", flex: 1 },
+    friendDetails: { marginLeft: 12, flex: 1 },
+    friendName: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
+    friendMeta: { fontSize: 14, color: colors.textMuted },
+    rowActions: { flexDirection: "row", alignItems: "center", gap: 16 },
     searchBarRow: {
       flexDirection: "row",
       alignItems: "center",
       gap: 8,
-      marginBottom: 20,
+      marginBottom: 8,
     },
     searchContainer: { position: "relative", flex: 1 },
-    scanButton: {
-      width: 52,
-      height: 52,
-      borderRadius: 12,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.surface,
-      borderWidth: 2,
-      borderColor: colors.infoLight,
-    },
-    scanButtonIcon: { fontSize: 22 },
-    primaryButton: {
-      marginTop: 12,
-      paddingVertical: 14,
-      borderRadius: 12,
-      alignItems: "center",
-      backgroundColor: colors.accent,
-    },
-    primaryButtonText: {
-      fontSize: 16,
-      fontWeight: "600",
-      color: colors.textOnAccent,
-    },
     searchInput: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 14,
+      minHeight: 48,
+      backgroundColor: colors.inputBackground,
+      borderRadius: 10,
+      padding: 12,
       fontSize: 16,
       color: colors.textPrimary,
-      borderWidth: 2,
-      borderColor: colors.infoLight,
     },
-    searchLoader: { position: "absolute", right: 14, top: 14 },
-    searchResultCard: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
+    searchLoader: { position: "absolute", right: 12, top: 14 },
+    scanButton: {
+      width: 48,
+      height: 48,
+      borderRadius: 10,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.inputBackground,
+    },
+    modalHeader: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
+      paddingHorizontal: 16,
+      paddingVertical: 4,
     },
-    searchResultActions: { flexDirection: "row", gap: 8 },
-    addButton: {
-      backgroundColor: colors.accent,
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 8,
-    },
-    addButtonText: { color: colors.textOnAccent, fontWeight: "600", fontSize: 13 },
-    respondButton: {
-      backgroundColor: colors.accentLight,
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 8,
-    },
-    respondButtonText: {
-      color: colors.accent,
-      fontWeight: "600",
-      fontSize: 13,
-    },
-    emptyState: {
+    backButton: {
+      width: 80,
+      minHeight: 44,
+      flexDirection: "row",
       alignItems: "center",
-      padding: 40,
-      backgroundColor: colors.surface,
-      borderRadius: 12,
+      gap: 4,
     },
-    emptyText: {
-      fontSize: 15,
-      color: colors.textMuted,
-      textAlign: "center",
-      marginBottom: 20,
+    messageButton: { justifyContent: "flex-end" },
+    backButtonText: { fontSize: 16, color: colors.accent, fontWeight: "600" },
+    modalHeaderTitle: {
+      flexShrink: 1,
+      fontSize: 20,
+      fontWeight: "700",
+      color: colors.textPrimary,
     },
-    emptyButton: {
-      backgroundColor: colors.accent,
-      paddingHorizontal: 24,
-      paddingVertical: 12,
-      borderRadius: 12,
-    },
-    emptyButtonText: { color: colors.textOnAccent, fontWeight: "600", fontSize: 15 },
-    emptyStateSmall: {
-      alignItems: "center",
-      padding: 24,
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-    },
-    emptyTextSmall: { fontSize: 14, color: colors.textMuted },
+    modalScroll: { flex: 1, backgroundColor: colors.background },
+    friendDetailContent: { paddingHorizontal: 16, paddingBottom: 40 },
     calendarHint: {
       fontSize: 14,
       color: colors.textSecondary,
-      textAlign: "center",
       marginBottom: 16,
     },
     calendarLoading: { paddingVertical: 40, alignItems: "center" },
@@ -2185,293 +1983,101 @@ export const makeStyles = (colors: ThemeColors) =>
       gap: 16,
     },
     analyticsLoadingText: { fontSize: 16, color: colors.textSecondary },
-    modalHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      paddingHorizontal: 20,
-      paddingVertical: 16,
-      backgroundColor: colors.surface,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.surfaceBorder,
-    },
-    backButton: { width: 80, minHeight: 44, justifyContent: "center" },
-    messageButton: { alignItems: "flex-end" },
-    tabsRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 20 },
-    tabsBar: { flexGrow: 1, flexBasis: 0, marginBottom: 0 },
-    backButtonText: { fontSize: 16, color: colors.accent, fontWeight: "600" },
-    modalHeaderTitle: {
-      fontSize: 18,
-      fontWeight: "bold",
-      color: colors.textPrimary,
-    },
-    modalScroll: { flex: 1, backgroundColor: colors.background },
-    friendDetailContent: { paddingHorizontal: 12, paddingTop: 20, paddingBottom: 40 },
-    workoutHistorySection: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
-    },
-    sectionTitleLarge: {
-      fontSize: 20,
-      fontWeight: "bold",
-      color: colors.textPrimary,
-      marginBottom: 16,
-    },
-    chevronRight: { fontSize: 28, color: colors.surfaceBorder },
-    sessionListItem: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      paddingVertical: 16,
-      paddingHorizontal: 12,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.separator,
-      backgroundColor: colors.surface,
-      borderRadius: 8,
-      marginBottom: 8,
-    },
-    sessionListLeft: { flex: 1 },
-    sessionListTitle: {
-      fontSize: 16,
-      fontWeight: "600",
-      color: colors.textPrimary,
-      marginBottom: 6,
-    },
-    sessionListMeta: {
-      flexDirection: "row",
-      alignItems: "center",
-      flexWrap: "wrap",
-    },
-    sessionListTime: { fontSize: 13, color: colors.textSecondary },
-    sessionListDuration: { fontSize: 13, color: colors.textSecondary },
-    sessionListSets: { fontSize: 13, color: colors.textSecondary },
-    sessionListArrow: {
-      fontSize: 24,
-      color: colors.surfaceBorder,
-      marginLeft: 10,
-    },
-    friendTabContainer: {
-      flexDirection: "row",
-      backgroundColor: colors.surface,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.surfaceBorder,
-    },
-    friendTab: {
-      flex: 1,
-      paddingVertical: 12,
-      paddingHorizontal: 2,
-      alignItems: "center",
-      borderBottomWidth: 3,
-      borderBottomColor: "transparent",
-    },
-    friendTabActive: { borderBottomColor: colors.accent },
-    friendTabText: {
-      fontSize: 12,
-      fontWeight: "600",
-      color: colors.textMuted,
-      textAlign: "center",
-    },
-    friendTabTextActive: { color: colors.accent },
-    actionsTabContent: { paddingHorizontal: 12, paddingTop: 20, paddingBottom: 60 },
+    actionsTabContent: { paddingHorizontal: 16, paddingBottom: 48 },
     actionsTabSectionTitle: {
-      fontSize: 12,
+      fontSize: 20,
       fontWeight: "700",
-      color: colors.textMuted,
-      textTransform: "uppercase",
-      letterSpacing: 0.9,
-      marginBottom: 6,
-    },
-    permissionGroupLabel: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.textSecondary,
-      marginTop: 6,
+      color: colors.textPrimary,
+      marginTop: 24,
       marginBottom: 8,
     },
     actionsTabSectionHint: {
-      fontSize: 12,
+      fontSize: 14,
       color: colors.textMuted,
+      lineHeight: 20,
       marginBottom: 12,
-      lineHeight: 17,
+    },
+    permissionGroupLabel: {
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.textSecondary,
+      marginTop: 12,
+      marginBottom: 8,
+    },
+    group: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      paddingHorizontal: 16,
     },
     actionRow: {
       flexDirection: "row",
       alignItems: "center",
+      gap: 12,
+      minHeight: 44,
+      paddingVertical: 12,
+    },
+    actionRowText: { flex: 1 },
+    actionRowTitle: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: colors.textPrimary,
+      marginBottom: 2,
+    },
+    actionRowSub: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
+    peopleSelectorScroll: { paddingHorizontal: 16, paddingVertical: 8, gap: 8 },
+    programViewHeader: { gap: 4, marginBottom: 24 },
+    programViewTitle: {
+      fontSize: 20,
+      fontWeight: "700",
+      color: colors.textPrimary,
+    },
+    programViewMeta: { fontSize: 14, color: colors.textSecondary },
+    programViewShared: {
+      fontSize: 14,
+      color: colors.textMuted,
+      marginBottom: 12,
+    },
+    programDayCard: {
       backgroundColor: colors.surface,
       borderRadius: 14,
       padding: 16,
-      marginBottom: 10,
-      shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.05,
-      shadowRadius: 3,
-      elevation: 1,
-    },
-    actionRowDanger: {
-      borderWidth: 1,
-      borderColor: colors.error,
-      backgroundColor: colors.errorLight,
-    },
-    actionRowIcon: { fontSize: 28, marginRight: 14 },
-    actionRowText: { flex: 1 },
-    actionRowTitle: {
-      fontSize: 15,
-      fontWeight: "600",
-      color: colors.textPrimary,
-      marginBottom: 2,
-    },
-    actionRowSub: { fontSize: 13, color: colors.textMuted, lineHeight: 18 },
-    actionRowArrow: {
-      fontSize: 24,
-      color: colors.surfaceBorder,
-      marginLeft: 4,
-    },
-    programViewHeader: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
-      marginBottom: 16,
-    },
-    programViewTitle: {
-      fontSize: 20,
-      fontWeight: "bold",
-      color: colors.textPrimary,
-      marginBottom: 4,
-    },
-    programViewMeta: {
-      fontSize: 14,
-      color: colors.accent,
-      fontWeight: "600",
-      marginBottom: 4,
-    },
-    programViewShared: { fontSize: 13, color: colors.textMuted },
-    programDayCard: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
       marginBottom: 12,
     },
-    programDayHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      marginBottom: 12,
-      paddingBottom: 10,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.separator,
-      gap: 10,
-    },
-    programDayNumber: {
-      fontSize: 13,
-      fontWeight: "700",
-      color: colors.accent,
-      backgroundColor: colors.infoLight,
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      borderRadius: 8,
-    },
+    programDayHeader: { marginBottom: 4 },
+    programDayNumber: { fontSize: 14, color: colors.textMuted },
     programDayTitle: {
-      fontSize: 15,
-      fontWeight: "600",
+      fontSize: 16,
+      fontWeight: "700",
       color: colors.textPrimary,
-      flex: 1,
     },
     programExerciseRow: {
       flexDirection: "row",
-      alignItems: "center",
       justifyContent: "space-between",
-      paddingVertical: 10,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.background,
-    },
-    programExerciseLeft: { flex: 1, marginRight: 12 },
-    programExerciseName: {
-      fontSize: 15,
-      fontWeight: "500",
-      color: colors.textPrimary,
-      marginBottom: 2,
-    },
-    programExerciseSets: { fontSize: 13, color: colors.textMuted },
-    programSetsBadge: {
       alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.infoLight,
-      borderRadius: 8,
-      paddingHorizontal: 10,
-      paddingVertical: 6,
-      minWidth: 44,
+      gap: 12,
+      paddingVertical: 12,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.separator,
     },
+    programExerciseLeft: { flex: 1 },
+    programExerciseName: {
+      fontSize: 16,
+      fontWeight: "600",
+      color: colors.textPrimary,
+    },
+    programExerciseSets: { fontSize: 14, color: colors.textMuted },
+    programSetsRow: { flexDirection: "row", gap: 16 },
+    programSetsBadge: { alignItems: "center" },
     programSetsBadgeText: {
       fontSize: 16,
       fontWeight: "700",
-      color: colors.accent,
-      lineHeight: 18,
+      color: colors.textPrimary,
     },
-    programSetsBadgeLabel: {
-      fontSize: 10,
-      color: colors.accent,
-      fontWeight: "600",
-      textTransform: "uppercase",
-      letterSpacing: 0.5,
-    },
-    programSetsRow: { flexDirection: "row", gap: 6 },
-    peopleSelectorContainer: {
-      backgroundColor: colors.surface,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.surfaceBorder,
-      paddingVertical: 10,
-    },
-    peopleSelectorScroll: { paddingHorizontal: 16, gap: 8 },
-    peoplePill: {
-      paddingHorizontal: 18,
-      paddingVertical: 7,
-      borderRadius: 20,
-      backgroundColor: colors.separator,
-      borderWidth: 2,
-      borderColor: "transparent",
-    },
-    peoplePillActive: {
-      backgroundColor: colors.infoLight,
-      borderColor: colors.accent,
-    },
-    peoplePillText: {
-      fontSize: 14,
-      fontWeight: "600",
-      color: colors.textMuted,
-    },
-    peoplePillTextActive: { color: colors.accent },
-    activeSessionPill: {
-      flexDirection: "row",
-      alignItems: "center",
-      backgroundColor: colors.successLight,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.success,
-      paddingHorizontal: 20,
-      paddingVertical: 10,
-      gap: 8,
-    },
-    liveIndicator: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-      backgroundColor: colors.success,
-    },
-    activeSessionText: {
-      flex: 1,
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.success,
-    },
-    leaveText: { fontSize: 13, fontWeight: "700", color: colors.error },
-    qrModalContent: {
-      alignItems: "center",
-      paddingHorizontal: 24,
-      paddingVertical: 20,
-    },
+    programSetsBadgeLabel: { fontSize: 12, color: colors.textMuted },
+    qrModalContent: { alignItems: "center", paddingVertical: 16 },
     qrModalHint: {
       fontSize: 14,
       color: colors.textMuted,
-      textAlign: "center",
       lineHeight: 20,
       marginBottom: 24,
     },
@@ -2479,46 +2085,40 @@ export const makeStyles = (colors: ThemeColors) =>
       // Scanners need dark modules on a light quiet zone, whatever the theme.
       backgroundColor: "#FFFFFF",
       padding: 20,
-      borderRadius: 16,
+      borderRadius: 14,
       alignItems: "center",
       justifyContent: "center",
       minHeight: 260,
       minWidth: 260,
-      shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.05,
-      shadowRadius: 3,
-      elevation: 1,
     },
     qrModalUsername: {
-      fontSize: 17,
-      fontWeight: "700",
+      fontSize: 16,
+      fontWeight: "600",
       color: colors.textPrimary,
-      marginTop: 20,
+      marginTop: 16,
     },
     qrScannerContainer: {
       flex: 1,
       minHeight: 420,
+      marginBottom: 12,
       backgroundColor: "#000",
-      borderRadius: 16,
+      borderRadius: 14,
       overflow: "hidden",
       alignItems: "center",
       justifyContent: "center",
     },
-    qrCameraView: {
-      ...StyleSheet.absoluteFill,
-    },
+    qrCameraView: { ...StyleSheet.absoluteFill },
     qrScanFrame: {
       width: 220,
       height: 220,
       borderWidth: 3,
       borderColor: "rgba(255,255,255,0.85)",
-      borderRadius: 20,
+      borderRadius: 14,
       backgroundColor: "transparent",
     },
     qrScannerHint: {
       position: "absolute",
-      bottom: 28,
+      bottom: 24,
       left: 24,
       right: 24,
       textAlign: "center",

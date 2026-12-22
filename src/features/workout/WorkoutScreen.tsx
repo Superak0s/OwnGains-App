@@ -14,7 +14,8 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
-import { Text, TextInput } from "@shared/components/Text";
+import { Figure, Text, TextInput } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -32,7 +33,7 @@ import { useTheme } from "@shared/context/ThemeContext";
 import type { ThemeColors } from "@shared/context/ThemeContext";
 import ModalSheet from "@shared/components/ModalSheet";
 import { fetchFriendMachineNames } from "@features/friends/machineSharing";
-import { Button, Chip, EmptyState } from "@shared/components/ui";
+import { Button, Chip, EmptyState, radius } from "@shared/components/ui";
 import { useAlert } from "@shared/components/CustomAlert";
 import {
   promptForAlarmPermissions,
@@ -116,7 +117,7 @@ import {
 } from "./utils";
 import { useExerciseUnits } from "./hooks/useExerciseUnits";
 import { UndoBar } from "./components/UndoBar";
-import { isDarkColor, toRgbHex } from "@utils/color";
+import { isDarkColor, withAlpha } from "@utils/color";
 import { estimateOneRepMax } from "@utils/oneRepMax";
 import { INACTIVITY_THRESHOLD_MS } from "@utils/session";
 import { showToast } from "@shared/components/toast";
@@ -144,7 +145,7 @@ const MAX_ADDITIONAL_SETS = 20;
 // An hour of rest is already far past any real set. Beyond it the reminder is
 // a typo scheduling a notification days away.
 const MAX_REST_REMINDER_SECONDS = 3600;
-import { ExerciseCard, SET_GAP } from "./components/ExerciseCard";
+import { ExerciseCard } from "./components/ExerciseCard";
 import {
   MuscleBrowseChips,
   AdvancedMuscles,
@@ -317,7 +318,7 @@ function WorkoutScreenBody({
     (edit: Promise<void>) =>
       void edit.catch((error: unknown) =>
         alert(
-          "Couldn't Change Program",
+          "Couldn't change program",
           userFacingError(error, "The change was not saved."),
           [{ text: "OK" }],
           "error",
@@ -329,7 +330,7 @@ function WorkoutScreenBody({
   const startFreeWorkout = useCallback(
     async (start: CustomWorkout) => {
       const fail = (text: string) =>
-        alert("Couldn't Start Workout", text, [{ text: "OK" }], "error");
+        alert("Couldn't start workout", text, [{ text: "OK" }], "error");
       try {
         const id = await startCustomWorkout(start.dayTitle, start.exercises);
         if (!id) fail("Finish the open workout first.");
@@ -352,7 +353,7 @@ function WorkoutScreenBody({
   }, [actAs, isLoading, startFreeWorkout, saveSelectedSplit]);
 
   const warnDayLocked = useCallback(
-    (message: string) => alert("Day Locked", message, [{ text: "OK" }], "lock"),
+    (message: string) => alert("Day locked", message, [{ text: "OK" }], "lock"),
     [alert],
   );
 
@@ -483,7 +484,7 @@ function WorkoutScreenBody({
 
   const widgetBoard = useWidgetBoard(addWidget, {
     onError: (message) =>
-      alert("Can't Add Widget", message, [{ text: "OK" }], "error"),
+      alert("Can't add widget", message, [{ text: "OK" }], "error"),
   });
 
   const allExerciseNames = useMemo(
@@ -799,7 +800,7 @@ function WorkoutScreenBody({
       return;
     autoCompleteNoticeShownRef.current = true;
     alert(
-      "Session Auto-Completed",
+      "Session auto-completed",
       "Your workout ended after 30 minutes with no sets logged. Every set you logged is saved. Start the day again to begin a new session.",
       [{ text: "OK" }],
       "info",
@@ -1004,7 +1005,7 @@ function WorkoutScreenBody({
 Reps: ${existing.reps || 0}`;
       for (const drop of existing.drops ?? [])
         msg += `
-↘ ${kgToDisplay(drop.weight, unit)} ${unit} × ${drop.reps}`;
+Drop: ${kgToDisplay(drop.weight, unit)} ${unit} × ${drop.reps}`;
       if (existing.rir != null) msg += `
 RIR: ${existing.rir}`;
       if (existing.isWarmup) msg = `Warm-up set
@@ -1012,7 +1013,7 @@ ${msg}`;
       if (existing.note) msg += `
 
 Note: ${existing.note}`;
-      alert("Set Completed", msg, [{ text: "OK" }], "info");
+      alert("Set completed", msg, [{ text: "OK" }], "info");
     },
     [unitFor, alert],
   );
@@ -1074,7 +1075,7 @@ Note: ${existing.note}`;
             );
             if (!deleted) {
               alert(
-                "Not Deleted",
+                "Not deleted",
                 "The set could not be removed. Please try again.",
                 [{ text: "OK" }],
                 "error",
@@ -1138,7 +1139,7 @@ Note: ${existing.note}`;
       rir: detail.rir,
       restoring: detail,
     }).catch(() =>
-      alert("Not Restored", "The set could not be put back. Log it again.", [{ text: "OK" }], "error"),
+      alert("Not restored", "The set could not be put back. Log it again.", [{ text: "OK" }], "error"),
     );
   }, [
     deletedSet,
@@ -1253,7 +1254,7 @@ Note: ${existing.note}`;
 
     if (r === null) {
       alert(
-        "Invalid Set",
+        "Invalid set",
         `Enter a whole rep count between 1 and ${MAX_REPS}.`,
         [{ text: "OK" }],
         "error",
@@ -1334,7 +1335,7 @@ Note: ${existing.note}`;
       metric.count("workout.set_save_failed");
       captureException(error, { stage: "saveSet" });
       alert(
-        "Set Not Saved",
+        "Set not saved",
         "Something went wrong saving this set. Your entry is still here. Tap Save to try again.",
         [{ text: "OK" }],
         "error",
@@ -1471,7 +1472,7 @@ Note: ${existing.note}`;
     // Clearing a machine field is a destructive edit the server refuses from a trainer.
     if (actAs && clearsAField) {
       alert(
-        "Can't Remove Machine",
+        "Can't remove machine",
         `"${name}" is ${actAs.username}'s only machine for this exercise. Only ${actAs.username} can remove it.`,
         [{ text: "OK" }],
         "info",
@@ -1667,7 +1668,7 @@ Note: ${existing.note}`;
         buildPrompt(top.name),
         [
           {
-            text: "Use Original",
+            text: "Use original",
             style: "cancel",
             onPress: () => apply(trimmed),
           },
@@ -1717,7 +1718,7 @@ Note: ${existing.note}`;
       // The server refuses destructive program edits from a trainer, so an
       // undo would fail for them.
       if (actAs || !exercise) {
-        showToast("Set added. Long-press ＋ to add or remove several");
+        showToast("Set added. Long-press the plus button to add or remove several");
         return;
       }
       // Both undo bars sit in the same spot, so only the latest one is offered.
@@ -1803,7 +1804,7 @@ Note: ${existing.note}`;
     };
 
     alert(
-      isLogged ? "Remove Logged Set?" : "Remove Set?",
+      isLogged ? "Remove logged set?" : "Remove set?",
       isLogged
         ? `Set ${removedSetIndex + 1} of ${exercise.name} has already been logged. Removing it deletes what you logged.`
         : `Set ${removedSetIndex + 1} of ${exercise.name} will be removed from your program.`,
@@ -1977,7 +1978,7 @@ Note: ${existing.note}`;
     const ended = await endWorkout();
     if (ended)
       alert(
-        "Workout Finished!",
+        "Workout finished!",
         isCustomDay ? "Saved to your history." : `Day ${currentDay} is now locked.`,
         [{ text: "OK" }],
         "success",
@@ -2050,7 +2051,7 @@ Note: ${existing.note}`;
   const handleCompleteWorkout = () => {
     if (isCurrentDayLocked) {
       alert(
-        "Day Already Locked",
+        "Day already locked",
         "This day has already been completed.",
         [{ text: "OK" }],
         "lock",
@@ -2124,7 +2125,6 @@ Note: ${existing.note}`;
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         {header}
         <EmptyState
-          icon={emptyState.icon}
           title={emptyState.title}
           text={emptyState.text}
           style={styles.emptyContainer}
@@ -2136,7 +2136,11 @@ Note: ${existing.note}`;
             />
           )}
           {!workoutStartTime && !actAs && (
-            <Button label='Start empty workout' onPress={startEmptyWorkout} />
+            <Button
+              label='Start empty workout'
+              variant={emptyState.actionTab ? "quiet" : "primary"}
+              onPress={startEmptyWorkout}
+            />
           )}
         </EmptyState>
       </SafeAreaView>
@@ -2227,30 +2231,25 @@ Note: ${existing.note}`;
     switch (instance.type) {
       case "day_number":
         return (
-          <View style={styles.dayNumberWidgetInner}>
-            <Text style={styles.dayNumberValue}>
+          <View>
+            <Figure style={styles.widgetValue}>
               {dayWorkout?.dayNumber === CUSTOM_DAY ? "Free" : dayWorkout?.dayNumber}
-            </Text>
+            </Figure>
             {isCurrentDayLocked && (
-              <View style={styles.dayNumberLockedTag}>
-                <Text style={styles.dayNumberLockedText}>Locked</Text>
-              </View>
+              <Text style={styles.widgetLineMuted}>Locked</Text>
             )}
           </View>
         );
 
       case "total_sets":
         return (
-          <View style={styles.totalSetsWidgetInner}>
-            <Text style={styles.setsValue}>{dayWorkout?.totalSets}</Text>
-          </View>
+          <Figure style={styles.widgetValue}>{dayWorkout?.totalSets}</Figure>
         );
 
       case "progress":
         return (
-          <View style={styles.headerCardInner}>
+          <View>
             <View
-              style={styles.progressContainer}
               accessible={true}
               accessibilityLiveRegion='polite'
               accessibilityLabel={`${completedSetsCount} of ${totalSetsCount} sets completed`}
@@ -2265,7 +2264,10 @@ Note: ${existing.note}`;
               </View>
               <View style={styles.progressTextRow}>
                 <Text style={styles.progressText}>
-                  {completedSetsCount} / {totalSetsCount} sets completed
+                  <Figure style={styles.progressValue}>
+                    {completedSetsCount} / {totalSetsCount}
+                  </Figure>{" "}
+                  sets completed
                 </Text>
                 {workoutStartTime &&
                   estimatedRemaining != null &&
@@ -2281,19 +2283,17 @@ Note: ${existing.note}`;
                 estimatedRemaining != null &&
                 estimatedRemaining > 0 &&
                 !isCurrentDayLocked && (
-                  <Text style={styles.endTimeText}>
+                  <Text style={styles.progressText}>
                     Estimated finish: {toTimeString(estimatedEnd)}
                   </Text>
                 )}
             </View>
             {(allSetsComplete || isCurrentDayLocked) && (
-              <View style={styles.completeMessage}>
-                <Text style={styles.completeMessageText}>
-                  {isCurrentDayLocked
-                    ? `Locked · ${completedSetsCount} of ${totalSetsCount} sets`
-                    : "🎉 All sets complete! Great job!"}
-                </Text>
-              </View>
+              <Text style={styles.completeMessageText}>
+                {isCurrentDayLocked
+                  ? `Locked, ${completedSetsCount} of ${totalSetsCount} sets`
+                  : "All sets complete! Great job!"}
+              </Text>
             )}
           </View>
         );
@@ -2358,7 +2358,7 @@ Note: ${existing.note}`;
           <View style={styles.lockedBanner}>
             <View style={styles.lockedBannerTextContainer}>
               <Text style={styles.lockedBannerTitle}>
-                {actAs ? "Day already completed" : "Day Completed & Locked"}
+                {actAs ? "Day already completed" : "Day completed & locked"}
               </Text>
               <Text style={styles.lockedBannerText}>
                 {actAs
@@ -2367,16 +2367,14 @@ Note: ${existing.note}`;
               </Text>
             </View>
             {!workoutStartTime && (
-              <TouchableOpacity
-                style={styles.restartDayButton}
+              <Button
+                label='Start again'
+                variant='quiet'
                 onPress={confirmRestartDay}
-                accessibilityRole="button"
                 accessibilityLabel={
                   actAs ? `Start this day again for ${actAs.username}` : "Start this day again"
                 }
-              >
-                <Text style={styles.restartDayText}>Start again</Text>
-              </TouchableOpacity>
+              />
             )}
           </View>
         )}
@@ -2436,12 +2434,6 @@ Note: ${existing.note}`;
                     activeOpacity={0.85}
                   >
                     <Text
-                      style={styles.completeWorkoutIcon}
-                      importantForAccessibility='no'
-                    >
-                      💪
-                    </Text>
-                    <Text
                       style={[
                         styles.completeWorkoutButtonText,
                         { color: dayOverviewTint },
@@ -2458,7 +2450,7 @@ Note: ${existing.note}`;
           {showUndertrainedBanner &&
             topUndertrainedGroup &&
             undertrainedSuggestionCandidates.length > 0 && (
-              <View style={styles.suggestionsContainer}>
+              <View style={[styles.suggestionsContainer, styles.suggestionsCard]}>
                 <View style={styles.suggestionsHeader}>
                   <Text style={styles.suggestionsHeaderTitle}>
                     {`${topUndertrainedGroup.primaryMuscle} is behind this week. Try:`}
@@ -2469,7 +2461,7 @@ Note: ${existing.note}`;
                     accessibilityRole='button'
                     accessibilityLabel='Dismiss suggestion'
                   >
-                    <Text style={styles.dismissButtonText}>✕</Text>
+                    <Icon name="close" size={20} color={colors.textMuted} />
                   </TouchableOpacity>
                 </View>
                 {undertrainedSuggestionCandidates.map((name) => (
@@ -2486,49 +2478,52 @@ Note: ${existing.note}`;
               </View>
             )}
 
-          {orderedExercises.map(({ exercise, originalIndex, isPriority }) => (
-            <ExerciseCard
-              key={`${originalIndex}-${exercise.name}`}
-              exercise={exercise}
-              exerciseIndex={originalIndex}
-              priorityMuscle={
-                isPriority ? topUndertrainedGroup?.primaryMuscle : undefined
-              }
-              currentDay={currentDay}
-              isCurrentDayLocked={isCurrentDayLocked}
-              colors={colors}
-              styles={styles}
-              weightUnit={unitFor(originalIndex)}
-              isInJointSession={isInJointSession}
-              partnerNameSet={partnerNameSet}
-              partnerProgress={partnerProgress}
-              partnerParticipant={partnerParticipant}
-              partnerCompletedSets={partnerCompletedSets}
-              partnerUsername={partnerUsername}
-              getExerciseCompletedSets={getExerciseCompletedSets}
-              isSetComplete={isSetComplete}
-              getSetDetails={getSetDetails}
-              isAssistedExercise={isAssistedExercise}
-              onEditExerciseName={handleEditExerciseName}
-              onOpenMachines={handleOpenMachines}
-              onOpenExerciseSettings={handleOpenExerciseSettings}
-              onSetPress={handleSetPress}
-              onQuickAddSet={handleQuickAddSet}
-              onAddMultipleSets={handleAddMultipleSets}
-            />
-          ))}
+          <View style={styles.logbook}>
+            {orderedExercises.map(({ exercise, originalIndex, isPriority }) => (
+              <ExerciseCard
+                key={`${originalIndex}-${exercise.name}`}
+                exercise={exercise}
+                exerciseIndex={originalIndex}
+                priorityMuscle={
+                  isPriority ? topUndertrainedGroup?.primaryMuscle : undefined
+                }
+                currentDay={currentDay}
+                isCurrentDayLocked={isCurrentDayLocked}
+                colors={colors}
+                styles={styles}
+                weightUnit={unitFor(originalIndex)}
+                isInJointSession={isInJointSession}
+                partnerNameSet={partnerNameSet}
+                partnerProgress={partnerProgress}
+                partnerParticipant={partnerParticipant}
+                partnerCompletedSets={partnerCompletedSets}
+                partnerUsername={partnerUsername}
+                getExerciseCompletedSets={getExerciseCompletedSets}
+                isSetComplete={isSetComplete}
+                getSetDetails={getSetDetails}
+                isAssistedExercise={isAssistedExercise}
+                onEditExerciseName={handleEditExerciseName}
+                onOpenMachines={handleOpenMachines}
+                onOpenExerciseSettings={handleOpenExerciseSettings}
+                onSetPress={handleSetPress}
+                onQuickAddSet={handleQuickAddSet}
+                onAddMultipleSets={handleAddMultipleSets}
+              />
+            ))}
 
-          {!isCurrentDayLocked && (
-            <TouchableOpacity
-              style={styles.addExerciseButton}
-              ref={tutorialAnchor("workout.addExercise")}
-              accessibilityRole='button'
-              accessibilityLabel='Add exercise'
-              onPress={handleAddNewExercise}
-            >
-              <Text style={styles.addExerciseButtonText}>+ Add exercise</Text>
-            </TouchableOpacity>
-          )}
+            {!isCurrentDayLocked && (
+              <TouchableOpacity
+                style={styles.addExerciseButton}
+                ref={tutorialAnchor("workout.addExercise")}
+                accessibilityRole='button'
+                accessibilityLabel='Add exercise'
+                onPress={handleAddNewExercise}
+              >
+                <Icon name="plus" size={20} color={colors.accent} />
+                <Text style={styles.addExerciseButtonText}>Add exercise</Text>
+              </TouchableOpacity>
+            )}
+          </View>
           {!workoutStartTime && !actAs && (
             <TouchableOpacity
               style={styles.destructiveTextButton}
@@ -2564,7 +2559,7 @@ Note: ${existing.note}`;
           title={
             selectedSet
               ? `Set ${selectedSet.setIndex + 1} of ${dayWorkout?.exercises?.[selectedSet.exerciseIndex]?.sets ?? selectedSet.setIndex + 1}`
-              : "Set Details"
+              : "Set details"
           }
           subtitle={selectedExerciseName}
           showCancelButton={false}
@@ -2607,7 +2602,7 @@ Note: ${existing.note}`;
         <ModalSheet
           visible={showEditNameModal}
           onClose={closeEditModal}
-          title='Edit Exercise'
+          title='Edit exercise'
           scrollable={true}
           showCancelButton={false}
           showConfirmButton={false}
@@ -2621,7 +2616,7 @@ Note: ${existing.note}`;
           }
         >
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Exercise Name</Text>
+            <Text style={styles.inputLabel}>Exercise name</Text>
             <TextInput
               style={styles.input}
               value={newExerciseName}
@@ -2654,7 +2649,7 @@ Note: ${existing.note}`;
           ) : nameSuggestions.length > 0 ? (
             <SuggestionList
               key={`name:${newExerciseName}`}
-              title='💡 Did you mean:'
+              title='Did you mean:'
               items={nameSuggestions}
               onPick={handlePickEditSuggestion}
               styles={styles}
@@ -2662,7 +2657,7 @@ Note: ${existing.note}`;
           ) : (
             <SuggestionList
               key={`swap:${newPrimaryMuscles}`}
-              title='🔄 Swap for similar exercise:'
+              title='Swap for similar exercise:'
               items={swapSuggestions.map((name) => ({ name }))}
               onPick={handlePickEditSuggestion}
               styles={styles}
@@ -2678,14 +2673,11 @@ Note: ${existing.note}`;
             allMuscleGroups={allMuscleGroups}
             styles={styles}
           />
-          <TouchableOpacity
-            style={styles.saveButton}
-            accessibilityRole='button'
-            accessibilityLabel='Save changes'
+          <Button
+            full
+            label='Save changes'
             onPress={once("saveExerciseName", handleSaveExerciseName)}
-          >
-            <Text style={styles.saveButtonText}>Save Changes</Text>
-          </TouchableOpacity>
+          />
         </ModalSheet>
 
         <ModalSheet
@@ -2704,7 +2696,7 @@ Note: ${existing.note}`;
               meta?.note,
             ]
               .filter(Boolean)
-              .join(" · ");
+              .join(", ");
             return (
               <TouchableOpacity
                 key={name}
@@ -2726,19 +2718,20 @@ Note: ${existing.note}`;
                       isCurrent && styles.machineRowActive,
                     ]}
                   >
-                    {isCurrent ? "●" : "○"} {name}
+                    {name}
                   </Text>
                   {detail ? (
                     <Text style={styles.machineRowDetail}>{detail}</Text>
                   ) : null}
                 </View>
+                {isCurrent && <Icon name="check" size={20} color={colors.accent} />}
                 <TouchableOpacity
                   style={styles.dismissButton}
                   accessibilityRole='button'
                   accessibilityLabel={`Remove ${name}`}
                   onPress={() => handleRemoveMachine(name)}
                 >
-                  <Text style={styles.dismissButtonText}>✕</Text>
+                  <Icon name="close" size={20} color={colors.textMuted} />
                 </TouchableOpacity>
               </TouchableOpacity>
             );
@@ -2757,7 +2750,7 @@ Note: ${existing.note}`;
             setEditMachine(null);
             setNewMachineName("");
           }}
-          title='Exercise Settings'
+          title='Exercise settings'
           subtitle={settingsExercise?.name}
           scrollable={true}
           showCancelButton={false}
@@ -2782,7 +2775,7 @@ Note: ${existing.note}`;
                 : `Step ${kgToDisplay(meta.step, meta.stepUnit ?? settingsUnit)} ${meta.stepUnit ?? settingsUnit}`,
             ]
               .filter(Boolean)
-              .join(" · ");
+              .join(", ");
             return (
               <View key={name} style={styles.machineRow}>
                 <TouchableOpacity
@@ -2799,16 +2792,16 @@ Note: ${existing.note}`;
                       isDefault && styles.machineRowActive,
                     ]}
                   >
-                    {isDefault ? "●" : "○"} {name}
+                    {name}
                   </Text>
                   {detail ? (
                     <Text style={styles.machineRowDetail}>{detail}</Text>
                   ) : null}
                 </TouchableOpacity>
+                {isDefault && <Icon name="check" size={20} color={colors.accent} />}
                 <TouchableOpacity
                   accessibilityRole='button'
                   accessibilityLabel={`Edit ${name}`}
-                  hitSlop={12}
                   onPress={() =>
                     setEditMachine({
                       key: name,
@@ -2822,9 +2815,9 @@ Note: ${existing.note}`;
                       stepUnit: meta?.stepUnit ?? settingsUnit,
                     })
                   }
-                  style={styles.editButton}
+                  style={styles.dismissButton}
                 >
-                  <Text style={styles.editButtonText}>✏️</Text>
+                  <Icon name="edit" size={20} color={colors.textMuted} />
                 </TouchableOpacity>
               </View>
             );
@@ -2835,7 +2828,7 @@ Note: ${existing.note}`;
           </Text>
 
           {editMachine !== null && (
-            <View style={styles.inputGroup}>
+            <View style={[styles.inputGroup, styles.machineEdit]}>
               <Text style={styles.inputLabel}>Edit "{editMachine.key}"</Text>
               <TextInput
                 style={styles.input}
@@ -2888,7 +2881,7 @@ Note: ${existing.note}`;
                 onSubmitEditing={handleSaveMachineEdit}
                 returnKeyType='done'
               />
-              <View style={styles.machineSuggestions}>
+              <View style={styles.chipRow}>
                 {(["kg", "lbs"] as const).map((unit) => (
                   <Chip
                     key={unit}
@@ -2902,16 +2895,13 @@ Note: ${existing.note}`;
                 ))}
               </View>
               <Text style={styles.machineHint}>
-                How much the ▲ and ▼ arrows change the weight on this machine.
+                How much the plus and minus buttons change the weight on this machine.
               </Text>
-              <TouchableOpacity
-                style={styles.saveButton}
-                accessibilityRole='button'
-                accessibilityLabel='Save machine'
+              <Button
+                full
+                label='Save machine'
                 onPress={once("saveMachineEdit", handleSaveMachineEdit)}
-              >
-                <Text style={styles.saveButtonText}>Save Machine</Text>
-              </TouchableOpacity>
+              />
             </View>
           )}
 
@@ -2928,11 +2918,11 @@ Note: ${existing.note}`;
               returnKeyType='done'
             />
             {machineSuggestions.length > 0 && (
-              <View style={styles.machineSuggestions}>
+              <View style={styles.chipRow}>
                 {machineSuggestions.map((name) => (
                   <Chip
                     key={name}
-                    label={`+ ${name}`}
+                    label={name}
                     selected={false}
                     accessibilityLabel={`Add ${name}`}
                     onPress={once(`addMachine:${name}`, () => addMachine(name))}
@@ -2940,14 +2930,12 @@ Note: ${existing.note}`;
                 ))}
               </View>
             )}
-            <TouchableOpacity
-              style={styles.saveButton}
-              accessibilityRole='button'
-              accessibilityLabel='Add machine'
+            <Button
+              full
+              label='Add machine'
+              variant={editMachine ? "quiet" : "primary"}
               onPress={once("addMachine", handleAddMachine)}
-            >
-              <Text style={styles.saveButtonText}>Add Machine</Text>
-            </TouchableOpacity>
+            />
           </View>
 
           {(settingsExercise?.machines?.length ?? 0) > 0 && (
@@ -2969,7 +2957,7 @@ Note: ${existing.note}`;
                   ]}
                 >
                   {settingsExercise?.bestAcrossMachines && (
-                    <Text style={styles.settingCheckboxMark}>✓</Text>
+                    <Icon name="check" size={16} color={colors.textOnAccent} />
                   )}
                 </View>
                 <Text style={styles.settingLabel}>
@@ -2992,13 +2980,13 @@ Note: ${existing.note}`;
             setAddingSetsExercise(null);
             setAdditionalSets("");
           }}
-          title='Adjust Sets'
+          title='Adjust sets'
           subtitle={getAddingSetsSubtitle(addingSetsExercise)}
           showCancelButton={false}
           showConfirmButton={false}
         >
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Number of Sets to Add</Text>
+            <Text style={styles.inputLabel}>Number of sets to add</Text>
             <TextInput
               style={styles.input}
               value={additionalSets}
@@ -3010,14 +2998,11 @@ Note: ${existing.note}`;
               autoFocus={true}
             />
           </View>
-          <TouchableOpacity
-            style={styles.saveButton}
-            accessibilityRole='button'
-            accessibilityLabel='Add sets'
+          <Button
+            full
+            label='Add sets'
             onPress={once("saveAdditionalSets", handleSaveAdditionalSets)}
-          >
-            <Text style={styles.saveButtonText}>Add Sets</Text>
-          </TouchableOpacity>
+          />
           <TouchableOpacity
             style={styles.destructiveTextButton}
             accessibilityRole='button'
@@ -3044,14 +3029,14 @@ Note: ${existing.note}`;
         <ModalSheet
           visible={showAddExerciseModal}
           onClose={closeAddExerciseModal}
-          title='Add New Exercise'
+          title='Add new exercise'
           scrollable={true}
           showCancelButton={false}
           showConfirmButton={false}
           dirty={newExercise.name.trim() !== ""}
         >
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Exercise Name *</Text>
+            <Text style={styles.inputLabel}>Exercise name *</Text>
             <TextInput
               style={styles.input}
               value={newExercise.name}
@@ -3090,7 +3075,7 @@ Note: ${existing.note}`;
           ) : (
             newExerciseSuggestions.length > 0 && (
               <View style={styles.suggestionsContainer}>
-                <Text style={styles.suggestionsTitle}>💡 Did you mean:</Text>
+                <Text style={styles.suggestionsTitle}>Did you mean:</Text>
                 {newExerciseSuggestions.map((s) => (
                   <TouchableOpacity
                     key={s.id}
@@ -3121,7 +3106,7 @@ Note: ${existing.note}`;
             styles={styles}
           />
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Number of Sets *</Text>
+            <Text style={styles.inputLabel}>Number of sets *</Text>
             <TextInput
               style={styles.input}
               value={newExercise.sets}
@@ -3150,68 +3135,47 @@ Note: ${existing.note}`;
               accessibilityLabel='Reps, for example 8 to 12'
             />
           </View>
-          <TouchableOpacity
-            style={styles.saveButton}
-            accessibilityRole='button'
-            accessibilityLabel='Add exercise'
+          <Button
+            full
+            label='Add exercise'
             onPress={once("saveNewExercise", handleSaveNewExercise)}
-          >
-            <Text style={styles.saveButtonText}>Add Exercise</Text>
-          </TouchableOpacity>
+          />
         </ModalSheet>
 
         <ModalSheet
           visible={showRestReminderModal}
           onClose={() => setShowRestReminderModal(false)}
-          title='Rest Reminder'
+          title='Rest reminder'
           scrollable={true}
           showCancelButton={false}
           showConfirmButton={false}
         >
-          <View style={styles.restReminderHero}>
-            <Text style={styles.restReminderHeroIcon}>
-              {tempRestReminderAlarm ? "⏰" : "🔔"}
-            </Text>
-            <Text style={styles.restReminderHeroValue}>
+          <View style={styles.inputGroup}>
+            <Figure style={styles.restReminderValue}>
               {parsedRestInput === null
                 ? "--:--"
                 : formatDuration(Math.min(parsedRestInput, MAX_REST_REMINDER_SECONDS))}
-            </Text>
-            <Text style={styles.restReminderHint}>
+            </Figure>
+            <Text style={styles.inputHint}>
               {tempRestReminderAlarm
                 ? "An alarm rings once your rest reaches this duration."
                 : "You'll get a notification once your rest reaches this duration."}
             </Text>
           </View>
 
-          <View style={styles.restReminderSection}>
-            <Text style={styles.restReminderSectionTitle}>Rest Duration</Text>
-            <View style={styles.restReminderPresetRow} accessibilityRole='radiogroup'>
-              {[60, 90, 120, 180].map((preset) => {
-                const selected = parsedRestInput === preset;
-                return (
-                  <TouchableOpacity
-                    key={preset}
-                    style={[
-                      styles.restReminderPresetChip,
-                      selected && styles.restReminderPresetChipActive,
-                    ]}
-                    accessibilityRole='radio'
-                    accessibilityState={{ checked: selected }}
-                    accessibilityLabel={`Rest reminder ${formatDuration(preset)}`}
-                    onPress={() => setTempRestReminderSeconds(String(preset))}
-                  >
-                    <Text
-                      style={[
-                        styles.restReminderPresetChipText,
-                        selected && styles.restReminderPresetChipTextActive,
-                      ]}
-                    >
-                      {formatDuration(preset)}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+          <View style={styles.inputGroup}>
+            <Text style={styles.inputLabel}>Rest duration</Text>
+            <View style={styles.chipRow} accessibilityRole='radiogroup'>
+              {[60, 90, 120, 180].map((preset) => (
+                <Chip
+                  key={preset}
+                  label={formatDuration(preset)}
+                  selected={parsedRestInput === preset}
+                  accessibilityRole='radio'
+                  accessibilityLabel={`Rest reminder ${formatDuration(preset)}`}
+                  onPress={() => setTempRestReminderSeconds(String(preset))}
+                />
+              ))}
             </View>
             <Text style={styles.restReminderInputLabel}>Custom (seconds or m:ss)</Text>
             <TextInput
@@ -3231,61 +3195,46 @@ Note: ${existing.note}`;
           </View>
 
           {alarmsAvailable && (
-            <View style={styles.restReminderSection}>
-              <Text style={styles.restReminderSectionTitle}>Notification Type</Text>
-              <View style={styles.restReminderNotifRow} accessibilityRole='radiogroup'>
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Notification type</Text>
+              <View style={styles.chipRow} accessibilityRole='radiogroup'>
                 {[
-                  { asAlarm: false, icon: "🔔", label: "Notification", desc: "Standard alert" },
-                  { asAlarm: true, icon: "⏰", label: "Alarm", desc: "Rings until dismissed" },
+                  { asAlarm: false, label: "Notification", desc: "Standard alert" },
+                  { asAlarm: true, label: "Alarm", desc: "Rings until dismissed" },
                 ].map((opt) => {
                   const selected = tempRestReminderAlarm === opt.asAlarm;
                   return (
-                    <TouchableOpacity
+                    <Chip
                       key={opt.label}
-                      style={[
-                        styles.restReminderNotifOption,
-                        selected && styles.restReminderNotifOptionActive,
-                      ]}
+                      label={opt.label}
+                      sub={opt.desc}
+                      selected={selected}
                       accessibilityRole='radio'
                       accessibilityLabel={opt.asAlarm ? "Ring as an alarm" : "Send a notification"}
-                      accessibilityState={{ checked: selected }}
                       onPress={() => {
                         setTempRestReminderAlarm(opt.asAlarm);
                         if (opt.asAlarm && !selected) {
                           void promptForAlarmPermissions(alert);
                         }
                       }}
-                    >
-                      <Text style={styles.restReminderNotifIcon}>{opt.icon}</Text>
-                      <Text
-                        style={[
-                          styles.restReminderNotifLabel,
-                          selected && styles.restReminderNotifLabelActive,
-                        ]}
-                      >
-                        {opt.label}
-                      </Text>
-                      <Text style={styles.restReminderNotifDesc}>{opt.desc}</Text>
-                    </TouchableOpacity>
+                    />
                   );
                 })}
               </View>
             </View>
           )}
-          <TouchableOpacity
-            style={styles.saveButton}
-            accessibilityRole='button'
+          <Button
+            full
+            label='Save'
             accessibilityLabel='Save rest reminder'
             onPress={once(
               "saveRestReminder",
               () => void handleSaveRestReminder(),
             )}
-          >
-            <Text style={styles.saveButtonText}>Save</Text>
-          </TouchableOpacity>
+          />
           {restReminderEnabled && (
             <TouchableOpacity
-              style={styles.restReminderOffButton}
+              style={styles.destructiveTextButton}
               accessibilityRole='button'
               accessibilityLabel='Turn rest reminder off'
               onPress={once(
@@ -3293,7 +3242,7 @@ Note: ${existing.note}`;
                 () => void handleSaveRestReminder(0),
               )}
             >
-              <Text style={styles.restReminderOffButtonText}>Turn Off</Text>
+              <Text style={styles.destructiveTextButtonText}>Turn off</Text>
             </TouchableOpacity>
           )}
         </ModalSheet>
@@ -3333,7 +3282,6 @@ Note: ${existing.note}`;
 
 export const makeStyles = (colors: ThemeColors) => {
   const onTint = getDayOverviewTextColor(colors);
-  const onTintHex = toRgbHex(onTint) ?? onTint;
   const overtime = isDarkColor(colors.background)
     ? colors.warning
     : colors.warningLight;
@@ -3346,77 +3294,26 @@ export const makeStyles = (colors: ThemeColors) => {
       padding: 40,
       backgroundColor: colors.background,
     },
-    widgetLineMuted: {
-      fontSize: 14,
-      color: onTint,
-      fontStyle: "italic",
-    },
+    widgetLineMuted: { fontSize: 14, color: onTint },
+    widgetValue: { fontSize: 28, color: onTint },
     lockedBanner: {
-      backgroundColor: colors.warningLight,
-      borderLeftWidth: 4,
-      borderLeftColor: colors.warning,
+      backgroundColor: colors.surface,
       flexDirection: "row",
       alignItems: "center",
-      padding: 16,
+      gap: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
     },
     lockedBannerTextContainer: { flex: 1 },
     lockedBannerTitle: {
       fontSize: 16,
-      fontWeight: "bold",
+      fontWeight: "600",
       color: colors.textPrimary,
-      marginBottom: 2,
     },
-    lockedBannerText: { fontSize: 14, color: colors.textPrimary },
-    restartDayButton: {
-      minHeight: 44,
-      marginLeft: 12,
-      paddingHorizontal: 14,
-      justifyContent: "center",
-      borderRadius: 10,
-      backgroundColor: colors.warning,
-    },
-    restartDayText: { color: colors.textOnAccent, fontWeight: "700" },
-    headerCardInner: {
-      backgroundColor: "transparent",
-    },
-    dayNumberWidgetInner: {
-      backgroundColor: "transparent",
-      flexGrow: 1,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    dayNumberValue: {
-      fontSize: 32,
-      fontWeight: "800",
-      color: onTint,
-      letterSpacing: -0.5,
-    },
-    dayNumberLockedTag: {
-      marginTop: 4,
-    },
-    dayNumberLockedText: {
-      fontSize: 12,
-      fontWeight: "700",
-      color: onTint,
-      letterSpacing: 0.5,
-      textTransform: "uppercase",
-    },
-    totalSetsWidgetInner: {
-      backgroundColor: "transparent",
-      flexGrow: 1,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    setsValue: {
-      fontSize: 32,
-      fontWeight: "800",
-      color: onTint,
-      letterSpacing: -0.5,
-    },
-    progressContainer: { marginTop: 0 },
+    lockedBannerText: { fontSize: 14, color: colors.textSecondary },
     progressBar: {
       height: 8,
-      backgroundColor: `${onTintHex}4D`,
+      backgroundColor: withAlpha(onTint, 0.3),
       borderRadius: 4,
       overflow: "hidden",
       marginBottom: 8,
@@ -3428,299 +3325,158 @@ export const makeStyles = (colors: ThemeColors) => {
     },
     progressTextRow: {
       flexDirection: "row",
+      flexWrap: "wrap",
       justifyContent: "space-between",
-      alignItems: "center",
+      alignItems: "baseline",
     },
     progressText: { fontSize: 14, color: onTint },
-    endTimeText: {
-      fontSize: 12,
-      color: onTint,
-      marginTop: 4,
-    },
-    sessionStatsRow: {
-      flexDirection: "row",
-      justifyContent: "space-around",
-    },
-    sessionStat: { alignItems: "center", flexShrink: 1 },
-    sessionStatLabel: {
-      fontSize: 12,
-      color: onTint,
-      marginBottom: 4,
-    },
-    sessionStatValue: {
-      fontSize: 20,
-      fontWeight: "bold",
-      color: onTint,
-    },
-    reminderPill: {
-      paddingHorizontal: 10,
-      paddingVertical: 2,
-      borderRadius: 999,
-      backgroundColor: `${onTintHex}26`,
-    },
-    restReminderNote: { textAlign: "center", marginTop: 4 },
-    currentRestContainer: {
-      flexDirection: "row",
-      justifyContent: "center",
-      alignItems: "center",
-      marginTop: 10,
-      paddingTop: 10,
-      borderTopWidth: 1,
-      borderTopColor: `${onTintHex}40`,
-    },
-    currentRestLabel: {
-      flexShrink: 1,
-      fontSize: 14,
-      color: onTint,
-      marginRight: 8,
-    },
-    currentRestValue: {
-      fontSize: 16,
-      fontWeight: "bold",
-      color: onTint,
-    },
-    currentRestOvertime: { color: overtime },
-    overtimeText: { fontSize: 14, color: overtime },
-    completeMessage: {
-      marginTop: 15,
-      padding: 12,
-      backgroundColor: `${onTintHex}33`,
-      borderRadius: 8,
-    },
+    progressValue: { fontSize: 20, color: onTint },
     completeMessageText: {
       color: onTint,
       fontSize: 16,
       fontWeight: "600",
-      textAlign: "center",
+      marginTop: 8,
     },
+    sessionStatsRow: { flexDirection: "row", gap: 16, marginTop: 8 },
+    currentRestLabel: { flexShrink: 1, fontSize: 14, color: onTint },
+    sessionStat: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minHeight: 44 },
+    sessionStatLabel: { fontSize: 14, color: onTint },
+    sessionStatValue: { fontSize: 20, color: onTint },
+    reminderValueRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+    currentRestRow: { flexDirection: "row", alignItems: "baseline", gap: 8 },
+    currentRestValue: { fontSize: 40, color: onTint },
+    currentRestOvertime: { color: overtime },
+    overtimeText: { fontSize: 16, color: overtime },
     exerciseList: { flex: 1 },
     exerciseListContent: SCREEN_PADDING,
+    logbook: {
+      backgroundColor: colors.separator,
+      borderRadius: radius.lg,
+      gap: StyleSheet.hairlineWidth,
+      overflow: "hidden",
+      marginBottom: 12,
+    },
     exerciseCard: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
-      marginBottom: 12,
-      shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.1,
-      shadowRadius: 2,
-      elevation: 2,
-      borderWidth: 2,
-      borderColor: "transparent",
-    },
-    exerciseCardComplete: {
-      backgroundColor: colors.successLight,
-      borderColor: colors.success,
-    },
-    exerciseCardLocked: {
-      backgroundColor: colors.inputBackground,
-      borderColor: colors.surfaceBorder,
-    },
-    exerciseCardShared: {
-      borderColor: colors.warning,
-      backgroundColor: colors.warningLight,
-    },
-    exerciseCardPartner: {
-      borderColor: colors.accentDark,
-      backgroundColor: colors.infoLight,
+      paddingHorizontal: 16,
+      paddingTop: 16,
+      paddingBottom: 4,
     },
     exerciseHeader: {
       flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "flex-start",
-      marginBottom: 12,
+      alignItems: "center",
+      gap: 24,
+      marginBottom: 4,
     },
-    exerciseInfo: { flex: 1 },
-    exerciseMuscles: { marginTop: -12, marginBottom: 12 },
-    exerciseNameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
     exerciseName: {
       fontSize: 16,
       fontWeight: "700",
       color: colors.textPrimary,
-      marginBottom: 4,
       flex: 1,
     },
     exerciseNameComplete: { color: colors.success },
-    editButton: { padding: 4 },
-    editButtonText: { fontSize: 16 },
-    machineChip: {
+    exerciseProgressText: { fontSize: 16, color: colors.textSecondary },
+    muscleGroup: {
+      fontSize: 14,
+      fontWeight: "400",
+      color: colors.textSecondary,
+    },
+    machineButton: {
       flexDirection: "row",
       alignItems: "center",
+      alignSelf: "flex-start",
       gap: 4,
-      paddingHorizontal: 10,
-      paddingVertical: 8,
-      borderRadius: 8,
-      backgroundColor: colors.separator,
+      minHeight: 44,
     },
-    machineChipText: {
-      fontSize: 12,
+    machineButtonText: {
+      flexShrink: 1,
+      fontSize: 14,
       fontWeight: "600",
       color: colors.accent,
-      maxWidth: 110,
     },
-    machineSuggestions: {
+    setsContainer: { marginTop: 8 },
+    setRow: {
       flexDirection: "row",
-      flexWrap: "wrap",
+      alignItems: "center",
       gap: 8,
-      marginTop: 8,
+      minHeight: 48,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.separator,
     },
+    setRowNext: { minHeight: 64 },
+    setNumber: { width: 40, fontSize: 16, color: colors.textMuted },
+    setNumberNext: { fontSize: 28, color: colors.accent },
+    warmupText: { color: colors.warning },
+    setWeight: { minWidth: 96 },
+    setReps: { flex: 1 },
+    setUnit: { fontSize: 14, color: colors.textMuted },
+    setValue: { fontSize: 20, color: colors.textPrimary },
+    setCheck: {
+      width: 24,
+      height: 24,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    setCheckNext: { borderColor: colors.accent, borderWidth: 2 },
+    setCheckDone: {
+      borderColor: colors.success,
+      backgroundColor: colors.success,
+    },
+    partnerSetDot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.accentDark,
+    },
+    addSetIcon: { width: 40 },
+    addSetText: { fontSize: 14, fontWeight: "600", color: colors.accent },
+    chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     machineRow: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
-      paddingVertical: 12,
-      paddingHorizontal: 4,
-      borderBottomWidth: 1,
+      minHeight: 48,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.separator,
       gap: 8,
     },
-    machineRowBody: { flex: 1 },
+    machineRowBody: { flex: 1, minHeight: 48, justifyContent: "center" },
     machineRowText: { fontSize: 16, color: colors.textPrimary },
-    machineRowDetail: {
-      fontSize: 12,
-      color: colors.textSecondary,
-      marginTop: 2,
-      marginLeft: 18,
-    },
+    machineRowDetail: { fontSize: 14, color: colors.textSecondary },
     machineRowActive: { color: colors.accent, fontWeight: "700" },
     machineHint: {
-      fontSize: 12,
+      fontSize: 14,
       color: colors.textSecondary,
-      marginTop: 12,
-      textAlign: "center",
+      marginTop: 8,
+      marginBottom: 16,
     },
+    machineEdit: { gap: 8 },
     settingRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 10,
-      paddingVertical: 12,
+      gap: 12,
+      minHeight: 48,
     },
     settingCheckbox: {
-      width: 22,
-      height: 22,
-      borderRadius: 6,
+      width: 24,
+      height: 24,
+      borderRadius: radius.sm,
       borderWidth: 2,
       borderColor: colors.accent,
       alignItems: "center",
       justifyContent: "center",
     },
     settingCheckboxOn: { backgroundColor: colors.accent },
-    settingCheckboxMark: { color: colors.textOnAccent, fontWeight: "700" },
     settingLabel: { fontSize: 16, color: colors.textPrimary, flex: 1 },
-    muscleGroup: { fontSize: 14, color: colors.textSecondary },
-    exerciseProgress: {
-      backgroundColor: colors.separator,
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: 12,
-    },
-    exerciseProgressText: {
-      fontSize: 14,
-      fontWeight: "600",
-      color: colors.accent,
-    },
-    setsContainer: { flexDirection: "row", flexWrap: "wrap", gap: SET_GAP },
-    setButton: {
-      width: 50,
-      height: 50,
-      borderRadius: 12,
-      backgroundColor: colors.separator,
-      borderWidth: 2,
-      borderColor: colors.surfaceBorder,
-      alignItems: "center",
-      justifyContent: "center",
-      position: "relative",
-      padding: 2,
-    },
-    setButtonComplete: {
-      backgroundColor: colors.accent,
-      borderColor: colors.accent,
-    },
-    setButtonLocked: {
-      backgroundColor: colors.surfaceBorder,
-      borderColor: colors.textSecondary,
-    },
-    setButtonWarmup: {
-      backgroundColor: colors.warningLight,
-      borderColor: colors.warning,
-    },
-    setButtonOnLightFill: { color: colors.textPrimary },
-    setButtonPartner: {
-      borderColor: colors.accentDark,
-      borderWidth: 3,
-      backgroundColor: colors.infoLight,
-    },
-    setButtonPartnerDone: { borderColor: colors.info, borderWidth: 2 },
-    partnerSetDot: {
-      position: "absolute",
-      top: -4,
-      left: -4,
-      width: 12,
-      height: 12,
-      borderRadius: 6,
-      backgroundColor: colors.accentDark,
-      borderWidth: 2,
-      borderColor: colors.surface,
-    },
-    setButtonNumber: {
-      fontSize: 16,
-      fontWeight: "bold",
-      color: colors.textSecondary,
-    },
-    setButtonNumberComplete: { color: colors.textOnAccent },
-    warmupText: { fontSize: 14 },
-    setDetailsPreview: { alignItems: "center", alignSelf: "stretch" },
-    setDetailsText: {
-      fontSize: 12,
-      color: colors.textOnAccent,
-      fontWeight: "600",
-    },
-    setNoteIndicator: { position: "absolute", bottom: 1, left: 2, fontSize: 12 },
-    partnerDoneGlyph: {
-      position: "absolute",
-      bottom: 1,
-      right: 2,
-      fontSize: 10,
-    },
-    setCheckmark: {
-      position: "absolute",
-      top: -4,
-      right: -4,
-      width: 20,
-      height: 20,
-      borderRadius: 10,
-      backgroundColor: colors.success,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    setCheckmarkText: {
-      color: colors.textOnAccent,
-      fontSize: 12,
-      fontWeight: "bold",
-    },
-    addSetButton: {
-      width: 50,
-      height: 50,
-      borderRadius: 12,
-      backgroundColor: colors.accentLight,
-      borderWidth: 2,
-      borderColor: colors.accent,
-      borderStyle: "dashed",
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    addSetButtonIcon: {
-      fontSize: 32,
-      fontWeight: "bold",
-      color: colors.accent,
-    },
     addExerciseButton: {
-      backgroundColor: colors.accentLight,
-      borderRadius: 12,
-      paddingVertical: 16,
+      flexDirection: "row",
       alignItems: "center",
-      justifyContent: "center",
-      marginBottom: 12,
+      gap: 8,
+      minHeight: 56,
+      paddingHorizontal: 16,
+      backgroundColor: colors.surface,
     },
     addExerciseButtonText: {
       fontSize: 16,
@@ -3733,153 +3489,58 @@ export const makeStyles = (colors: ThemeColors) => {
       paddingBottom: 12,
     },
     completeWorkoutButton: {
-      flexDirection: "row",
+      minHeight: 48,
       alignItems: "center",
       justifyContent: "center",
-      gap: 10,
-      paddingVertical: 14,
-      borderRadius: 12,
+      borderRadius: radius.md,
       backgroundColor: colors.surface,
     },
-    completeWorkoutIcon: { fontSize: 20 },
     workoutNoteInput: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-      marginBottom: 10,
-      fontSize: 15,
+      borderRadius: radius.md,
+      paddingHorizontal: 12,
+      paddingVertical: 12,
+      marginBottom: 8,
+      fontSize: 16,
       color: colors.textPrimary,
       minHeight: 44,
       textAlignVertical: "top",
     },
-    completeWorkoutButtonText: {
-      fontSize: 16,
-      fontWeight: "800",
-      letterSpacing: 0.4,
-    },
+    completeWorkoutButtonText: { fontSize: 16, fontWeight: "700" },
     warmupToggle: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      paddingVertical: 4,
       marginBottom: 16,
     },
-    warmupToggleText: {
-      fontSize: 16,
-      fontWeight: "500",
-      color: colors.textPrimary,
-    },
+    warmupToggleText: { fontSize: 16, color: colors.textPrimary },
 
-    unitSelectorContainer: { marginBottom: 16 },
-    unitSelectorLabel: {
-      fontSize: 14,
-      fontWeight: "600",
-      color: colors.textSecondary,
-      marginBottom: 8,
-    },
-    unitSelectorRow: { flexDirection: "row", gap: 10 },
-    unitButton: {
-      flex: 1,
-      paddingVertical: 10,
-      borderRadius: 8,
-      borderWidth: 2,
-      borderColor: colors.inputBorder,
-      backgroundColor: colors.inputBackground,
-      alignItems: "center",
-    },
-    unitButtonActive: {
-      borderColor: colors.accent,
-      backgroundColor: colors.accentLight,
-    },
-    unitButtonText: {
-      fontSize: 16,
-      fontWeight: "600",
-      color: colors.textSecondary,
-    },
-    unitButtonTextActive: { color: colors.accent },
-
-    performanceSection: { marginBottom: 20 },
-    performanceSectionTitle: {
-      fontSize: 16,
-      fontWeight: "bold",
-      color: colors.textPrimary,
-      marginBottom: 12,
-    },
-    performanceCard: {
-      backgroundColor: colors.accentLight,
-      borderRadius: 12,
-      padding: 16,
-      marginBottom: 12,
-      borderWidth: 1,
-      borderColor: colors.accent,
-    },
-    bestPerformanceCard: {
-      backgroundColor: colors.warningLight,
-      borderColor: colors.warning,
-    },
-    performanceCardHeader: {
+    performanceRow: {
       flexDirection: "row",
-      justifyContent: "space-between",
       alignItems: "center",
-      marginBottom: 12,
+      gap: 16,
+      paddingVertical: 12,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.separator,
     },
-    performanceCardTitle: {
-      fontSize: 14,
-      fontWeight: "600",
-      color: colors.textPrimary,
-    },
-    performanceCardDate: { fontSize: 12, color: colors.textSecondary },
-    performanceStats: { flexDirection: "row", justifyContent: "space-around" },
-    performanceStat: { alignItems: "center" },
-    performanceStatValue: {
-      fontSize: 20,
-      fontWeight: "bold",
-      color: colors.accent,
-      marginBottom: 4,
-    },
-    bestStatValue: { color: colors.warning },
-    performanceStatLabel: { fontSize: 12, color: colors.textSecondary },
-    performanceTotalAttempts: {
-      fontSize: 12,
-      color: colors.textMuted,
-      textAlign: "center",
-      marginTop: 4,
-    },
-    historyLoading: { padding: 20, alignItems: "center" },
-    historyLoadingText: { fontSize: 14, color: colors.textMuted },
-    noHistoryContainer: {
-      padding: 20,
-      alignItems: "center",
-      backgroundColor: colors.inputBackground,
-      borderRadius: 12,
-      marginBottom: 20,
-    },
-    noHistoryText: {
-      fontSize: 14,
-      color: colors.textMuted,
-      fontStyle: "italic",
-    },
-    retryButton: {
-      minHeight: 48,
-      paddingHorizontal: 16,
-      marginTop: 4,
-      justifyContent: "center",
-    },
-    retryText: {
-      fontSize: 15,
-      fontWeight: "600",
-      color: colors.accent,
-    },
-    inputGroup: { marginBottom: 20 },
+    performanceRowTitle: { flex: 1 },
+    performanceTitle: { fontSize: 14, color: colors.textPrimary },
+    performanceCaption: { fontSize: 12, color: colors.textMuted },
+    performanceStat: { alignItems: "flex-end" },
+    performanceStatValue: { fontSize: 20, color: colors.textPrimary },
+    historyText: { fontSize: 14, color: colors.textMuted },
+    retryButton: { minHeight: 48, justifyContent: "center" },
+    retryText: { fontSize: 16, fontWeight: "600", color: colors.accent },
+    inputGroup: { marginBottom: 16 },
     inputLabel: {
-      fontSize: 16,
+      fontSize: 14,
       fontWeight: "600",
       color: colors.textPrimary,
       marginBottom: 8,
     },
-    inputHint: { fontSize: 14, color: colors.textMuted, marginTop: 6 },
-    inputError: { fontSize: 14, color: colors.error, marginTop: 6 },
+    inputHint: { fontSize: 14, color: colors.textMuted, marginTop: 4 },
+    inputError: { fontSize: 14, color: colors.error, marginTop: 4 },
+    lastTime: { fontSize: 14, color: colors.textSecondary, marginBottom: 12 },
     oneRepMaxHint: {
       fontSize: 14,
       fontWeight: "600",
@@ -3889,106 +3550,82 @@ export const makeStyles = (colors: ThemeColors) => {
     progressionPrompt: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 10,
-      padding: 12,
+      gap: 8,
       marginBottom: 16,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: colors.success,
-      backgroundColor: colors.successLight,
     },
-    progressionPromptText: { flex: 1, fontSize: 14, color: colors.success },
-    progressionPromptActions: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 6,
-    },
-    progressionApplyButton: {
-      paddingHorizontal: 14,
-      paddingVertical: 10,
-      borderRadius: 8,
-      backgroundColor: colors.success,
-    },
-    progressionApplyText: {
-      color: colors.textOnAccent,
+    progressionPromptText: {
+      flex: 1,
       fontSize: 14,
-      fontWeight: "700",
+      color: colors.textSecondary,
     },
-    progressionDismissButton: {
-      minWidth: 48,
-      minHeight: 48,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    progressionDismissText: { fontSize: 16, color: colors.success },
     input: {
-      backgroundColor: colors.background,
-      borderRadius: 12,
-      padding: 16,
-      fontSize: 20,
+      borderRadius: radius.md,
+      padding: 12,
+      fontSize: 16,
       color: colors.textPrimary,
-      borderWidth: 2,
-      borderColor: colors.surfaceBorder,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+    },
+    bigInput: {
+      paddingVertical: 8,
+      fontSize: 40,
+      fontWeight: "700",
+      fontVariant: ["tabular-nums"],
     },
     notesInput: { minHeight: 80, textAlignVertical: "top" },
-    weightRow: { flexDirection: "row", gap: 8 },
-    dropRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 },
+    weightRow: { flexDirection: "row", gap: 12 },
+    weightColumn: { flex: 3 },
+    repsColumn: { flex: 2 },
+    dropRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginBottom: 8,
+    },
     weightInput: { flex: 1 },
-    weightArrows: { gap: 4 },
+    weightArrows: { flexDirection: "row", gap: 8, marginTop: 8 },
     weightArrowButton: {
-      flex: 1,
-      width: 56,
-      borderRadius: 10,
-      borderWidth: 2,
-      borderColor: colors.surfaceBorder,
+      width: 64,
+      height: 48,
+      borderRadius: radius.md,
       backgroundColor: colors.badgeBackground,
       alignItems: "center",
       justifyContent: "center",
     },
-    weightArrowText: { fontSize: 18, color: colors.textPrimary },
-    assistedInfoBox: {
-      backgroundColor: colors.infoLight,
-      padding: 12,
-      borderRadius: 8,
+    assistedInfoText: {
+      fontSize: 14,
+      color: colors.textSecondary,
       marginBottom: 16,
-      borderWidth: 1,
-      borderColor: colors.info,
     },
-    assistedInfoText: { fontSize: 14, color: colors.info, textAlign: "center" },
     saveButton: {
+      minHeight: 48,
       backgroundColor: colors.accent,
-      paddingVertical: 16,
-      borderRadius: 12,
+      borderRadius: radius.md,
       alignItems: "center",
-      marginTop: 10,
+      justifyContent: "center",
+      marginTop: 8,
     },
     saveButtonDisabled: { opacity: 0.45 },
     setFormBody: { flexShrink: 1 },
     saveButtonText: {
       color: colors.textOnAccent,
       fontSize: 16,
-      fontWeight: "bold",
+      fontWeight: "700",
     },
-    suggestionsContainer: {
-      backgroundColor: colors.warningLight,
-      borderRadius: 12,
-      padding: 16,
-      marginBottom: 20,
-      borderWidth: 1,
-      borderColor: colors.warning,
+    suggestionsContainer: { marginBottom: 16 },
+    suggestionsCard: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      paddingHorizontal: 16,
+      marginBottom: 12,
     },
     suggestionsTitle: {
       fontSize: 14,
       fontWeight: "600",
       color: colors.textPrimary,
-      marginBottom: 12,
-    },
-    suggestionsHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
       marginBottom: 8,
     },
+    suggestionsHeader: { flexDirection: "row", alignItems: "center" },
     suggestionsHeaderTitle: {
       flex: 1,
       fontSize: 14,
@@ -4001,43 +3638,29 @@ export const makeStyles = (colors: ThemeColors) => {
       alignItems: "center",
       justifyContent: "center",
     },
-    dismissButtonText: { fontSize: 16, color: colors.textSecondary },
     suggestionButton: {
-      backgroundColor: colors.surface,
-      borderRadius: 8,
-      padding: 12,
-      marginBottom: 8,
+      minHeight: 48,
+      paddingVertical: 8,
       flexDirection: "row",
-      justifyContent: "space-between",
       alignItems: "center",
-      borderWidth: 1,
-      borderColor: colors.warning,
+      gap: 8,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.separator,
     },
-    suggestionText: {
-      fontSize: 16,
-      fontWeight: "500",
-      color: colors.textPrimary,
-      flex: 1,
-    },
-    suggestionMatch: { fontSize: 12, color: colors.warning, fontWeight: "600" },
+    suggestionText: { fontSize: 16, color: colors.textPrimary, flex: 1 },
+    suggestionMatch: { fontSize: 14, color: colors.textSecondary },
     suggestionMeta: {
-      fontSize: 12,
-      color: colors.warning,
-      fontWeight: "600",
+      fontSize: 14,
+      color: colors.textSecondary,
       maxWidth: "45%",
-      marginLeft: 8,
     },
-    loadMoreButton: { paddingVertical: 8, alignItems: "center" },
-    loadMoreText: { fontSize: 14, fontWeight: "600", color: colors.warning },
+    loadMoreButton: { minHeight: 48, justifyContent: "center" },
+    loadMoreText: { fontSize: 14, fontWeight: "600", color: colors.accent },
     advancedToggle: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 14,
-      marginBottom: 20,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
+      minHeight: 48,
+      marginBottom: 16,
     },
     advancedToggleBody: { flex: 1 },
     advancedToggleTitle: {
@@ -4045,116 +3668,13 @@ export const makeStyles = (colors: ThemeColors) => {
       fontWeight: "600",
       color: colors.textPrimary,
     },
-    advancedToggleSummary: {
-      fontSize: 14,
-      color: colors.textSecondary,
-      marginTop: 2,
-    },
-    advancedToggleChevron: {
-      fontSize: 12,
-      color: colors.textSecondary,
-      marginLeft: 8,
-    },
-    restReminderHero: {
-      alignItems: "center",
-      backgroundColor: colors.infoLight,
-      borderRadius: 16,
-      paddingVertical: 20,
-      paddingHorizontal: 16,
-      marginBottom: 14,
-    },
-    restReminderHeroIcon: { fontSize: 32, marginBottom: 4 },
-    restReminderHeroValue: {
-      fontSize: 44,
-      fontWeight: "800",
-      color: colors.accent,
-      fontVariant: ["tabular-nums"],
-      marginBottom: 6,
-    },
-    restReminderHint: {
-      fontSize: 14,
-      lineHeight: 20,
-      color: colors.textSecondary,
-      textAlign: "center",
-    },
-    restReminderSection: {
-      backgroundColor: colors.surface,
-      borderRadius: 16,
-      padding: 16,
-      marginBottom: 14,
-    },
-    restReminderSectionTitle: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.textPrimary,
-      marginBottom: 12,
-    },
+    advancedToggleSummary: { fontSize: 14, color: colors.textSecondary },
+    restReminderValue: { fontSize: 40, color: colors.textPrimary },
     restReminderInputLabel: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.textMuted,
-      marginBottom: 6,
-    },
-    restReminderPresetRow: {
-      flexDirection: "row",
-      gap: 8,
-      marginBottom: 16,
-    },
-    restReminderPresetChip: {
-      flex: 1,
-      paddingVertical: 12,
-      borderRadius: 12,
-      alignItems: "center",
-      backgroundColor: colors.inputBackground,
-      borderWidth: 2,
-      borderColor: colors.inputBorder,
-    },
-    restReminderPresetChipActive: {
-      backgroundColor: colors.infoLight,
-      borderColor: colors.accent,
-    },
-    restReminderPresetChipText: {
-      fontSize: 15,
-      fontWeight: "700",
-      color: colors.textSecondary,
-    },
-    restReminderPresetChipTextActive: { color: colors.accent },
-    restReminderNotifRow: { flexDirection: "row", gap: 12 },
-    restReminderNotifOption: {
-      flex: 1,
-      backgroundColor: colors.inputBackground,
-      borderRadius: 12,
-      padding: 14,
-      alignItems: "center",
-      borderWidth: 2,
-      borderColor: colors.inputBorder,
-    },
-    restReminderNotifOptionActive: {
-      backgroundColor: colors.infoLight,
-      borderColor: colors.accent,
-    },
-    restReminderNotifIcon: { fontSize: 28, marginBottom: 6 },
-    restReminderNotifLabel: {
       fontSize: 14,
-      fontWeight: "700",
-      color: colors.textSecondary,
-      marginBottom: 3,
-    },
-    restReminderNotifLabelActive: { color: colors.accent },
-    restReminderNotifDesc: {
-      fontSize: 11,
       color: colors.textMuted,
-      textAlign: "center",
-    },
-    restReminderOffButton: {
-      paddingVertical: 14,
-      alignItems: "center",
-      marginTop: 4,
-    },
-    restReminderOffButtonText: {
-      fontSize: 16,
-      fontWeight: "600",
-      color: colors.error,
+      marginTop: 12,
+      marginBottom: 4,
     },
     destructiveTextButton: {
       minHeight: 48,

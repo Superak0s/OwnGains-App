@@ -2,6 +2,7 @@ import { getStorageItem, setStorageItem } from "@shared/services/sqliteStorage";
 import { createEmitter } from "@utils/emitter";
 import type { AppMode } from "./appMode";
 import type { AppRole } from "./appRole";
+import type { IconName } from "@shared/components/Icon";
 
 export const DEFAULT_TAB_ORDER = [
   "Home",
@@ -16,32 +17,32 @@ export const DEFAULT_TAB_ORDER = [
 
 export type TabName = (typeof DEFAULT_TAB_ORDER)[number];
 
-export const TAB_META: Record<TabName, { icon: string; label: string }> = {
-  Home: { icon: "🏠", label: "Home" },
-  Workout: { icon: "💪", label: "Workout" },
-  Plan: { icon: "📋", label: "Plan" },
-  Analytics: { icon: "📊", label: "Progress" },
-  Tracking: { icon: "📈", label: "Track" },
-  Supplements: { icon: "💊", label: "Supps" },
-  Friends: { icon: "👥", label: "Friends" },
-  Settings: { icon: "⚙️", label: "Settings" },
+export const TAB_META: Record<TabName, { icon: IconName; label: string }> = {
+  Home: { icon: "home", label: "Home" },
+  Workout: { icon: "dumbbell", label: "Workout" },
+  Plan: { icon: "plan", label: "Plan" },
+  Analytics: { icon: "chart", label: "Progress" },
+  Tracking: { icon: "trend", label: "Track" },
+  Supplements: { icon: "pill", label: "Supps" },
+  Friends: { icon: "people", label: "Friends" },
+  Settings: { icon: "settings", label: "Settings" },
 };
 
 export const TRAINER_TABS = ["Clients", "Workout", "Plan", "Analytics", "Tracking", "Supplements", "Settings"] as const;
 
 export type MainTabName = TabName | "Clients";
 
-export const TRAINER_TAB_META: Record<(typeof TRAINER_TABS)[number], { icon: string; label: string }> = {
-  Clients: { icon: "👥", label: "Clients" },
-  Workout: { icon: "🏋️", label: "Session" },
-  Plan: { icon: "📋", label: "Programs" },
-  Analytics: { icon: "📊", label: "Progress" },
-  Tracking: { icon: "📈", label: "Track" },
-  Supplements: { icon: "💊", label: "Supps" },
-  Settings: { icon: "⚙️", label: "Settings" },
+export const TRAINER_TAB_META: Record<(typeof TRAINER_TABS)[number], { icon: IconName; label: string }> = {
+  Clients: { icon: "people", label: "Clients" },
+  Workout: { icon: "dumbbell", label: "Session" },
+  Plan: { icon: "plan", label: "Programs" },
+  Analytics: { icon: "chart", label: "Progress" },
+  Tracking: { icon: "trend", label: "Track" },
+  Supplements: { icon: "pill", label: "Supps" },
+  Settings: { icon: "settings", label: "Settings" },
 };
 
-export const tabMeta = (name: MainTabName, trainer: boolean): { icon: string; label: string } =>
+export const tabMeta = (name: MainTabName, trainer: boolean): { icon: IconName; label: string } =>
   trainer && name in TRAINER_TAB_META
     ? TRAINER_TAB_META[name as keyof typeof TRAINER_TAB_META]
     : TAB_META[name as TabName];

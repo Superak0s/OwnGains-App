@@ -104,14 +104,14 @@ export const MuscleSorenessModal: React.FC<MuscleSorenessModalProps> = ({
             styles={{
               container: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
               button: {
-                width: 42,
-                height: 42,
+                width: 44,
+                height: 44,
                 borderRadius: radius.md,
                 borderWidth: 1,
                 justifyContent: "center",
                 alignItems: "center",
               },
-              buttonText: { fontSize: 15, fontWeight: "600" },
+              buttonText: { fontSize: 16, fontWeight: "600" },
             }}
           />
         </View>

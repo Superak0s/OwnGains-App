@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, TouchableOpacity } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { Button } from "@shared/components/ui";
 import type { ThemeColors } from "@shared/context/ThemeContext";
 import { SuggestionsBox } from "@shared/components/SuggestionsBox";
 import type { CanonicalExercise } from "@utils/exerciseDb";
@@ -93,8 +95,8 @@ export function SplitDayRow({
         }`}
         accessibilityState={{ expanded: isExpanded }}
       >
+        <Icon name={isExpanded ? "chevronDown" : "chevronRight"} />
         <Text style={styles.splitDayHeaderTitle} numberOfLines={1}>
-          {isExpanded ? "▾" : "▸"}{" "}
           {day.dayTitle.trim() || `Day ${index + 1}`}
         </Text>
         <Text style={styles.splitDayHeaderMeta}>
@@ -104,25 +106,19 @@ export function SplitDayRow({
       </TouchableOpacity>
 
       {isExpanded && (
-        <View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
+        <View style={styles.splitDayBody}>
+          <View style={styles.splitDayTitleRow}>
             <Text style={styles.editFieldLabel}>Day {index + 1} title</Text>
             {canRemove && (
               <TouchableOpacity
                 onPress={handleRemove}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                hitSlop={14}
                 accessibilityRole='button'
                 accessibilityLabel={`Remove ${
                   day.dayTitle.trim() || `day ${index + 1}`
                 }`}
               >
-                <Text style={styles.removeExerciseBtnText}>− Remove day</Text>
+                <Text style={styles.removeDayText}>Remove day</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -142,30 +138,37 @@ export function SplitDayRow({
             />
           )}
 
-          <Text style={styles.editFieldLabel}>
-            Exercises (name / sets / reps)
-          </Text>
+          <Text style={styles.editFieldLabel}>Exercises</Text>
           {day.exercises.length > 0 && (
-            <Text style={styles.editFieldHint}>
-              Set to 0 to drop an exercise from this split. Reps can be a range
-              like 8-12, or left blank.
-            </Text>
+            <>
+              <Text style={styles.editFieldHint}>
+                Set to 0 to drop an exercise from this split. Reps can be a
+                range like 8-12, or left blank.
+              </Text>
+              <View style={styles.editExerciseRow}>
+                <View style={styles.editExerciseName} />
+                <Text style={[styles.editColumnHead, styles.editSetsColumn]}>
+                  Sets
+                </Text>
+                <Text style={[styles.editColumnHead, styles.editRepsColumn]}>
+                  Reps
+                </Text>
+                <View style={{ width: styles.editRemoveExercise.width }} />
+              </View>
+            </>
           )}
           {day.exercises.map((exercise, exIdx) => (
             <View
               key={`${exercise.exerciseId}-${exercise.name}`}
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-                paddingVertical: 6,
-              }}
+              style={styles.editExerciseRow}
             >
-              <Text style={{ color: colors.textPrimary, flex: 1 }}>
-                {exercise.name}
-              </Text>
+              <Text style={styles.editExerciseName}>{exercise.name}</Text>
               <TextInput
-                style={[styles.editSetInput, { width: 48, marginRight: 8 }]}
+                style={[
+                  styles.editInput,
+                  styles.editSetInput,
+                  styles.editSetsColumn,
+                ]}
                 value={exercise.sets}
                 onChangeText={(v) => onChangeExerciseSets(index, exIdx, v)}
                 onBlur={() =>
@@ -182,7 +185,11 @@ export function SplitDayRow({
                 accessibilityLabel={`Sets for ${exercise.name}`}
               />
               <TextInput
-                style={[styles.editSetInput, { width: 64, marginRight: 8 }]}
+                style={[
+                  styles.editInput,
+                  styles.editSetInput,
+                  styles.editRepsColumn,
+                ]}
                 value={exercise.reps}
                 onChangeText={(v) => onChangeExerciseReps(index, exIdx, v)}
                 onBlur={() =>
@@ -194,18 +201,21 @@ export function SplitDayRow({
                 accessibilityLabel={`Reps for ${exercise.name}`}
               />
               <TouchableOpacity
+                style={styles.editRemoveExercise}
                 onPress={() => onRemoveExercise(index, exIdx)}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                hitSlop={{ left: 4, right: 8 }}
                 accessibilityRole='button'
                 accessibilityLabel={`Remove ${exercise.name}`}
               >
-                <Text style={styles.removeExerciseBtnText}>− Remove</Text>
+                <Icon name='close' size={18} color={colors.textMuted} />
               </TouchableOpacity>
             </View>
           ))}
-          <TouchableOpacity style={styles.addExerciseBtn} onPress={openPicker}>
-            <Text style={styles.addExerciseBtnText}>+ Add exercise</Text>
-          </TouchableOpacity>
+          <Button
+            label='Add exercise'
+            variant='quiet'
+            onPress={openPicker}
+          />
         </View>
       )}
 

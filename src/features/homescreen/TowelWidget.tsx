@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { Text, TextInput } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { Figure, Text, TextInput } from "@shared/components/Text";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { useFocusEffect } from "@react-navigation/native";
@@ -45,7 +46,7 @@ function TowelPhoto({
   readonly colors: ThemeColors;
 }): React.JSX.Element {
   return (
-    <View style={[{ backgroundColor: colors.badgeBackground, borderRadius: radius.lg, overflow: "hidden" }, style]}>
+    <View style={[{ backgroundColor: colors.badgeBackground, borderRadius: radius.sm, overflow: "hidden" }, style]}>
       {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
     </View>
   );
@@ -159,10 +160,11 @@ export default function TowelWidget(): React.JSX.Element {
             <Text style={styles.name} numberOfLines={1}>
               {current.name}
             </Text>
-            <Text style={[styles.meta, due && styles.due]}>
-              {due ? "Time to wash · " : ""}
-              {current.uses} of {current.washAfter} uses
-            </Text>
+            <View style={styles.uses}>
+              <Figure style={[styles.usesValue, due && styles.due]}>{current.uses}</Figure>
+              <Text style={styles.usesUnit}>of {current.washAfter} uses</Text>
+            </View>
+            {due ? <Text style={[styles.meta, styles.due]}>Time to wash</Text> : null}
             <Text style={styles.meta}>
               {current.lastUsed
                 ? `Last used ${formatDate(current.lastUsed, LAST_USED_FORMAT)}`
@@ -170,11 +172,11 @@ export default function TowelWidget(): React.JSX.Element {
             </Text>
             <Bar pct={(current.uses / current.washAfter) * 100} tone={due ? colors.error : colors.accent} />
             <View style={styles.actions}>
-              <Button size="sm" label="Swap" variant={due ? "quiet" : "primary"} onPress={() => setPicking(true)} />
+              <Button size="sm" label="Swap" variant="quiet" onPress={() => setPicking(true)} />
               <Button
                 size="sm"
                 label="Washed"
-                variant={due ? "primary" : "quiet"}
+                variant="quiet"
                 tone={due ? colors.error : undefined}
                 onPress={() => void change((r) => washTowel(r, current.id))}
               />
@@ -221,9 +223,9 @@ export default function TowelWidget(): React.JSX.Element {
                 onLongPress={() => openSheet({ ...towel })}
               >
                 <TowelPhoto uri={towel.photoUri} style={[styles.tile, selected && styles.selected]} colors={colors} />
-                <Text style={[styles.count, towel.uses >= towel.washAfter && styles.due]}>
+                <Figure style={[styles.count, towel.uses >= towel.washAfter && styles.due]}>
                   {towel.uses}/{towel.washAfter}
-                </Text>
+                </Figure>
                 <Text style={styles.cellName} numberOfLines={1}>
                   {towel.name}
                 </Text>
@@ -237,7 +239,7 @@ export default function TowelWidget(): React.JSX.Element {
             onPress={() => openSheet(newDraft())}
           >
             <View style={[styles.tile, styles.addTile]}>
-              <Text style={styles.addGlyph}>+</Text>
+              <Icon name="plus" size={24} color={colors.accent} />
             </View>
             <Text style={styles.cellName}>Add</Text>
           </Pressable>
@@ -291,6 +293,7 @@ export default function TowelWidget(): React.JSX.Element {
               <Button
                 variant="danger"
                 label="Delete towel"
+                style={styles.delete}
                 onPress={() => {
                   const towel = rack.towels.find((t) => t.id === draft.id);
                   if (towel) confirmDelete(towel);
@@ -311,25 +314,26 @@ const makeStyles = (colors: ThemeColors) =>
     row: { flexDirection: "row", gap: space.md },
     photo: { width: 96, height: 96 },
     info: { flex: 1, gap: space.xs },
-    name: { fontSize: 16, fontWeight: "700", color: colors.textPrimary },
+    name: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
     meta: { fontSize: 12, color: colors.textSecondary },
+    uses: { flexDirection: "row", alignItems: "baseline", gap: space.xs },
+    usesValue: { fontSize: 28, color: colors.textPrimary },
+    usesUnit: { fontSize: 14, color: colors.textMuted },
     due: { color: colors.error, fontWeight: "700" },
     actions: { flexDirection: "row", gap: space.sm, marginTop: space.xs },
     grid: { flexDirection: "row", flexWrap: "wrap", gap: space.md },
-    cell: { width: "30%", alignItems: "center", gap: space.xs },
+    cell: { width: "30%", gap: space.xs },
     tile: { width: "100%", aspectRatio: 1 },
     selected: { borderWidth: 3, borderColor: colors.accent },
-    count: { fontSize: 12, fontWeight: "700", color: colors.textPrimary },
+    count: { fontSize: 16, color: colors.textPrimary },
     cellName: { fontSize: 12, color: colors.textSecondary },
     addTile: {
-      borderWidth: 2,
-      borderStyle: "dashed",
-      borderColor: colors.surfaceBorder,
-      borderRadius: radius.lg,
+      backgroundColor: colors.badgeBackground,
+      borderRadius: radius.sm,
       alignItems: "center",
       justifyContent: "center",
     },
-    addGlyph: { fontSize: 28, color: colors.accent },
+    delete: { backgroundColor: "transparent", paddingHorizontal: 0 },
     form: { gap: space.md },
     preview: { width: "100%", aspectRatio: 1, maxHeight: 220 },
     input: {
@@ -339,7 +343,8 @@ const makeStyles = (colors: ThemeColors) =>
       borderRadius: radius.md,
       paddingHorizontal: space.md,
       paddingVertical: space.sm,
-      fontSize: 15,
+      minHeight: 44,
+      fontSize: 16,
       color: colors.textPrimary,
     },
   });

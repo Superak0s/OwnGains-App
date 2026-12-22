@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View, TouchableOpacity, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
+import { Button, radius, space } from "@shared/components/ui";
 import ModalSheet from "@shared/components/ModalSheet";
 import { SuggestionsBox } from "@shared/components/SuggestionsBox";
 import { useTheme } from "@shared/context/ThemeContext";
@@ -78,7 +79,7 @@ export default function MatchReviewModal({
       <View style={styles.row}>
         <Text style={styles.name}>{entry.name}</Text>
         <Text style={styles.location}>
-          {[`Day ${entry.dayNumber}`, entry.split].filter(Boolean).join(" · ")}
+          {[`Day ${entry.dayNumber}`, entry.split].filter(Boolean).join(", ")}
         </Text>
         <TextInput
           style={styles.input}
@@ -95,23 +96,23 @@ export default function MatchReviewModal({
             }
           />
         )}
-        <TouchableOpacity
+        <Button
+          label="Keep as custom"
+          variant="quiet"
+          full
           style={styles.keepButton}
           onPress={() => resolve(null)}
-          accessibilityRole="button"
           accessibilityLabel={`Keep "${entry.name}" as a custom exercise`}
-        >
-          <Text style={styles.keepButtonText}>Keep as custom</Text>
-        </TouchableOpacity>
+        />
         {canUndo && onUndo && (
-          <TouchableOpacity
+          <Button
+            label="Undo last"
+            variant="quiet"
+            full
             style={styles.undoButton}
             onPress={onUndo}
-            accessibilityRole="button"
             accessibilityLabel="Undo the last answer"
-          >
-            <Text style={styles.undoButtonText}>↩ Undo last</Text>
-          </TouchableOpacity>
+          />
         )}
       </View>
     </ModalSheet>
@@ -120,40 +121,24 @@ export default function MatchReviewModal({
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    row: { marginBottom: 8 },
+    row: { marginBottom: space.sm },
     name: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
-    location: { fontSize: 12, color: colors.textMuted, marginBottom: 8 },
-    input: {
-      borderWidth: 1,
-      borderColor: colors.separator,
-      borderRadius: 8,
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-      color: colors.textPrimary,
-      backgroundColor: colors.surface,
-    },
-    keepButton: {
-      marginTop: 14,
-      borderWidth: 1.5,
-      borderColor: colors.accent,
-      borderRadius: 10,
-      paddingVertical: 12,
-      paddingHorizontal: 18,
-      alignItems: "center",
-    },
-    keepButtonText: {
-      fontSize: 15,
-      fontWeight: "600",
-      color: colors.accent,
-    },
-    undoButton: {
-      marginTop: 10,
-      paddingVertical: 10,
-      alignItems: "center",
-    },
-    undoButtonText: {
+    location: {
       fontSize: 14,
-      fontWeight: "600",
       color: colors.textMuted,
+      marginBottom: space.md,
     },
+    input: {
+      minHeight: 44,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      borderRadius: radius.md,
+      paddingHorizontal: space.md,
+      paddingVertical: space.sm,
+      fontSize: 16,
+      color: colors.textPrimary,
+      backgroundColor: colors.inputBackground,
+    },
+    keepButton: { marginTop: space.lg },
+    undoButton: { marginTop: space.sm },
   });

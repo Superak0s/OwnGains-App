@@ -18,7 +18,9 @@ import {
   AppState,
   type ScrollViewInstance,
 } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { Bar, Button, Note, radius, space } from "@shared/components/ui";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useWorkoutPick } from "@shared/context/WorkoutContext";
 import { useAuth } from "@shared/context/AuthContext";
@@ -110,12 +112,13 @@ type NextWorkoutWidgetProps = {
   readonly onGoToWorkout: () => void;
   readonly onLogPastWorkout: () => void;
   readonly onCreatePlan: () => void;
+  readonly colors: ThemeColors;
   readonly styles: ReturnType<typeof makeStyles>;
 };
 
 function getDayStatusLabel(locked: boolean, sessionActive: boolean): string {
-  if (locked) return "✓ Done";
-  return sessionActive ? "In Progress" : "Not Started";
+  if (locked) return "Done";
+  return sessionActive ? "In progress" : "Not started";
 }
 
 function NextWorkoutWidget({
@@ -129,11 +132,13 @@ function NextWorkoutWidget({
   onGoToWorkout,
   onLogPastWorkout,
   onCreatePlan,
+  colors,
   styles,
 }: NextWorkoutWidgetProps): React.JSX.Element {
   if (!selectedSplit || !workoutData) {
     return (
       <SetUpPlanPrompt
+        primary
         message="No workout plan yet. Set one up to see today's session here."
         onCreatePlan={onCreatePlan}
         styles={styles}
@@ -144,53 +149,52 @@ function NextWorkoutWidget({
   const dayTitle = getDayTitle(workoutData, currentDay);
   const locked = isDayLocked(currentDay);
   const sessionActive = hasActiveSession();
-  let goLabel = "Start Workout";
-  if (locked) goLabel = "View Workout";
-  else if (sessionActive) goLabel = "Resume Workout";
+  let goLabel = "Start workout";
+  if (locked) goLabel = "View workout";
+  else if (sessionActive) goLabel = "Resume workout";
 
   return (
     <View>
-      <View style={styles.currentDayHeader}>
-        <Text style={styles.currentDayText} numberOfLines={1}>
-          {dayTitle ? `${dayLabel(displayDay)} - ${dayTitle}` : dayLabel(displayDay)}
+      <View style={styles.nextDayHeader}>
+        <Text style={styles.nextDayNumber}>{dayLabel(displayDay)}</Text>
+        <Text style={styles.nextDayStatus}>
+          {getDayStatusLabel(locked, sessionActive)}
         </Text>
-        <View style={locked ? styles.lockedBadge : styles.completeBadge}>
-          <Text
-            style={locked ? styles.lockedBadgeText : styles.completeBadgeText}
-          >
-            {getDayStatusLabel(locked, sessionActive)}
-          </Text>
-        </View>
       </View>
+      {!!dayTitle && (
+        <Text style={styles.nextDayMuscles} numberOfLines={2}>
+          {dayTitle}
+        </Text>
+      )}
+      <Button
+        full
+        variant="quiet"
+        tone={getDayOverviewTint(colors, locked, false)}
+        label={goLabel}
+        onPress={onGoToWorkout}
+        style={styles.goToWorkoutButton}
+      />
       <View style={styles.dayActions}>
         <TouchableOpacity
-          style={styles.changeDayButton}
+          style={styles.dayAction}
           accessibilityRole='button'
           accessibilityLabel='Change day'
           ref={tutorialAnchor("home.changeDay")}
           onPress={onChangeDay}
         >
-          <Text style={styles.changeDayButtonText}>Change Day</Text>
+          <Text style={styles.dayActionText}>Change day</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.goToWorkoutButton}
-          accessibilityRole='button'
-          accessibilityLabel={goLabel}
-          onPress={onGoToWorkout}
-        >
-          <Text style={styles.goToWorkoutButtonText}>{`${goLabel} →`}</Text>
-        </TouchableOpacity>
+        {!locked && !sessionActive && (
+          <TouchableOpacity
+            style={styles.dayAction}
+            accessibilityRole='button'
+            accessibilityLabel='Log a past workout without timings'
+            onPress={onLogPastWorkout}
+          >
+            <Text style={styles.dayActionText}>Log a past workout</Text>
+          </TouchableOpacity>
+        )}
       </View>
-      {!locked && !sessionActive && (
-        <TouchableOpacity
-          style={styles.logPastButton}
-          accessibilityRole='button'
-          accessibilityLabel='Log a past workout without timings'
-          onPress={onLogPastWorkout}
-        >
-          <Text style={styles.logPastButtonText}>Log a past workout</Text>
-        </TouchableOpacity>
-      )}
       {locked && (
         <Text style={styles.lockedHintText}>
           You finished this day. Pick another to keep training.
@@ -212,24 +216,25 @@ type WeeklyProgressWidgetProps = {
 
 function SetUpPlanPrompt({
   message,
+  primary,
   onCreatePlan,
   styles,
 }: {
   readonly message: string;
+  readonly primary?: boolean;
   readonly onCreatePlan: () => void;
   readonly styles: ReturnType<typeof makeStyles>;
 }): React.JSX.Element {
   return (
     <View style={styles.widgetEmpty}>
       <Text style={styles.widgetLineMuted}>{message}</Text>
-      <TouchableOpacity
-        style={styles.widgetEmptyButton}
-        accessibilityRole='button'
-        accessibilityLabel='Set up a workout plan'
+      <Button
+        variant={primary ? "primary" : "quiet"}
+        size={primary ? "md" : "sm"}
+        label="Set up a plan"
+        accessibilityLabel="Set up a workout plan"
         onPress={onCreatePlan}
-      >
-        <Text style={styles.widgetEmptyButtonText}>Set Up a Plan →</Text>
-      </TouchableOpacity>
+      />
     </View>
   );
 }
@@ -244,14 +249,13 @@ function HistoryLoadFailed({
   return (
     <View style={styles.widgetEmpty}>
       <Text style={styles.widgetLineMuted}>Couldn't load your history.</Text>
-      <TouchableOpacity
-        style={styles.widgetRetryButton}
-        accessibilityRole='button'
-        accessibilityLabel='Retry loading workout history'
+      <Button
+        variant="quiet"
+        size="sm"
+        label="Retry"
+        accessibilityLabel="Retry loading workout history"
         onPress={onRetry}
-      >
-        <Text style={styles.widgetRetryButtonText}>Retry</Text>
-      </TouchableOpacity>
+      />
     </View>
   );
 }
@@ -281,26 +285,21 @@ function WeeklyProgressWidget({
 
   return (
     <View style={styles.weeklyProgressWrap}>
-      <View style={styles.weeklyProgressHeaderRow}>
-        <Text style={styles.weeklyProgressPercent}>{percent}%</Text>
-        <Text style={styles.weeklyProgressCount}>
+      <View style={styles.figureRow}>
+        <Figure style={styles.weeklyProgressPercent}>{percent}%</Figure>
+        <Text style={styles.figureUnit}>
           {lockedCount}/{total} days done
         </Text>
       </View>
       <View
-        style={styles.weeklyProgressTrack}
+        accessible
         accessibilityRole='progressbar'
         accessibilityLabel={`${lockedCount} of ${total} days done this week`}
         accessibilityValue={{ min: 0, max: 100, now: percent }}
       >
-        <View
-          style={[
-            styles.weeklyProgressFill,
-            {
-              width: `${percent}%`,
-              backgroundColor: percent === 100 ? colors.success : colors.accent,
-            },
-          ]}
+        <Bar
+          pct={percent}
+          tone={percent === 100 ? colors.success : colors.accent}
         />
       </View>
       <View
@@ -313,6 +312,7 @@ function WeeklyProgressWidget({
             label={displayNumber}
             done={isDayLocked(day.dayNumber)}
             isToday={day.dayNumber === currentDay}
+            colors={colors}
             styles={styles}
           />
         ))}
@@ -325,11 +325,13 @@ function WeeklyProgressDot({
   label,
   done,
   isToday,
+  colors,
   styles,
 }: {
   readonly label: number;
   readonly done: boolean;
   readonly isToday: boolean;
+  readonly colors: ThemeColors;
   readonly styles: ReturnType<typeof makeStyles>;
 }): React.JSX.Element {
   return (
@@ -341,16 +343,16 @@ function WeeklyProgressDot({
       ]}
     >
       {done ? (
-        <Text style={styles.weeklyProgressDotCheck}>✓</Text>
+        <Icon name="check" size={14} color={colors.textOnAccent} />
       ) : (
-        <Text
+        <Figure
           style={[
             styles.weeklyProgressDotNumber,
             isToday && styles.weeklyProgressDotNumberToday,
           ]}
         >
           {label}
-        </Text>
+        </Figure>
       )}
     </View>
   );
@@ -402,12 +404,13 @@ function WorkoutStreakWidget({
       accessible
       accessibilityLabel={`${weeklyStreak.count}${historyBounded ? " or more" : ""} week streak. ${getStreakSubtitle(weeklyStreak)}`}
     >
-      {weeklyStreak.count > 0 && <Text style={styles.streakEmoji}>🔥</Text>}
-      <Text style={styles.streakNumber}>
-        {weeklyStreak.count}
-        {historyBounded ? "+" : ""}
-      </Text>
-      <Text style={styles.streakLabel}>week streak</Text>
+      <View style={styles.figureRow}>
+        <Figure style={styles.streakNumber}>
+          {weeklyStreak.count}
+          {historyBounded ? "+" : ""}
+        </Figure>
+        <Text style={styles.figureUnit}>week streak</Text>
+      </View>
       <Text style={styles.streakSub}>{getStreakSubtitle(weeklyStreak)}</Text>
     </View>
   );
@@ -423,7 +426,7 @@ function SwitchToTrainerWidget({
   const { offerTrainerTour } = useTutorial();
   return (
     <TouchableOpacity
-      style={[styles.streakWrap, isOffline && styles.widgetDisabled]}
+      style={[styles.trainerSwitch, isOffline && styles.widgetDisabled]}
       disabled={isOffline}
       onPress={() => {
         void setAppRole("trainer");
@@ -433,8 +436,7 @@ function SwitchToTrainerWidget({
       accessibilityLabel={isOffline ? "Trainer Mode needs online mode" : "Switch to Trainer Mode"}
       accessibilityState={{ disabled: isOffline }}
     >
-      <Text style={styles.streakEmoji}>👥</Text>
-      <Text style={styles.streakLabel}>Trainer Mode</Text>
+      <Text style={styles.trainerTitle}>Trainer mode</Text>
       <Text style={styles.streakSub}>
         {isOffline ? "Needs online mode" : "Tap to coach your clients"}
       </Text>
@@ -491,7 +493,7 @@ function getDayTitle(
   const day = workoutData?.days?.find(
     (d: WorkoutDay) => d.dayNumber === dayNumber,
   );
-  return day?.primaryMuscles?.join("/") ?? "";
+  return day?.primaryMuscles?.join(", ") ?? "";
 }
 
 function formatSessionTime(dateString: string | null | undefined): string {
@@ -642,7 +644,7 @@ export default function HomeScreen(): React.JSX.Element {
   );
 
   const widgetBoard = useWidgetBoard(addAndReveal, {
-    onError: (message) => alert("Can't Add Widget", message, [{ text: "OK" }]),
+    onError: (message) => alert("Can't add widget", message, [{ text: "OK" }]),
   });
 
   const { closeGallery } = widgetBoard;
@@ -706,6 +708,7 @@ export default function HomeScreen(): React.JSX.Element {
             onGoToWorkout={() => navigation.navigate("Workout")}
             onLogPastWorkout={() => setPastWorkoutDate(new Date())}
             onCreatePlan={() => navigation.navigate("Plan")}
+            colors={colors}
             styles={styles}
           />
         );
@@ -777,7 +780,7 @@ export default function HomeScreen(): React.JSX.Element {
   function handleHistoryError(error: unknown): void {
     if ((error as Error)?.message === "SESSION_EXPIRED") {
       alert(
-        "Session Expired",
+        "Session expired",
         "Your session has expired. Please log in again.",
         [
           {
@@ -874,7 +877,7 @@ export default function HomeScreen(): React.JSX.Element {
     saveCurrentDay(day).catch((error: unknown) => {
       captureException(error, { stage: "homeChangeDay" });
       alert(
-        "Couldn't Change Day",
+        "Couldn't change day",
         "Your day wasn't changed. Try again.",
         [{ text: "OK" }],
         "error",
@@ -893,7 +896,7 @@ export default function HomeScreen(): React.JSX.Element {
     if (hasActiveSession()) {
       if (isDayLocked(day)) {
         alert(
-          "Day Already Completed",
+          "Day already completed",
           `You already finished Day ${shownNumber} this week, so your workout in progress can't move there. Pick another day or end the workout first.`,
           [{ text: "OK" }],
           "warning",
@@ -901,7 +904,7 @@ export default function HomeScreen(): React.JSX.Element {
         return;
       }
       alert(
-        "Move Workout",
+        "Move workout",
         `Logged exercises move to Day ${shownNumber}. Ones you haven't started stay behind.\n\nShared exercises use Day ${shownNumber}'s sets and reps.`,
         [
           { text: "Cancel", style: "cancel" },
@@ -928,7 +931,7 @@ export default function HomeScreen(): React.JSX.Element {
       setSelectedSession({ ...selectedSession, note });
     } catch (error) {
       alert(
-        "Couldn't Save Note",
+        "Couldn't save note",
         userFacingError(error, "Check your connection and try again."),
         [{ text: "OK" }],
         "error",
@@ -954,7 +957,7 @@ export default function HomeScreen(): React.JSX.Element {
       metric.count("home.session_details_load_failed");
       captureException(error, { stage: "loadSessionDetails" });
       alert(
-        "Couldn't Load Session",
+        "Couldn't load session",
         "We couldn't load this workout. Check your connection and try again.",
         [
           { text: "Cancel", style: "cancel" },
@@ -1085,7 +1088,7 @@ export default function HomeScreen(): React.JSX.Element {
                   onPress={() => setServerNoticeDismissed(true)}
                   style={styles.noticeBannerAction}
                 >
-                  <Text style={styles.noticeBannerLink}>✕</Text>
+                  <Icon name="close" size={18} />
                 </TouchableOpacity>
               </View>
               {serverNoticeOpen && (
@@ -1151,24 +1154,12 @@ export default function HomeScreen(): React.JSX.Element {
               <Text style={styles.emptyText}>
                 No widgets on your home screen yet
               </Text>
-              <TouchableOpacity
-                style={styles.emptyButton}
-                accessibilityRole='button'
-                accessibilityLabel='Add a widget'
-                onPress={widgetBoard.openGallery}
-              >
-                <Text style={styles.emptyButtonText}>+ Add a Widget</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.emptySecondaryButton}
-                accessibilityRole='button'
-                accessibilityLabel='Restore default widgets'
+              <Button label="Add a widget" onPress={widgetBoard.openGallery} />
+              <Button
+                variant="quiet"
+                label="Restore default widgets"
                 onPress={() => void resetToDefaults()}
-              >
-                <Text style={styles.emptySecondaryButtonText}>
-                  Restore default widgets
-                </Text>
-              </TouchableOpacity>
+              />
             </View>
           )}
 
@@ -1208,7 +1199,7 @@ export default function HomeScreen(): React.JSX.Element {
         <ModalSheet
           visible={showDayPicker}
           onClose={() => setShowDayPicker(false)}
-          title='Select Workout Day'
+          title='Select workout day'
           showCancelButton={false}
           showConfirmButton={false}
           scrollable
@@ -1231,15 +1222,14 @@ export default function HomeScreen(): React.JSX.Element {
               isCurrent={day.dayNumber === currentDay}
               isLocked={isDayLocked(day.dayNumber)}
               onPress={() => handleSelectDay(day.dayNumber)}
+              colors={colors}
               styles={styles}
             />
           ))}
-          <View style={styles.modalFooter}>
-            <Text style={styles.modalFooterText}>
-              Days you finished can be viewed but not changed. They reset every
-              Monday.
-            </Text>
-          </View>
+          <Note>
+            Days you finished can be viewed but not changed. They reset every
+            Monday.
+          </Note>
         </ModalSheet>
 
         <ModalSheet
@@ -1259,17 +1249,17 @@ export default function HomeScreen(): React.JSX.Element {
           scrollable
         >
           {sessionsForSelectedDate.length === 0 ? (
-            <Text style={styles.modalEmptyText}>
-              No workouts logged on this day.
-            </Text>
+            <Note>No workouts logged on this day.</Note>
           ) : (
-            sessionsForSelectedDate.map((session) => (
+            sessionsForSelectedDate.map((session, index) => (
               <SessionListItem
                 key={session.id}
                 session={session}
+                last={index === sessionsForSelectedDate.length - 1}
                 loading={loadingSessionId === session.id}
                 disabled={loadingSessionId !== null}
                 onPress={() => handleSessionPress(session)}
+                colors={colors}
                 styles={styles}
               />
             ))
@@ -1294,7 +1284,7 @@ export default function HomeScreen(): React.JSX.Element {
         <ModalSheet
           visible={showSessionDetails}
           onClose={() => setShowSessionDetails(false)}
-          title='Session Details'
+          title='Session details'
           showCancelButton={false}
           showConfirmButton={false}
           scrollable={true}
@@ -1331,6 +1321,7 @@ function DayOptionRow({
   isCurrent,
   isLocked,
   onPress,
+  colors,
   styles,
 }: {
   readonly day: WorkoutDay;
@@ -1338,15 +1329,12 @@ function DayOptionRow({
   readonly isCurrent: boolean;
   readonly isLocked: boolean;
   readonly onPress: () => void;
+  readonly colors: ThemeColors;
   readonly styles: ReturnType<typeof makeStyles>;
 }): React.JSX.Element {
   return (
     <TouchableOpacity
-      style={[
-        styles.dayOption,
-        isLocked && styles.dayOptionComplete,
-        isCurrent && styles.dayOptionCurrent,
-      ]}
+      style={[styles.listRow, styles.listRowRule]}
       accessibilityRole='button'
       accessibilityLabel={[
         `Day ${displayNumber}`,
@@ -1359,56 +1347,48 @@ function DayOptionRow({
       accessibilityState={{ selected: isCurrent }}
       onPress={onPress}
     >
-      <View style={styles.dayOptionLeft}>
+      <View style={styles.listMain}>
         <Text
           style={[
-            styles.dayOptionNumber,
+            styles.listTitle,
             isLocked && styles.dayOptionTextComplete,
             isCurrent && styles.dayOptionTextCurrent,
           ]}
         >
           {`Day ${displayNumber}`}
         </Text>
-        <Text style={styles.dayOptionMuscles}>
+        <Text style={styles.listMeta}>
           {(day.primaryMuscles ?? []).join(", ")}
         </Text>
-        {isLocked && (
-          <Text style={styles.lockedText}>Done · tap to view</Text>
-        )}
+        {isLocked && <Text style={styles.lockedText}>Done, tap to view</Text>}
       </View>
-      <View style={styles.dayOptionRight}>
-        {isCurrent && (
-          <View style={styles.currentBadge}>
-            <Text style={styles.currentBadgeText}>Current</Text>
-          </View>
-        )}
-        {isLocked && (
-          <View style={styles.completeIcon}>
-            <Text style={styles.completeIconText}>✓</Text>
-          </View>
-        )}
-      </View>
+      {isCurrent && <Text style={styles.currentText}>Current</Text>}
+      {isLocked && <Icon name="check" color={colors.success} />}
     </TouchableOpacity>
   );
 }
 
 function SessionListItem({
   session,
+  last,
   loading,
   disabled,
   onPress,
+  colors,
   styles,
 }: {
   readonly session: WorkoutSession;
+  readonly last: boolean;
   readonly loading: boolean;
   readonly disabled: boolean;
   readonly onPress: () => void;
+  readonly colors: ThemeColors;
   readonly styles: ReturnType<typeof makeStyles>;
 }): React.JSX.Element {
   const title = sessionTitle(session);
   return (
     <TouchableOpacity
-      style={styles.sessionListItem}
+      style={[styles.listRow, !last && styles.listRowRule]}
       accessibilityRole='button'
       accessibilityLabel={[
         title
@@ -1425,31 +1405,32 @@ function SessionListItem({
       disabled={disabled}
       onPress={onPress}
     >
-      <View style={styles.sessionListLeft}>
-        <Text style={styles.sessionListTitle}>
+      <View style={styles.listMain}>
+        <Text style={styles.listTitle}>
           {title
-            ? `${dayLabel(session.dayNumber)} - ${title}`
+            ? `${dayLabel(session.dayNumber)}, ${title}`
             : dayLabel(session.dayNumber)}
         </Text>
-        <View style={styles.sessionListMeta}>
-          <Text style={styles.sessionListTime}>
-            {formatSessionTime(session.startTime)}
-          </Text>
-          {!!session.totalDuration && (
-            <Text style={styles.sessionListDuration}>
-              {` • ${formatTime(session.totalDuration, "N/A")}`}
-            </Text>
-          )}
-          <Text style={styles.sessionListSets}>
-            {` • ${session.completedSets} sets`}
-          </Text>
-        </View>
+        <Text style={styles.listMeta}>
+          {[
+            formatSessionTime(session.startTime),
+            session.totalDuration
+              ? formatTime(session.totalDuration, "N/A")
+              : "",
+          ]
+            .filter(Boolean)
+            .join(", ")}
+        </Text>
         <TrainerLoggedBadge {...session} />
+      </View>
+      <View style={styles.sessionSets}>
+        <Figure style={styles.sessionSetsValue}>{session.completedSets}</Figure>
+        <Text style={styles.listMeta}>sets</Text>
       </View>
       {loading ? (
         <ActivityIndicator size='small' />
       ) : (
-        <Text style={styles.sessionListArrow}>›</Text>
+        <Icon name="chevronRight" color={colors.textMuted} />
       )}
     </TouchableOpacity>
   );
@@ -1466,468 +1447,124 @@ const makeStyles = (colors: ThemeColors) => {
     errorBanner: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
-      gap: 12,
-      padding: 12,
-      marginBottom: 16,
-      borderRadius: 12,
-      backgroundColor: colors.error + "1A",
+      gap: space.md,
+      padding: space.md,
+      marginBottom: space.lg,
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface,
     },
-    errorBannerText: {
-      flex: 1,
-      fontSize: 13,
-      color: colors.error,
-    },
+    errorBannerText: { flex: 1, fontSize: 14, color: colors.error },
     errorBannerRetry: {
-      fontSize: 13,
-      fontWeight: "700",
-      color: colors.error,
+      fontSize: 14,
+      fontWeight: "600",
+      color: colors.accent,
+      paddingVertical: space.sm,
     },
     noticeBanner: {
-      paddingLeft: 12,
-      paddingVertical: 2,
-      marginBottom: 16,
-      borderRadius: 12,
-      backgroundColor: colors.inputBackground,
-      borderWidth: 1,
-      borderColor: colors.inputBorder,
+      paddingLeft: space.md,
+      marginBottom: space.lg,
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface,
     },
-    noticeBannerRow: {
-      flexDirection: "row",
-      alignItems: "center",
-    },
-    noticeBannerText: {
-      flex: 1,
-      fontSize: 13,
-      color: colors.textSecondary,
-    },
+    noticeBannerRow: { flexDirection: "row", alignItems: "center" },
+    noticeBannerText: { flex: 1, fontSize: 14, color: colors.textSecondary },
     noticeBannerAction: {
       minWidth: 44,
       minHeight: 44,
-      paddingHorizontal: 8,
+      paddingHorizontal: space.sm,
       alignItems: "center",
       justifyContent: "center",
     },
-    noticeBannerLink: {
-      fontSize: 13,
-      fontWeight: "700",
-      color: colors.accent,
-    },
+    noticeBannerLink: { fontSize: 14, fontWeight: "600", color: colors.accent },
     noticeBannerDetail: {
-      fontSize: 12,
+      fontSize: 14,
       color: colors.textSecondary,
-      paddingRight: 12,
-      paddingBottom: 10,
+      paddingRight: space.md,
+      paddingBottom: space.md,
     },
-    skeletonWrap: {
-      marginBottom: 20,
-    },
+    skeletonWrap: { gap: space.md, marginBottom: space.xl },
     skeletonCard: {
       height: 70,
-      borderRadius: 14,
-      marginBottom: 12,
+      borderRadius: radius.lg,
       backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
     },
-    skeletonCardTall: {
-      height: 120,
-    },
-    widgetLineMuted: {
-      fontSize: 12,
-      color: colors.textSecondary,
-      marginTop: 2,
-    },
-    widgetEmpty: {
-      alignItems: "center",
-      paddingVertical: 8,
-    },
-    widgetDisabled: {
-      opacity: 0.5,
-    },
-    widgetEmptyButton: {
-      minHeight: 44,
-      justifyContent: "center",
-      backgroundColor: colors.accent,
-      paddingHorizontal: 24,
-      paddingVertical: 12,
-      borderRadius: 12,
-      marginTop: 16,
-    },
-    widgetEmptyButtonText: {
-      color: colors.textOnAccent,
-      fontWeight: "600",
-      fontSize: 15,
-    },
-    widgetRetryButton: {
-      minHeight: 44,
-      paddingHorizontal: 20,
-      justifyContent: "center",
-      marginTop: 8,
-    },
-    widgetRetryButtonText: {
-      color: colors.accent,
-      fontWeight: "700",
-      fontSize: 14,
-    },
+    skeletonCardTall: { height: 120 },
+    widgetLineMuted: { fontSize: 14, color: colors.textSecondary },
+    widgetEmpty: { gap: space.md },
+    widgetDisabled: { opacity: 0.5 },
     emptyState: {
       alignItems: "center",
-      padding: 40,
-      backgroundColor: colors.surface,
-      borderRadius: 12,
+      gap: space.md,
+      paddingVertical: space.xl,
     },
-    emptyText: {
-      fontSize: 15,
-      color: colors.textMuted,
-      textAlign: "center",
-      marginBottom: 20,
-    },
-    emptyButton: {
-      minHeight: 44,
-      justifyContent: "center",
-      backgroundColor: colors.accent,
-      paddingHorizontal: 24,
-      paddingVertical: 12,
-      borderRadius: 12,
-    },
-    emptyButtonText: {
-      color: colors.textOnAccent,
-      fontWeight: "600",
-      fontSize: 15,
-    },
-    emptySecondaryButton: {
-      minHeight: 44,
-      paddingHorizontal: 16,
-      justifyContent: "center",
-      marginTop: 8,
-    },
-    emptySecondaryButtonText: {
-      color: colors.accent,
-      fontWeight: "600",
-      fontSize: 14,
-    },
-    modalEmptyText: {
-      fontSize: 15,
-      color: colors.textMuted,
-      textAlign: "center",
-      paddingVertical: 24,
-    },
-    currentDayHeader: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      marginBottom: 10,
-    },
-    currentDayText: {
-      flex: 1,
-      fontSize: 17,
-      fontWeight: "bold",
-      color: onTint,
-    },
-    completeBadge: {
-      backgroundColor: `${onTint}33`,
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      borderRadius: 16,
-    },
-    completeBadgeText: {
-      color: onTint,
-      fontSize: 12,
-      fontWeight: "600",
-    },
-    lockedBadge: {
-      backgroundColor: `${onTint}4D`,
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      borderRadius: 16,
-    },
-    lockedBadgeText: {
-      color: onTint,
-      fontSize: 12,
-      fontWeight: "600",
-    },
-    dayActions: {
-      flexDirection: "row",
-      gap: 10,
-      width: "100%",
-    },
-    changeDayButton: {
-      flex: 1,
-      minHeight: 44,
-      justifyContent: "center",
-      backgroundColor: `${onTint}33`,
-      paddingHorizontal: 12,
-      paddingVertical: 9,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: onTint,
-    },
-    changeDayButtonText: {
-      color: onTint,
-      fontSize: 14,
-      fontWeight: "600",
-      textAlign: "center",
-    },
-    goToWorkoutButton: {
-      flex: 1,
-      minHeight: 44,
-      justifyContent: "center",
-      backgroundColor: colors.accent,
-      paddingVertical: 9,
-      borderRadius: 8,
-    },
-    goToWorkoutButtonText: {
-      color: colors.textOnAccent,
-      fontSize: 14,
-      fontWeight: "600",
-      textAlign: "center",
-    },
-    logPastButton: {
-      alignSelf: "center",
-      minHeight: 44,
-      justifyContent: "center",
-      paddingHorizontal: 12,
-    },
-    logPastButtonText: {
-      color: onTint,
-      fontSize: 13,
-      fontWeight: "600",
-      textDecorationLine: "underline",
-    },
-    lockedHintText: {
-      marginTop: 8,
-      fontSize: 12,
-      color: onTint,
-      opacity: 0.9,
-      textAlign: "center",
-    },
-    calendarLoading: {
-      paddingVertical: 40,
-      alignItems: "center",
-    },
-    weeklyProgressWrap: {
-      paddingVertical: 2,
-    },
-    weeklyProgressHeaderRow: {
-      flexDirection: "row",
-      alignItems: "baseline",
-      justifyContent: "space-between",
-      marginBottom: 10,
-    },
-    weeklyProgressPercent: {
-      fontSize: 24,
-      fontWeight: "bold",
-      color: colors.textPrimary,
-    },
-    weeklyProgressCount: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.textSecondary,
-    },
-    weeklyProgressTrack: {
-      height: 8,
-      borderRadius: 4,
-      backgroundColor: colors.inputBackground,
-      overflow: "hidden",
-      marginBottom: 12,
-    },
-    weeklyProgressFill: {
-      height: "100%",
-      borderRadius: 4,
-    },
-    weeklyProgressDots: {
+    emptyText: { fontSize: 16, color: colors.textMuted, textAlign: "center" },
+    nextDayHeader: {
       flexDirection: "row",
       flexWrap: "wrap",
-      gap: 8,
+      alignItems: "baseline",
+      justifyContent: "space-between",
+      columnGap: space.md,
     },
+    nextDayNumber: { fontSize: 28, fontWeight: "700", color: onTint },
+    nextDayStatus: { fontSize: 14, fontWeight: "600", color: onTint },
+    nextDayMuscles: { fontSize: 16, color: onTint },
+    goToWorkoutButton: { marginTop: space.lg, backgroundColor: onTint },
+    dayActions: { flexDirection: "row", flexWrap: "wrap", columnGap: space.xl },
+    dayAction: { minHeight: 44, justifyContent: "center" },
+    dayActionText: { color: onTint, fontSize: 14, fontWeight: "600" },
+    lockedHintText: { fontSize: 14, color: onTint },
+    calendarLoading: { paddingVertical: 40, alignItems: "center" },
+    figureRow: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "baseline",
+      columnGap: space.sm,
+    },
+    figureUnit: { fontSize: 14, color: colors.textMuted },
+    weeklyProgressWrap: { gap: space.md },
+    weeklyProgressPercent: { fontSize: 28, color: colors.textPrimary },
+    weeklyProgressDots: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
     weeklyProgressDot: {
       width: 22,
       height: 22,
       borderRadius: 11,
-      borderWidth: 1.5,
+      borderWidth: 1,
       borderColor: colors.inputBorder,
-      backgroundColor: colors.inputBackground,
       alignItems: "center",
       justifyContent: "center",
     },
-    weeklyProgressDotToday: {
-      borderColor: colors.accent,
-      borderStyle: "dashed",
-    },
+    weeklyProgressDotToday: { borderColor: colors.accent },
     weeklyProgressDotDone: {
       backgroundColor: colors.success,
       borderColor: colors.success,
     },
-    weeklyProgressDotCheck: {
-      color: colors.textOnAccent,
-      fontSize: 12,
-      fontWeight: "bold",
-    },
-    weeklyProgressDotNumber: {
-      color: colors.textSecondary,
-      fontSize: 11,
-      fontWeight: "700",
-    },
-    weeklyProgressDotNumberToday: {
-      color: colors.accent,
-    },
-    streakWrap: {
-      alignItems: "center",
-      paddingVertical: 4,
-    },
-    streakLoading: {
-      paddingVertical: 16,
-      alignItems: "center",
-    },
-    streakEmoji: {
-      fontSize: 24,
-      marginBottom: 2,
-    },
-    streakNumber: {
-      fontSize: 32,
-      fontWeight: "bold",
-      color: colors.textPrimary,
-      lineHeight: 34,
-    },
-    streakLabel: {
-      fontSize: 12,
-      fontWeight: "700",
-      color: colors.textSecondary,
-      textTransform: "uppercase",
-      letterSpacing: 0.5,
-      marginBottom: 6,
-    },
-    streakSub: {
-      fontSize: 12,
-      color: colors.textSecondary,
-      textAlign: "center",
-    },
-    dayOption: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
-      marginBottom: 10,
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      borderWidth: 2,
-      borderColor: colors.surfaceBorder,
-    },
-    dayOptionCurrent: {
-      borderColor: colors.accent,
-      backgroundColor: colors.accentLight,
-    },
-    dayOptionComplete: {
-      backgroundColor: colors.background,
-      borderColor: colors.surfaceBorder,
-    },
-    dayOptionLeft: {
-      flex: 1,
-    },
-    dayOptionNumber: {
-      fontSize: 18,
-      fontWeight: "bold",
-      color: colors.textPrimary,
-      marginBottom: 4,
-    },
-    dayOptionTextCurrent: {
-      color: colors.accent,
-    },
-    dayOptionTextComplete: {
-      color: colors.textMuted,
-    },
-    dayOptionMuscles: {
-      fontSize: 14,
-      color: colors.textSecondary,
-      marginBottom: 4,
-    },
-    lockedText: {
-      fontSize: 12,
-      color: colors.success,
-      fontWeight: "600",
-    },
-    dayOptionRight: {
-      marginLeft: 10,
+    weeklyProgressDotNumber: { color: colors.textSecondary, fontSize: 12 },
+    weeklyProgressDotNumberToday: { color: colors.accent },
+    streakWrap: { gap: space.xs },
+    streakLoading: { paddingVertical: space.lg, alignItems: "center" },
+    streakNumber: { fontSize: 40, color: colors.textPrimary },
+    streakSub: { fontSize: 14, color: colors.textSecondary },
+    trainerSwitch: { minHeight: 44, justifyContent: "center", gap: space.xs },
+    trainerTitle: { fontSize: 16, fontWeight: "600", color: colors.accent },
+    listRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 8,
+      gap: space.md,
+      minHeight: 44,
+      paddingVertical: space.md,
     },
-    completeIcon: {
-      width: 32,
-      height: 32,
-      borderRadius: 16,
-      backgroundColor: colors.success,
-      alignItems: "center",
-      justifyContent: "center",
+    listRowRule: {
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
-    completeIconText: {
-      color: colors.textOnAccent,
-      fontSize: 18,
-      fontWeight: "bold",
-    },
-    currentBadge: {
-      backgroundColor: colors.accent,
-      paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: 12,
-    },
-    currentBadgeText: {
-      color: colors.textOnAccent,
-      fontSize: 12,
-      fontWeight: "600",
-    },
-    modalFooter: {
-      padding: 15,
-      paddingTop: 10,
-      borderTopWidth: 1,
-      borderTopColor: colors.surfaceBorder,
-      alignItems: "center",
-    },
-    modalFooterText: {
-      fontSize: 13,
-      color: colors.textSecondary,
-      textAlign: "center",
-    },
-    sessionListItem: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      paddingVertical: 16,
-      paddingHorizontal: 12,
-      backgroundColor: colors.inputBackground,
-      borderRadius: 8,
-      marginBottom: 8,
-    },
-    sessionListLeft: {
-      flex: 1,
-    },
-    sessionListTitle: {
-      fontSize: 16,
-      fontWeight: "600",
-      color: colors.textPrimary,
-      marginBottom: 6,
-    },
-    sessionListMeta: {
-      flexDirection: "row",
-      alignItems: "center",
-      flexWrap: "wrap",
-    },
-    sessionListTime: {
-      fontSize: 13,
-      color: colors.textSecondary,
-    },
-    sessionListDuration: {
-      fontSize: 13,
-      color: colors.textSecondary,
-    },
-    sessionListSets: {
-      fontSize: 13,
-      color: colors.textSecondary,
-    },
-    sessionListArrow: {
-      fontSize: 24,
-      color: colors.textMuted,
-      marginLeft: 10,
-    },
+    listMain: { flex: 1, gap: 2 },
+    listTitle: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
+    listMeta: { fontSize: 14, color: colors.textMuted },
+    dayOptionTextCurrent: { color: colors.accent },
+    dayOptionTextComplete: { color: colors.textMuted },
+    lockedText: { fontSize: 14, color: colors.success },
+    currentText: { fontSize: 14, fontWeight: "600", color: colors.accent },
+    sessionSets: { flexDirection: "row", alignItems: "baseline", gap: space.xs },
+    sessionSetsValue: { fontSize: 16, color: colors.textPrimary },
   });
 };

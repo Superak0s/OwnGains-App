@@ -6,7 +6,7 @@ import type { ThemeColors } from "@shared/context/ThemeContext"
 import type { SkinSummary } from "../services/marketplace"
 
 export const ratingText = (r: SkinSummary["rating"]) =>
-  r.average === null ? "No ratings yet" : `${r.average.toFixed(1)} ★ (${r.count})`
+  r.average === null ? "No ratings yet" : `${r.average.toFixed(1)} of 5 (${r.count})`
 
 export function skinContents(hasTheme: boolean, hasBoards: boolean, hasFont = false): string {
   const parts = [hasTheme && "Theme", hasFont && "Font", hasBoards && "Widget layouts"].filter((p) => p !== false)
@@ -28,7 +28,7 @@ export function SkinPreview({
   const { colors } = useUi()
   if (swatch.length === 0)
     return (
-      <View style={[styles.preview, styles.empty, { backgroundColor: colors.separator }, style]}>
+      <View style={[styles.preview, styles.empty, { backgroundColor: colors.separator, borderColor: colors.surfaceBorder }, style]}>
         <Text style={[styles.emptyText, { color: colors.textMuted }]} numberOfLines={2} adjustsFontSizeToFit>
           Layouts only
         </Text>
@@ -36,7 +36,7 @@ export function SkinPreview({
     )
   const [background, surface = colors.surface, accent = colors.accent, text = colors.textPrimary] = swatch
   return (
-    <View style={[styles.preview, { backgroundColor: background }, style]}>
+    <View style={[styles.preview, { backgroundColor: background, borderColor: colors.surfaceBorder }, style]}>
       <View style={[styles.heading, { backgroundColor: text }]} />
       <View style={[styles.block, { backgroundColor: surface }]}>
         <View style={[styles.dot, { backgroundColor: accent }]} />
@@ -59,10 +59,10 @@ export default function SkinCard({
 }): React.ReactElement {
   const { colors } = useUi()
   const author = skin.author ?? "Deleted user"
-  const rating = skin.rating.average === null ? "No ratings" : `${skin.rating.average.toFixed(1)} ★`
+  const rating = skin.rating.average === null ? "No ratings" : `${skin.rating.average.toFixed(1)} of 5`
   return (
     <TouchableOpacity
-      style={[styles.tile, { backgroundColor: colors.surface, borderColor: colors.surfaceBorder }]}
+      style={styles.tile}
       onPress={onPress}
       accessibilityRole='button'
       accessibilityLabel={`${skin.name} by ${author}, ${ratingText(skin.rating)}, ${skin.downloads} downloads`}
@@ -76,7 +76,7 @@ export default function SkinCard({
           by {author}
         </Text>
         <Text style={[styles.meta, { color: colors.textMuted }]} numberOfLines={1}>
-          {rating} · {skin.downloads} downloads
+          {rating}, {skin.downloads} downloads
         </Text>
       </View>
     </TouchableOpacity>
@@ -87,15 +87,19 @@ export default function SkinCard({
 export function SkinRow({
   skin,
   onPress,
+  first,
+  last,
   children,
 }: {
   readonly skin: SkinSummary
   readonly onPress?: () => void
+  readonly first: boolean
+  readonly last: boolean
   readonly children: React.ReactNode
 }): React.ReactElement {
-  const { colors } = useUi()
+  const { ui, colors } = useUi()
   return (
-    <View style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.surfaceBorder }]}>
+    <View style={[styles.row, { backgroundColor: colors.surface }, first && styles.rowFirst, last ? styles.rowLast : ui.rowRule]}>
       <TouchableOpacity
         style={styles.rowMain}
         onPress={onPress}
@@ -111,9 +115,10 @@ export function SkinRow({
           {skin.takenDown ? (
             <Text style={[styles.meta, { color: colors.error }]}>Removed by the marketplace: {skin.takenDown.reason}</Text>
           ) : (
-            <Text style={[styles.meta, { color: colors.textMuted }]} numberOfLines={1}>
-              {ratingText(skin.rating)} · {skin.downloads} downloads
-            </Text>
+            <>
+              <Text style={[styles.meta, { color: colors.textMuted }]}>{ratingText(skin.rating)}</Text>
+              <Text style={[styles.meta, { color: colors.textMuted }]}>{skin.downloads} downloads</Text>
+            </>
           )}
         </View>
       </TouchableOpacity>
@@ -123,22 +128,24 @@ export function SkinRow({
 }
 
 const styles = StyleSheet.create({
-  preview: { padding: space.sm, gap: 5, overflow: "hidden" },
+  preview: { padding: space.sm, gap: space.xs, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
   empty: { alignItems: "center", justifyContent: "center" },
-  emptyText: { fontSize: 12, fontWeight: "700", textAlign: "center" },
+  emptyText: { fontSize: 12, fontWeight: "600", textAlign: "center" },
   heading: { height: 6, width: "55%", borderRadius: 3 },
-  block: { flex: 1, borderRadius: 6, flexDirection: "row", alignItems: "center", paddingHorizontal: 6, gap: 5 },
+  block: { flex: 1, borderRadius: radius.sm, flexDirection: "row", alignItems: "center", paddingHorizontal: space.sm, gap: space.xs },
   dot: { width: 9, height: 9, borderRadius: radius.pill },
   textLine: { height: 4, width: "40%", borderRadius: 2, opacity: 0.5 },
   pill: { height: 9, width: "40%", borderRadius: radius.pill },
-  tile: { width: "48%", borderRadius: radius.lg, borderWidth: 1, overflow: "hidden" },
-  tilePreview: { height: 110 },
-  tileMeta: { padding: space.sm, gap: 2 },
-  name: { fontSize: 15, fontWeight: "700" },
+  tile: { width: "48%", gap: space.sm },
+  tilePreview: { height: 140, borderRadius: radius.lg, padding: space.md, gap: space.sm },
+  tileMeta: { gap: 2 },
+  name: { fontSize: 16, fontWeight: "600" },
   meta: { fontSize: 12 },
-  row: { flexDirection: "row", alignItems: "center", gap: space.sm, padding: space.sm, borderRadius: radius.lg, borderWidth: 1 },
+  row: { flexDirection: "row", alignItems: "center", gap: space.sm, padding: space.md },
+  rowFirst: { borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
+  rowLast: { borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
   rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.md },
-  thumb: { width: 52, height: 64, borderRadius: radius.sm, padding: 5, gap: 3 },
+  thumb: { width: 52, height: 64, borderRadius: radius.sm, padding: space.xs, gap: space.xs },
   rowText: { flex: 1, gap: 2 },
-  rowActions: { gap: space.xs },
+  rowActions: { gap: space.sm },
 })

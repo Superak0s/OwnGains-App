@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { View, StyleSheet, ActivityIndicator } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
 import { useTheme } from "@shared/context/ThemeContext";
 import { useTrackingApis } from "../TrackingApisContext";
 import {
@@ -183,12 +183,11 @@ export const DOMSFollowUp: React.FC<DOMSFollowUpProps> = ({
               >
                 {muscleLabel}
               </Text>
-              <Text style={[styles.value, { color: tone }]}>
-                {update.intensity}
-                <Text style={[styles.valueUnit, { color: colors.textMuted }]}>
-                  {" "}
-                  / 10
-                </Text>
+              <Text style={[styles.valueUnit, { color: colors.textMuted }]}>
+                <Figure style={[styles.value, { color: tone }]}>
+                  {update.intensity}
+                </Figure>{" "}
+                / 10
               </Text>
             </View>
             <Bar pct={update.intensity * 10} tone={tone} />
@@ -213,14 +212,16 @@ export const DOMSFollowUp: React.FC<DOMSFollowUpProps> = ({
                 styles={{
                   container: styles.pickerRow,
                   button: {
-                    minWidth: 34,
+                    minWidth: 44,
+                    minHeight: 44,
+                    justifyContent: "center",
                     paddingVertical: 6,
                     paddingHorizontal: 8,
                     borderRadius: radius.sm,
                     borderWidth: 1,
                     alignItems: "center",
                   },
-                  buttonText: { fontSize: 13, fontWeight: "600" },
+                  buttonText: { fontSize: 14, fontWeight: "600" },
                 }}
               />
             </View>
@@ -234,6 +235,7 @@ export const DOMSFollowUp: React.FC<DOMSFollowUpProps> = ({
                 }
                 onPress={() => handleFollowUp(soreness.id, update)}
                 disabled={!!submitting}
+                variant='quiet'
                 tone={tone}
               />
               <Button
@@ -271,10 +273,10 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "baseline",
   },
-  muscle: { fontSize: 17, fontWeight: "600" },
-  value: { fontSize: 22, fontWeight: "700", letterSpacing: -0.4 },
-  valueUnit: { fontSize: 13, fontWeight: "600", letterSpacing: 0 },
-  original: { fontSize: 13, lineHeight: 18 },
+  muscle: { fontSize: 16, fontWeight: "600" },
+  value: { fontSize: 28 },
+  valueUnit: { fontSize: 14 },
+  original: { fontSize: 14, lineHeight: 18 },
   pickerRow: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
 });
 

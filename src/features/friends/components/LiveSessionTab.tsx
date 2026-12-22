@@ -4,13 +4,13 @@ import {
   View,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
   Animated,
   type TextStyle,
 } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
+import { Bar, Button, EmptyState } from "@shared/components/ui";
 import { sharingApi } from "../services";
 import { mergeLiveSet } from "../utils";
 import { normalizeExerciseName } from "@utils/exerciseMatching";
@@ -23,7 +23,6 @@ import { useTheme } from "@shared/context/ThemeContext";
 import { useWorkoutPick } from "@shared/context/WorkoutContext";
 import { kgToDisplay } from "@features/workout/utils";
 import type { ThemeColors } from "@shared/context/ThemeContext";
-import { withAlpha } from "@utils/color";
 import type { SetTiming } from "@shared/types";
 import type {
   Friend,
@@ -56,7 +55,6 @@ interface LiveSessionTabProps {
 }
 
 interface RetryScreen {
-  icon: string;
   title: string;
   sub: string;
   button: string;
@@ -134,129 +132,79 @@ const makeLiveDotSt = (colors: ThemeColors) =>
     },
   });
 
-interface SetBubbleProps {
+interface SetCellProps {
   readonly setIndex: number;
   readonly setData: SetTiming | null;
 }
 
-const SetBubble = React.memo(function SetBubble({
+const SetCell = React.memo(function SetCell({
   setIndex,
   setData,
-}: SetBubbleProps) {
+}: SetCellProps) {
   const { colors } = useTheme();
-  const bbl = useMemo(() => makeBblStyles(colors), [colors]);
+  const exSt = useMemo(() => makeExStStyles(colors), [colors]);
   const { weightUnit } = useWorkoutPick("weightUnit");
-  const done = !!setData;
-  const isWarmup = done && (setData?.isWarmup ?? false);
+  const drops = setData?.drops?.length ?? 0;
 
   return (
-    <View
-      style={[bbl.bubble, done && bbl.bubbleDone, isWarmup && bbl.bubbleWarmup]}
-    >
-      <Text style={[bbl.num, done && bbl.numDone]}>
-        {isWarmup ? "W" : setIndex + 1}
+    <View style={exSt.set}>
+      <Text style={[exSt.setNum, setData?.isWarmup && { color: colors.warning }]}>
+        {setData?.isWarmup ? "W" : setIndex + 1}
       </Text>
-      {done && (
-        <View style={bbl.details}>
-          <Text style={bbl.detailText}>
-            {kgToDisplay(setData?.weight ?? 0, weightUnit)}
-            {weightUnit}
-          </Text>
-          <Text style={bbl.detailText}>×{setData?.reps ?? 0}</Text>
-          {!!setData?.drops?.length && (
-            <Text style={bbl.detailText}>↘{setData.drops.length}</Text>
-          )}
-        </View>
+      {setData && (
+        <Figure style={exSt.setValue}>
+          {kgToDisplay(Number(setData.weight) || 0, weightUnit)}
+          <Text style={exSt.setUnit}> {weightUnit}</Text> × {setData.reps ?? 0}
+        </Figure>
       )}
-      {done && (
-        <View style={bbl.check}>
-          <Text style={bbl.checkText}>✓</Text>
-        </View>
+      {drops > 0 && (
+        <Text style={exSt.setNum}>
+          {drops} {drops === 1 ? "drop" : "drops"}
+        </Text>
       )}
     </View>
   );
 });
 
-const makeBblStyles = (colors: ThemeColors) =>
-  StyleSheet.create({
-    bubble: {
-      width: 70,
-      height: 70,
-      borderRadius: 12,
-      backgroundColor: colors.separator,
-      borderWidth: 2,
-      borderColor: colors.surfaceBorder,
-      alignItems: "center",
-      justifyContent: "center",
-      position: "relative",
-      padding: 4,
-    },
-    bubbleDone: { backgroundColor: colors.accent, borderColor: colors.accent },
-    bubbleWarmup: { backgroundColor: colors.warning, borderColor: colors.warning },
-    num: {
-      fontSize: 18,
-      fontWeight: "bold",
-      color: colors.textMuted,
-      marginBottom: 2,
-    },
-    numDone: { color: colors.textOnAccent },
-    details: { alignItems: "center" },
-    detailText: { fontSize: 10, color: colors.textOnAccent, fontWeight: "500" },
-    check: {
-      position: "absolute",
-      top: -4,
-      right: -4,
-      width: 20,
-      height: 20,
-      borderRadius: 10,
-      backgroundColor: colors.success,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    checkText: { color: colors.textOnAccent, fontSize: 12, fontWeight: "bold" },
-  });
-
-interface ExerciseCardProps {
+interface ExerciseRowProps {
   readonly exerciseName: string;
   readonly primaryMuscles: string[];
   readonly secondaryMuscles: string[];
   readonly totalSets: number;
   readonly completedSetMap: Record<number, SetTiming>;
+  readonly last: boolean;
 }
 
-const ExerciseCard = React.memo(function ExerciseCard({
+const ExerciseRow = React.memo(function ExerciseRow({
   exerciseName,
   primaryMuscles,
   secondaryMuscles,
   totalSets,
   completedSetMap,
-}: ExerciseCardProps) {
+  last,
+}: ExerciseRowProps) {
   const { colors } = useTheme();
   const exSt = useMemo(() => makeExStStyles(colors), [colors]);
   const completedCount = Object.keys(completedSetMap).length;
   const allDone = totalSets > 0 && completedCount >= totalSets;
 
   return (
-    <View style={[exSt.card, allDone && exSt.cardDone]}>
+    <View style={[exSt.row, !last && exSt.divider]}>
       <View style={exSt.header}>
         <View style={exSt.info}>
-          <Text style={[exSt.name, allDone && exSt.nameDone]}>
-            {exerciseName}
-          </Text>
+          <Text style={exSt.name}>{exerciseName}</Text>
           <MuscleTags
             primaryMuscles={primaryMuscles}
             secondaryMuscles={secondaryMuscles}
           />
         </View>
-        <View style={exSt.badge}>
-          <Text style={exSt.badgeText}>
-            {completedCount}/{totalSets}
-          </Text>
-        </View>
+        <Text style={[exSt.count, allDone && { color: colors.success }]}>
+          {completedCount}/{totalSets}
+        </Text>
       </View>
       <View style={exSt.sets}>
         {Array.from({ length: totalSets }, (_, i) => (
-          <SetBubble
+          <SetCell
             key={i}
             setIndex={i}
             setData={completedSetMap[i] ?? null}
@@ -269,56 +217,39 @@ const ExerciseCard = React.memo(function ExerciseCard({
 
 const makeExStStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    card: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
-      marginBottom: 12,
-      shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.08,
-      shadowRadius: 2,
-      elevation: 2,
-      borderWidth: 2,
-      borderColor: "transparent",
-    },
-    cardDone: {
-      backgroundColor: colors.successLight,
-      borderColor: colors.success,
+    row: { paddingVertical: 16 },
+    divider: {
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
     header: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "flex-start",
-      marginBottom: 14,
+      marginBottom: 12,
     },
     info: { flex: 1, marginRight: 12 },
     name: {
-      fontSize: 17,
+      fontSize: 16,
       fontWeight: "600",
       color: colors.textPrimary,
-      marginBottom: 3,
+      marginBottom: 4,
     },
-    nameDone: { color: colors.success },
-    badge: {
-      backgroundColor: colors.separator,
-      paddingHorizontal: 12,
-      paddingVertical: 5,
-      borderRadius: 12,
-    },
-    badgeText: { fontSize: 13, fontWeight: "600", color: colors.accent },
-    sets: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+    count: { fontSize: 14, fontWeight: "600", color: colors.textMuted },
+    sets: { flexDirection: "row", flexWrap: "wrap", rowGap: 12, columnGap: 24 },
+    set: { minWidth: 24 },
+    setNum: { fontSize: 12, color: colors.textMuted },
+    setValue: { fontSize: 16, color: colors.textPrimary },
+    setUnit: { fontSize: 12, color: colors.textMuted },
   });
 
 // Keeps the per-second tick here so the watch view doesn't re-render on it.
 function ElapsedClock({
   startRaw,
   style,
-  prefix = "",
 }: Readonly<{
   startRaw?: string;
   style: TextStyle;
-  prefix?: string;
 }>) {
   const [sec, setSec] = useState(() => elapsedFromStart(startRaw));
   useEffect(() => {
@@ -329,7 +260,7 @@ function ElapsedClock({
     const tick = setInterval(() => setSec((s) => s + 1), 1000);
     return () => clearInterval(tick);
   }, [startRaw]);
-  return <Text style={style}>{prefix}{formatTime(sec)}</Text>;
+  return <Text style={style}>{formatTime(sec)}</Text>;
 }
 
 export default function LiveSessionTab({
@@ -340,6 +271,7 @@ export default function LiveSessionTab({
 }: LiveSessionTabProps) {
   const { colors } = useTheme();
   const st = useMemo(() => makeStStyles(colors), [colors]);
+  const { weightUnit } = useWorkoutPick("weightUnit");
   const [phase, setPhase] = useState<Phase>("idle");
   const [liveData, setLiveData] = useState<LiveData | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -490,6 +422,7 @@ export default function LiveSessionTab({
     ...(liveData?.primaryMuscles ?? []),
     ...(liveData?.secondaryMuscles ?? []),
   ];
+  const latestSet = liveData?.setTimings?.at(-1);
   const totalCompleted = liveData?.setTimings?.length ?? 0;
   const totalPlanned = exerciseList.reduce((n, e) => n + e.totalSets, 0);
   const progressPct =
@@ -508,20 +441,17 @@ export default function LiveSessionTab({
 
   const retryScreens: Partial<Record<Phase, RetryScreen>> = {
     no_session: {
-      icon: "🏋️",
       title: `${friend?.username} isn't working out right now`,
       sub: "Come back when they start a session, or pull down to check again.",
-      button: "Check Again",
+      button: "Check again",
     },
     ended: {
-      icon: "✅",
-      title: "Session Ended",
+      title: "Session ended",
       sub: `${friend?.username} finished their workout.`,
-      button: "Check for New Session",
+      button: "Check for new session",
     },
     error: {
-      icon: "⚠️",
-      title: "Couldn't Load Session",
+      title: "Couldn't load session",
       sub: "Check your connection and try again.",
       button: "Retry",
     },
@@ -530,14 +460,17 @@ export default function LiveSessionTab({
   const retryScreen = retryScreens[phase];
   if (retryScreen) {
     return (
-      <View style={st.center}>
-        <Text style={st.centerIcon}>{retryScreen.icon}</Text>
-        <Text style={st.centerTitle}>{retryScreen.title}</Text>
-        <Text style={st.centerSub}>{retryScreen.sub}</Text>
-        <TouchableOpacity style={st.btn} onPress={() => void startWatching()}>
-          <Text style={st.btnText}>{retryScreen.button}</Text>
-        </TouchableOpacity>
-      </View>
+      <EmptyState
+        title={retryScreen.title}
+        text={retryScreen.sub}
+        style={st.center}
+      >
+        <Button
+          label={retryScreen.button}
+          onPress={() => void startWatching()}
+          style={{ alignSelf: "center" }}
+        />
+      </EmptyState>
     );
   }
 
@@ -554,105 +487,73 @@ export default function LiveSessionTab({
         />
       }
     >
-      <View style={st.headerCard}>
-        <View style={st.liveBadge}>
-          <LiveDot />
-          <Text style={st.liveBadgeText}>LIVE</Text>
-          <Text style={st.liveUsername}> · {friend?.username}</Text>
-        </View>
+      <View style={st.live}>
+        <LiveDot />
+        <Text style={st.liveText}>Live</Text>
+        <Text style={st.meta}>{friend?.username}</Text>
+      </View>
 
-        <View style={st.headerTop}>
-          <View style={{ flex: 1, marginRight: 12 }}>
-            <Text style={st.dayNumber}>{dayLabel(liveData?.dayNumber)}</Text>
-            {title ? (
-              <Text style={st.dayTitle} numberOfLines={2}>
-                {title}
-              </Text>
-            ) : null}
-          </View>
-          <View style={st.setsInfo}>
-            <Text style={st.setsLabel}>Sets Done</Text>
-            <Text style={st.setsValue}>{totalCompleted}</Text>
-          </View>
+      {latestSet && (
+        <View style={st.latest}>
+          <Text style={st.latestName}>{latestSet.exerciseName}</Text>
+          <Figure style={st.latestValue}>
+            {kgToDisplay(Number(latestSet.weight) || 0, weightUnit)}
+            <Text style={st.latestUnit}> {weightUnit}</Text> ×{" "}
+            {latestSet.reps ?? 0}
+          </Figure>
         </View>
+      )}
 
-        <View style={st.progressContainer}>
-          <View style={st.progressBar}>
-            <View style={[st.progressFill, { width: `${progressPct}%` }]} />
-          </View>
-          <View style={st.progressTextRow}>
-            <Text style={st.progressText}>
-              {totalCompleted}
-              {totalPlanned > 0 ? ` / ${totalPlanned}` : ""} sets
-            </Text>
-            <ElapsedClock startRaw={liveData?.startTime} style={st.progressText} prefix="⏱ " />
-          </View>
+      <View style={st.summary}>
+        <Text style={st.day}>
+          {dayLabel(liveData?.dayNumber)}
+          {title ? `, ${title}` : ""}
+        </Text>
+        {sessionMuscles.length > 0 && (
+          <Text style={st.meta}>{sessionMuscles.join(", ")}</Text>
+        )}
+        <Bar pct={progressPct} tone={colors.accent} />
+        <View style={st.progressTextRow}>
+          <Text style={st.meta}>
+            {totalCompleted}
+            {totalPlanned > 0 ? ` / ${totalPlanned}` : ""} sets,{" "}
+            {exerciseList.length}{" "}
+            {exerciseList.length === 1 ? "exercise" : "exercises"}
+          </Text>
+          <ElapsedClock startRaw={liveData?.startTime} style={st.clock} />
         </View>
-
         {liveData?.startTime ? (
-          <Text style={st.startedAt}>
+          <Text style={st.meta}>
             Started at {formatClockTime(liveData.startTime)}
           </Text>
         ) : null}
-
-        <View style={st.statsRow}>
-          <View style={st.stat}>
-            <Text style={st.statLabel}>⏱️ Duration</Text>
-            <ElapsedClock startRaw={liveData?.startTime} style={st.statValue} />
-          </View>
-          <View style={st.stat}>
-            <Text style={st.statLabel}>💪 Exercises</Text>
-            <Text style={st.statValue}>{exerciseList.length}</Text>
-          </View>
-          <View style={st.stat}>
-            <Text style={st.statLabel}>📦 Sets Done</Text>
-            <Text style={st.statValue}>{totalCompleted}</Text>
-          </View>
-        </View>
-
-        {sessionMuscles.length > 0 && (
-          <View style={st.muscleRow}>
-            {sessionMuscles.map((g) => (
-              <View key={g} style={st.muscleTag}>
-                <Text style={st.muscleTagText}>{g}</Text>
-              </View>
-            ))}
-          </View>
-        )}
-
         {!programPlan && (
-          <View style={st.noPlanNotice}>
-            <Text style={st.noPlanText}>
-              💡 Ask {friend?.username} to share their program to see all
-              planned sets
-            </Text>
-          </View>
+          <Text style={st.meta}>
+            Ask {friend?.username} to share their program to see all planned
+            sets
+          </Text>
         )}
       </View>
 
       {exerciseList.length === 0 ? (
-        <View style={st.noExercises}>
-          <Text style={st.noExercisesIcon}>🔄</Text>
-          <Text style={st.noExercisesText}>
-            No sets logged yet. Pull down to refresh
-          </Text>
-        </View>
+        <Text style={st.meta}>No sets logged yet. Pull down to refresh</Text>
       ) : (
-        exerciseList.map((e) => (
-          <ExerciseCard
-            key={e.exerciseName}
-            exerciseName={e.exerciseName}
-            primaryMuscles={e.primaryMuscles}
-            secondaryMuscles={e.secondaryMuscles}
-            totalSets={e.totalSets}
-            completedSetMap={e.completedSetMap}
-          />
-        ))
+        <View style={st.exercises}>
+          {exerciseList.map((e, i) => (
+            <ExerciseRow
+              key={e.exerciseName}
+              exerciseName={e.exerciseName}
+              primaryMuscles={e.primaryMuscles}
+              secondaryMuscles={e.secondaryMuscles}
+              totalSets={e.totalSets}
+              completedSetMap={e.completedSetMap}
+              last={i === exerciseList.length - 1}
+            />
+          ))}
+        </View>
       )}
 
-      <Text style={st.refreshHint}>
-        Updates live · Pull down to refresh now
-      </Text>
+      <Text style={st.refreshHint}>Updates live. Pull down to refresh now</Text>
     </ScrollView>
   );
 }
@@ -664,155 +565,35 @@ const makeStStyles = (colors: ThemeColors) =>
       alignItems: "center",
       justifyContent: "center",
       padding: 40,
-      backgroundColor: colors.background,
       minHeight: 400,
     },
-    centerIcon: { fontSize: 56, marginBottom: 16 },
-    centerTitle: {
-      fontSize: 20,
-      fontWeight: "bold",
-      color: colors.textPrimary,
-      marginBottom: 8,
-      textAlign: "center",
-    },
-    centerSub: {
-      fontSize: 14,
-      color: colors.textMuted,
-      textAlign: "center",
-      lineHeight: 21,
-      marginBottom: 24,
-      marginTop: 6,
-    },
-    btn: {
-      backgroundColor: colors.accent,
-      paddingHorizontal: 28,
-      paddingVertical: 12,
-      borderRadius: 12,
-    },
-    btnText: { color: colors.textOnAccent, fontWeight: "700", fontSize: 15 },
+    centerSub: { fontSize: 14, color: colors.textMuted, marginTop: 8 },
     scroll: { flex: 1, backgroundColor: colors.background },
-    scrollContent: { paddingHorizontal: 12, paddingTop: 16, paddingBottom: 48 },
-    headerCard: {
-      backgroundColor: colors.accent,
-      borderRadius: 16,
-      padding: 20,
-      marginBottom: 16,
-      shadowColor: colors.accent,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.3,
-      shadowRadius: 8,
-      elevation: 5,
-    },
-    liveBadge: { flexDirection: "row", alignItems: "center", marginBottom: 14 },
-    liveBadgeText: {
+    scrollContent: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 48 },
+    live: { flexDirection: "row", alignItems: "center", marginBottom: 16 },
+    liveText: {
       color: colors.success,
-      fontWeight: "800",
-      fontSize: 12,
-      letterSpacing: 1.2,
+      fontWeight: "600",
+      fontSize: 14,
+      marginRight: 8,
     },
-    liveUsername: {
-      color: withAlpha(colors.textOnAccent, 0.7),
-      fontSize: 12,
-      fontWeight: "500",
-    },
-    headerTop: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "flex-start",
-      marginBottom: 16,
-    },
-    dayNumber: {
-      fontSize: 30,
-      fontWeight: "bold",
-      color: colors.textOnAccent,
-      marginBottom: 4,
-    },
-    dayTitle: { fontSize: 14, color: withAlpha(colors.textOnAccent, 0.85), lineHeight: 20 },
-    setsInfo: { alignItems: "flex-end" },
-    setsLabel: {
-      fontSize: 12,
-      color: withAlpha(colors.textOnAccent, 0.7),
-      marginBottom: 2,
-    },
-    setsValue: { fontSize: 36, fontWeight: "bold", color: colors.textOnAccent },
-    progressContainer: { marginBottom: 10 },
-    progressBar: {
-      height: 8,
-      backgroundColor: withAlpha(colors.textOnAccent, 0.3),
-      borderRadius: 4,
-      overflow: "hidden",
-      marginBottom: 8,
-    },
-    progressFill: {
-      height: "100%",
-      backgroundColor: colors.surface,
-      borderRadius: 4,
-    },
+    meta: { fontSize: 14, color: colors.textMuted },
+    latest: { marginBottom: 24 },
+    latestName: { fontSize: 16, fontWeight: "600", color: colors.textSecondary },
+    latestValue: { fontSize: 40, color: colors.textPrimary },
+    latestUnit: { fontSize: 16, color: colors.textMuted },
+    summary: { gap: 8, marginBottom: 24 },
+    day: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
     progressTextRow: {
       flexDirection: "row",
       justifyContent: "space-between",
-      alignItems: "center",
+      gap: 12,
     },
-    progressText: { fontSize: 13, color: withAlpha(colors.textOnAccent, 0.9) },
-    startedAt: {
-      fontSize: 12,
-      color: withAlpha(colors.textOnAccent, 0.6),
-      marginBottom: 14,
-    },
-    statsRow: {
-      flexDirection: "row",
-      justifyContent: "space-around",
-      backgroundColor: withAlpha(colors.textOnAccent, 0.15),
-      borderRadius: 10,
-      paddingVertical: 12,
-      marginBottom: 14,
-    },
-    stat: { alignItems: "center" },
-    statLabel: {
-      fontSize: 11,
-      color: withAlpha(colors.textOnAccent, 0.8),
-      marginBottom: 4,
-    },
-    statValue: { fontSize: 18, fontWeight: "bold", color: colors.textOnAccent },
-    muscleRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-    muscleTag: {
-      backgroundColor: withAlpha(colors.textOnAccent, 0.2),
-      paddingHorizontal: 12,
-      paddingVertical: 5,
-      borderRadius: 14,
-    },
-    muscleTagText: { color: colors.textOnAccent, fontSize: 12, fontWeight: "600" },
-    noPlanNotice: {
-      marginTop: 14,
-      backgroundColor: withAlpha(colors.textOnAccent, 0.15),
-      borderRadius: 10,
-      padding: 10,
-    },
-    noPlanText: {
-      fontSize: 12,
-      color: withAlpha(colors.textOnAccent, 0.85),
-      textAlign: "center",
-      lineHeight: 18,
-    },
-    noExercises: {
+    clock: { fontSize: 14, fontWeight: "600", color: colors.textPrimary },
+    exercises: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 40,
-      alignItems: "center",
-      marginBottom: 16,
+      borderRadius: 14,
+      paddingHorizontal: 16,
     },
-    noExercisesIcon: { fontSize: 36, marginBottom: 12 },
-    noExercisesText: {
-      fontSize: 14,
-      color: colors.textMuted,
-      textAlign: "center",
-      fontStyle: "italic",
-    },
-    refreshHint: {
-      fontSize: 12,
-      color: colors.textMuted,
-      textAlign: "center",
-      marginTop: 8,
-      fontStyle: "italic",
-    },
+    refreshHint: { fontSize: 12, color: colors.textMuted, marginTop: 16 },
   });

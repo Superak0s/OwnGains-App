@@ -198,7 +198,7 @@ export default function AnalyticsScreen({
         // Embeds show the error inline, since one alert per Home widget would stack.
         if (!embedWidget)
           alert(
-            "Load Failed",
+            "Load failed",
             "Unable to load your workout history. Please try again.",
             [{ text: "OK" }],
             "error",
@@ -227,7 +227,7 @@ export default function AnalyticsScreen({
         setError(userFacingError(error, "Couldn't refresh your data."));
 
         alert(
-          "Refresh Failed",
+          "Refresh failed",
           "Unable to refresh your data. Please check your connection and try again.",
           [{ text: "OK" }],
           "error",

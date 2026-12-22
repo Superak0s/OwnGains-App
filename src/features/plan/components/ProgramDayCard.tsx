@@ -1,15 +1,23 @@
 import React from "react";
 import { View, TouchableOpacity } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { MuscleTags } from "@shared/components/MuscleTags";
 import type { Styles } from "../PlanScreen";
 import type { WdDay } from "../types";
 import {
-  ProgramDayHeader,
-  ProgramExerciseRow,
   getDayExerciseList,
   getDayLabelAndTitle,
   getSplitEntries,
 } from "@shared/components/ProgramDayCardBase";
+
+// Past this many splits the columns leave no room for a name beside them.
+const MAX_INLINE_SPLITS = 2;
+
+const repsText = (reps: string | undefined): string => {
+  const text = String(reps ?? "").trim();
+  return Number(text) === 0 ? "" : text;
+};
 
 interface ProgramDayCardProps {
   readonly day: WdDay;
@@ -34,36 +42,125 @@ export function ProgramDayCard({
   const { dayLabel, dayTitle } = getDayLabelAndTitle(day, dayIdx, displayNumber);
   const handleToggleHidden = () => onToggleHidden(dayIdx);
 
+  const splits = [
+    ...new Set(
+      exercises.flatMap((e) =>
+        getSplitEntries(e, selectedProgram).map(([split]) => split),
+      ),
+    ),
+  ];
+  const hasReps = exercises.some((e) => repsText(e.reps));
+  const stacked = splits.length > MAX_INLINE_SPLITS;
+
   return (
-    <View style={styles.programDayCard}>
-      <ProgramDayHeader dayLabel={dayLabel} dayTitle={dayTitle} styles={styles}>
+    <View style={styles.programDay}>
+      <View style={styles.programDayHeader}>
+        <View style={styles.programDayHeading}>
+          {!!dayTitle && <Text style={styles.programDayNumber}>{dayLabel}</Text>}
+          <Text style={styles.programDayTitle} numberOfLines={2}>
+            {dayTitle || dayLabel}
+          </Text>
+        </View>
         <TouchableOpacity
-          style={styles.iconBtn}
+          style={styles.programDayToggle}
           onPress={handleToggleHidden}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityRole='button'
           accessibilityLabel={`${isHidden ? "Show" : "Hide"} exercises for ${dayTitle || dayLabel}`}
           accessibilityState={{ expanded: !isHidden }}
         >
-          <Text style={styles.chevron}>{isHidden ? "▸" : "▾"}</Text>
+          <Icon name={isHidden ? "chevronRight" : "chevronDown"} />
         </TouchableOpacity>
-      </ProgramDayHeader>
+      </View>
 
       {!isHidden && exercises.length === 0 && (
         <Text style={styles.emptyDayText}>No exercises yet.</Text>
       )}
+      {!isHidden && exercises.length > 0 && (
+        <View style={styles.programColumnHeads}>
+          {splits.map((split) => (
+            <Text
+              key={split}
+              style={[styles.programColumnHead, styles.programCell]}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
+            >
+              {selectedProgram ? "Sets" : split}
+            </Text>
+          ))}
+          {hasReps && (
+            <Text
+              style={[
+                styles.programColumnHead,
+                styles.programCell,
+                styles.programRepsCell,
+              ]}
+              maxFontSizeMultiplier={1.2}
+            >
+              Reps
+            </Text>
+          )}
+        </View>
+      )}
       {!isHidden &&
-        exercises.map((exercise, exIdx) => (
-          <ProgramExerciseRow
-            key={`${exercise.name ?? ""}-${exIdx}`}
-            name={exercise.name ?? `Exercise ${exIdx + 1}`}
-            primaryMuscles={exercise.primaryMuscles}
-            secondaryMuscles={exercise.secondaryMuscles}
-            reps={exercise.reps}
-            splitEntries={getSplitEntries(exercise, selectedProgram)}
-            styles={styles}
-          />
-        ))}
+        exercises.map((exercise, exIdx) => {
+          const sets = Object.fromEntries(
+            getSplitEntries(exercise, selectedProgram),
+          );
+          const reps = repsText(exercise.reps);
+          return (
+            <View
+              key={`${exercise.name ?? ""}-${exIdx}`}
+              style={[
+                styles.programExerciseRow,
+                stacked && styles.programExerciseRowStacked,
+              ]}
+            >
+              <View
+                style={[
+                  styles.programExerciseMain,
+                  stacked && styles.programExerciseMainStacked,
+                ]}
+              >
+                <Text style={styles.programExerciseName}>
+                  {exercise.name ?? `Exercise ${exIdx + 1}`}
+                </Text>
+                <MuscleTags
+                  primaryMuscles={exercise.primaryMuscles}
+                  secondaryMuscles={exercise.secondaryMuscles}
+                />
+              </View>
+              <View style={styles.programCells}>
+                {splits.map((split) => (
+                  <Figure
+                    key={split}
+                    style={[
+                      styles.programFigure,
+                      styles.programCell,
+                      !sets[split] && styles.programFigureZero,
+                    ]}
+                    maxFontSizeMultiplier={1.2}
+                    accessibilityLabel={`${sets[split] ?? 0} sets, ${split}`}
+                  >
+                    {sets[split] ?? 0}
+                  </Figure>
+                ))}
+                {hasReps && (
+                  <Figure
+                    style={[
+                      styles.programFigure,
+                      styles.programCell,
+                      styles.programRepsCell,
+                    ]}
+                    maxFontSizeMultiplier={1.2}
+                    accessibilityLabel={reps ? `${reps} reps` : undefined}
+                  >
+                    {reps}
+                  </Figure>
+                )}
+              </View>
+            </View>
+          );
+        })}
     </View>
   );
 }

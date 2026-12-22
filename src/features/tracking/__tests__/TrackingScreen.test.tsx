@@ -150,7 +150,7 @@ describe("photo comparison", () => {
     const [sep, oct] = [`${year}-09-01T08:00:00.000Z`, `${year}-10-01T08:00:00.000Z`]
     await openComparison([photo(2, oct), photo(1, sep)])
     const day = (iso: string) => formatDate(iso, { month: "short", day: "numeric" })
-    expect((await screen.findAllByText(`Before · ${day(sep)}`)).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(`After · ${day(oct)}`).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText(`Before, ${day(sep)}`)).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(`After, ${day(oct)}`).length).toBeGreaterThan(0)
   })
 })

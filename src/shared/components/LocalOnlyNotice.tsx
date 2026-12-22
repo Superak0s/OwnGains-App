@@ -7,6 +7,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
 import { useFocusEffect } from "@react-navigation/native";
 import { useTheme } from "@shared/context/ThemeContext";
 import {
@@ -74,7 +75,7 @@ export default function LocalOnlyNotice({
       style={[styles.banner, { backgroundColor: colors.warningLight }, style]}
     >
       <Text style={[styles.text, { color: colors.textSecondary }]}>
-        📵 This server does not store {describeLocalOnlyFeatures([feature])}.{" "}
+        This server does not store {describeLocalOnlyFeatures([feature])}.{" "}
         {detail}
       </Text>
       <TouchableOpacity
@@ -83,7 +84,7 @@ export default function LocalOnlyNotice({
         accessibilityLabel="Dismiss notice"
         hitSlop={8}
       >
-        <Text style={[styles.close, { color: colors.textSecondary }]}>✕</Text>
+        <Icon name="close" size={18} />
       </TouchableOpacity>
     </View>
   );
@@ -94,10 +95,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 8,
-    borderRadius: 12,
+    borderRadius: 10,
     padding: 12,
     marginBottom: 12,
   },
-  text: { flex: 1, fontSize: 13, lineHeight: 19 },
-  close: { fontSize: 16, fontWeight: "700" },
+  text: { flex: 1, fontSize: 14, lineHeight: 19 },
 });

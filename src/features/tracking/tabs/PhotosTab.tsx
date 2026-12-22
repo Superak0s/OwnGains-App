@@ -19,6 +19,7 @@ import {
 } from "../types/muscleRecovery";
 import { LogProgressPhotoModal } from "../components/LogProgressPhotoModal";
 import { ProgressPhotoThumb } from "../components/ProgressPhotoThumb";
+import { Icon } from "@shared/components/Icon";
 import ModalSheet from "@shared/components/ModalSheet";
 import { useAlert } from "@shared/components/CustomAlert";
 import ZoomableImage from "@shared/components/ZoomableImage";
@@ -49,21 +50,21 @@ export const PHOTOS_WIDGET_REGISTRY: Record<
 > = {
   photos_calendar: {
     type: "photos_calendar",
-    title: "Photos Calendar",
+    title: "Photos calendar",
     description: "Calendar view of days you've taken progress photos",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   photos_gallery: {
     type: "photos_gallery",
-    title: "Progress Photos",
+    title: "Progress photos",
     description: "Recent progress photos grouped by day, with quick capture",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   photos_comparison: {
     type: "photos_comparison",
-    title: "Side-by-Side Comparison",
+    title: "Side-by-Side comparison",
     description: "Compare two progress photos from different dates",
     availableSizes: ["medium"],
     defaultSize: "medium",
@@ -275,9 +276,11 @@ export function PhotosCalendarWidget() {
 function Chevron({ open }: { readonly open: boolean }) {
   const { colors } = useTheme();
   return (
-    <Text style={[styles.chevron, { color: colors.textMuted }]}>
-      {open ? "⌄" : "›"}
-    </Text>
+    <Icon
+      name={open ? "chevronDown" : "chevronRight"}
+      size={20}
+      color={colors.textMuted}
+    />
   );
 }
 
@@ -397,7 +400,7 @@ export function PhotosGalleryWidget() {
         );
       }
     },
-    "Delete Photo",
+    "Delete photo",
   );
 
   if (loading) return <Loading />;
@@ -480,7 +483,11 @@ export function PhotosComparisonWidget() {
     <View>
       <Note>Line up two shoots from different dates and see what moved.</Note>
       <View style={styles.headerAction}>
-        <Button label="Compare photos" onPress={() => setShowModal(true)} />
+        <Button
+          label="Compare photos"
+          variant="quiet"
+          onPress={() => setShowModal(true)}
+        />
       </View>
       <PhotosComparisonModal
         visible={showModal}
@@ -810,7 +817,7 @@ function PhotosComparisonModal({
               <Text
                 style={[styles.compareSummary, { color: colors.textPrimary }]}
               >
-                {shortDate(beforeDate)} → {shortDate(afterDate)} ·{" "}
+                {shortDate(beforeDate)} to {shortDate(afterDate)},{" "}
                 {daysApart === 1 ? "1 day" : `${daysApart} days`} apart
               </Text>
               <View style={styles.headerAction}>
@@ -823,13 +830,13 @@ function PhotosComparisonModal({
               </View>
               <View style={styles.comparisonRow}>
                 <ComparisonColumn
-                  label={`Before · ${shortDate(beforeDate)}`}
+                  label={`Before, ${shortDate(beforeDate)}`}
                   photos={photosForBefore}
                   authToken={authToken}
                   onPressPhoto={() => setFullscreenOpen(true)}
                 />
                 <ComparisonColumn
-                  label={`After · ${shortDate(afterDate)}`}
+                  label={`After, ${shortDate(afterDate)}`}
                   photos={photosForAfter}
                   authToken={authToken}
                   onPressPhoto={() => setFullscreenOpen(true)}
@@ -840,8 +847,8 @@ function PhotosComparisonModal({
                 onClose={() => setFullscreenOpen(false)}
                 photosForDate1={photosForBefore}
                 photosForDate2={photosForAfter}
-                dateLabel1={`Before · ${shortDate(beforeDate)}`}
-                dateLabel2={`After · ${shortDate(afterDate)}`}
+                dateLabel1={`Before, ${shortDate(beforeDate)}`}
+                dateLabel2={`After, ${shortDate(afterDate)}`}
                 authToken={authToken}
               />
             </>
@@ -950,7 +957,7 @@ function FullscreenCompareViewer({
           style={styles.fullscreenClose}
           onPress={onClose}
         >
-          <Text style={styles.fullscreenCloseText}>✕</Text>
+          <Icon name="close" size={20} color="#fff" />
         </TouchableOpacity>
         <View style={styles.fullscreenRow}>
           <FullscreenCompareColumn
@@ -974,12 +981,11 @@ function FullscreenCompareViewer({
 
 const styles = StyleSheet.create({
   loading: { alignItems: "center", paddingVertical: space.xl },
-  chevron: { fontSize: 20 },
   centerAction: { alignItems: "center", marginTop: space.md },
   headerAction: { flexDirection: "row", marginBottom: space.md },
 
   photoGroup: { marginBottom: space.lg },
-  groupDate: { fontSize: 13, fontWeight: "600", marginBottom: space.sm },
+  groupDate: { fontSize: 14, fontWeight: "600", marginBottom: space.sm },
   photoGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -988,8 +994,8 @@ const styles = StyleSheet.create({
   },
   photoTile: { width: "48%" },
   photoImage: { width: "100%", height: 130, borderRadius: radius.md },
-  photoCaption: { fontSize: 12, fontWeight: "500", marginTop: 6 },
-  photoMeta: { fontSize: 11, marginTop: 2 },
+  photoCaption: { fontSize: 12, fontWeight: "600", marginTop: 6 },
+  photoMeta: { fontSize: 12, marginTop: 2 },
 
   uploadBar: {
     flexDirection: "row",
@@ -1017,9 +1023,9 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: radius.pill,
   },
-  dateCardBadgeText: { fontSize: 10, fontWeight: "700" },
+  dateCardBadgeText: { fontSize: 12, fontWeight: "700" },
   compareSummary: {
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "600",
     marginTop: space.md,
     marginBottom: space.sm,
@@ -1037,14 +1043,13 @@ const styles = StyleSheet.create({
     top: 48,
     right: 16,
     zIndex: 10,
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: radius.pill,
     backgroundColor: "rgba(255,255,255,0.15)",
     alignItems: "center",
     justifyContent: "center",
   },
-  fullscreenCloseText: { color: "#fff", fontSize: 18, fontWeight: "700" },
   fullscreenRow: { flex: 1, flexDirection: "row" },
   fullscreenColumn: { flex: 1 },
   fullscreenLabel: {
@@ -1071,7 +1076,7 @@ const styles = StyleSheet.create({
   fullscreenDotActive: { backgroundColor: "#fff" },
   fullscreenHint: {
     color: "rgba(255,255,255,0.6)",
-    fontSize: 11,
+    fontSize: 12,
     textAlign: "center",
     paddingVertical: 10,
   },

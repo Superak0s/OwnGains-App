@@ -199,5 +199,5 @@ export default function ChartView({
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, paddingTop: 16, overflow: "hidden" },
+  card: { borderRadius: 14, paddingTop: 16, overflow: "hidden" },
 });

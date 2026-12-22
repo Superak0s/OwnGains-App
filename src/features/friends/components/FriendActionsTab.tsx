@@ -1,6 +1,7 @@
 import React from "react";
 import { View, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
 import type { ThemeColors } from "@shared/context/ThemeContext";
 import type { WorkoutData } from "@shared/types";
 import { useJointSessionContext } from "@shared/context/JointSessionContext";
@@ -11,8 +12,64 @@ import type {
   GrantedPermission,
   PermissionType,
 } from "../services";
-import type { makeStyles, makeWatchStyles, makeJointStyles } from "../FriendsScreen";
+import type { makeStyles } from "../FriendsScreen";
 import { FriendGrantedPermissions, FriendReceivedPermissions } from "./FriendPermissions";
+
+interface ActionRowProps {
+  readonly title: string;
+  readonly sub: string;
+  readonly tone?: string;
+  readonly right?: React.ReactNode;
+  readonly onPress?: () => void;
+  readonly disabled?: boolean;
+  readonly unavailable?: boolean;
+  readonly last?: boolean;
+  readonly accessibilityLabel?: string;
+  readonly styles: ReturnType<typeof makeStyles>;
+}
+
+function ActionRow({
+  title,
+  sub,
+  tone,
+  right,
+  onPress,
+  disabled,
+  unavailable,
+  last = true,
+  accessibilityLabel,
+  styles,
+}: ActionRowProps): React.JSX.Element {
+  const rowStyle = [
+    styles.actionRow,
+    !last && styles.rowDivider,
+    (unavailable || disabled) && { opacity: 0.6 },
+  ];
+  const content = (
+    <>
+      <View style={styles.actionRowText}>
+        <Text style={[styles.actionRowTitle, tone ? { color: tone } : null]}>
+          {title}
+        </Text>
+        <Text style={styles.actionRowSub}>{sub}</Text>
+      </View>
+      {right}
+    </>
+  );
+  if (!onPress) return <View style={rowStyle}>{content}</View>;
+  return (
+    <TouchableOpacity
+      accessibilityRole='button'
+      accessibilityLabel={accessibilityLabel}
+      style={rowStyle}
+      onPress={onPress}
+      disabled={disabled}
+      activeOpacity={0.7}
+    >
+      {content}
+    </TouchableOpacity>
+  );
+}
 
 interface LiveSessionActionProps {
   readonly selectedFriend: Friend | null;
@@ -23,7 +80,6 @@ interface LiveSessionActionProps {
   readonly onWatch: (friend: Friend) => void;
   readonly onStopWatching: () => void;
   readonly styles: ReturnType<typeof makeStyles>;
-  readonly watchStyles: ReturnType<typeof makeWatchStyles>;
   readonly colors: ThemeColors;
 }
 
@@ -36,7 +92,6 @@ function LiveSessionAction({
   onWatch,
   onStopWatching,
   styles,
-  watchStyles,
   colors,
 }: LiveSessionActionProps): React.JSX.Element {
   const friendActive =
@@ -44,77 +99,59 @@ function LiveSessionAction({
   const alreadyWatchingThis =
     isWatching && watchTarget?.friendId === String(selectedFriend?.id);
 
+  const username = selectedFriend?.username;
+
   let row: React.JSX.Element;
   if (alreadyWatchingThis) {
     row = (
-      <View style={[styles.actionRow, watchStyles.activeRow]}>
-        <Text style={styles.actionRowIcon}>👀</Text>
-        <View style={styles.actionRowText}>
-          <Text style={[styles.actionRowTitle, { color: colors.info }]}>
-            Watching Now
-          </Text>
-          <Text style={styles.actionRowSub}>
-            Switch to the Workout tab to see {selectedFriend?.username}'s live
-            session.
-          </Text>
-        </View>
-        <TouchableOpacity accessibilityRole='button' style={watchStyles.stopBtn} onPress={onStopWatching}>
-          <Text style={watchStyles.stopBtnText}>Stop</Text>
-        </TouchableOpacity>
-      </View>
+      <ActionRow
+        title='Watching now'
+        sub={`Switch to the Workout tab to see ${username}'s live session.`}
+        tone={colors.info}
+        styles={styles}
+        right={
+          <TouchableOpacity
+            accessibilityRole='button'
+            style={styles.textAction}
+            onPress={onStopWatching}
+          >
+            <Text style={styles.textActionDanger}>Stop</Text>
+          </TouchableOpacity>
+        }
+      />
     );
   } else if (friendActive) {
     row = (
-      <TouchableOpacity
-        accessibilityRole='button'
-        style={[
-          styles.actionRow,
-          watchStyles.availableRow,
-          checkingActiveSession && { opacity: 0.7 },
-        ]}
+      <ActionRow
+        title='View current session'
+        sub={`${username} is working out now. Watch their session live.`}
         onPress={() => selectedFriend && onWatch(selectedFriend)}
         disabled={checkingActiveSession}
-        activeOpacity={0.7}
-      >
-        <Text style={styles.actionRowIcon}>👀</Text>
-        <View style={styles.actionRowText}>
-          <Text style={[styles.actionRowTitle, { color: colors.info }]}>
-            View Current Session
-          </Text>
-          <Text style={styles.actionRowSub}>
-            {selectedFriend?.username} is working out now. Watch their
-            session live.
-          </Text>
-        </View>
-        {checkingActiveSession ? (
-          <ActivityIndicator size='small' color={colors.info} />
-        ) : (
-          <Text style={[styles.actionRowArrow, { color: colors.info }]}>
-            ›
-          </Text>
-        )}
-      </TouchableOpacity>
+        styles={styles}
+        right={
+          checkingActiveSession ? (
+            <ActivityIndicator size='small' color={colors.accent} />
+          ) : (
+            <Icon name='chevronRight' color={colors.textMuted} />
+          )
+        }
+      />
     );
   } else {
     row = (
-      <View style={[styles.actionRow, { opacity: 0.55 }]}>
-        <Text style={styles.actionRowIcon}>👀</Text>
-        <View style={styles.actionRowText}>
-          <Text style={styles.actionRowTitle}>View Current Session</Text>
-          <Text style={styles.actionRowSub}>
-            {selectedFriend?.username} isn't working out right now.
-          </Text>
-        </View>
-      </View>
+      <ActionRow
+        title='View current session'
+        sub={`${username} isn't working out right now.`}
+        unavailable
+        styles={styles}
+      />
     );
   }
 
   return (
     <>
-      <Text style={[styles.actionsTabSectionTitle, { marginTop: 28 }]}>
-        Live Session
-      </Text>
-      {row}
+      <Text style={styles.actionsTabSectionTitle}>Live session</Text>
+      <View style={styles.group}>{row}</View>
     </>
   );
 }
@@ -127,7 +164,6 @@ interface LiftTogetherActionProps {
   readonly onLeaveJointSession: () => void;
   readonly onSendInvite: (friend: Friend) => void;
   readonly styles: ReturnType<typeof makeStyles>;
-  readonly jointStyles: ReturnType<typeof makeJointStyles>;
   readonly colors: ThemeColors;
 }
 
@@ -139,7 +175,6 @@ function LiftTogetherAction({
   onLeaveJointSession,
   onSendInvite,
   styles,
-  jointStyles,
   colors,
 }: LiftTogetherActionProps): React.JSX.Element {
   const friendActive =
@@ -149,94 +184,66 @@ function LiftTogetherAction({
   const jointElsewhere = isInJointSession && !jointActive;
   const busy = cs === "sending" || cs === "waiting";
 
+  const username = selectedFriend?.username;
+
   let row: React.JSX.Element;
   if (jointActive) {
     row = (
-      <View style={[styles.actionRow, jointStyles.activeRow]}>
-        <View style={jointStyles.liveDot} />
-        <View style={styles.actionRowText}>
-          <Text style={[styles.actionRowTitle, { color: colors.success }]}>
-            Joint session active 🎉
-          </Text>
-          <Text style={styles.actionRowSub}>
-            Your sets are synced. Open the Workout tab.
-          </Text>
-        </View>
-        <TouchableOpacity
-          style={jointStyles.leaveBtn}
-          onPress={onLeaveJointSession}
-          accessibilityRole="button"
-          accessibilityLabel="Leave joint session"
-        >
-          <Text style={jointStyles.leaveBtnText}>Leave</Text>
-        </TouchableOpacity>
-      </View>
+      <ActionRow
+        title='Joint session active'
+        sub='Your sets are synced. Open the Workout tab.'
+        tone={colors.success}
+        styles={styles}
+        right={
+          <TouchableOpacity
+            style={styles.textAction}
+            onPress={onLeaveJointSession}
+            accessibilityRole='button'
+            accessibilityLabel='Leave joint session'
+          >
+            <Text style={styles.textActionDanger}>Leave</Text>
+          </TouchableOpacity>
+        }
+      />
     );
-  } else if (jointElsewhere) {
+  } else if (friendActive && !jointElsewhere) {
     row = (
-      <View style={[styles.actionRow, { opacity: 0.6 }]}>
-        <Text style={styles.actionRowIcon}>🏋️</Text>
-        <View style={styles.actionRowText}>
-          <Text style={styles.actionRowTitle}>Lift Together</Text>
-          <Text style={styles.actionRowSub}>
-            You're already in a joint session with someone else.
-          </Text>
-        </View>
-      </View>
-    );
-  } else if (friendActive) {
-    row = (
-      <TouchableOpacity
-        accessibilityRole='button'
-        style={[
-          styles.actionRow,
-          jointStyles.inviteRow,
-          cs === "waiting" && { opacity: 0.7 },
-        ]}
+      <ActionRow
+        title={
+          cs === "waiting" ? "Waiting for response…" : "Invite to lift together"
+        }
+        sub={`${username} is working out. Sync up!`}
         onPress={() => selectedFriend && onSendInvite(selectedFriend)}
         disabled={busy}
-        activeOpacity={0.7}
-      >
-        <Text style={styles.actionRowIcon}>🏋️</Text>
-        <View style={styles.actionRowText}>
-          <Text style={[styles.actionRowTitle, { color: colors.accentDark }]}>
-            {cs === "waiting"
-              ? "Waiting for response…"
-              : "Invite to Lift Together"}
-          </Text>
-          <Text style={styles.actionRowSub}>
-            {selectedFriend?.username} is working out. Sync up!
-          </Text>
-        </View>
-        {busy ? (
-          <ActivityIndicator size='small' color={colors.accentDark} />
-        ) : (
-          <Text style={[styles.actionRowArrow, { color: colors.accentDark }]}>
-            ›
-          </Text>
-        )}
-      </TouchableOpacity>
+        styles={styles}
+        right={
+          busy ? (
+            <ActivityIndicator size='small' color={colors.accent} />
+          ) : (
+            <Icon name='chevronRight' color={colors.textMuted} />
+          )
+        }
+      />
     );
   } else {
     row = (
-      <View style={[styles.actionRow, { opacity: 0.6 }]}>
-        <Text style={styles.actionRowIcon}>🏋️</Text>
-        <View style={styles.actionRowText}>
-          <Text style={styles.actionRowTitle}>Lift Together</Text>
-          <Text style={styles.actionRowSub}>
-            {selectedFriend?.username} is not currently in a workout session.
-          </Text>
-        </View>
-      </View>
+      <ActionRow
+        title='Lift together'
+        sub={
+          jointElsewhere
+            ? "You're already in a joint session with someone else."
+            : `${username} is not currently in a workout session.`
+        }
+        unavailable
+        styles={styles}
+      />
     );
   }
 
   return (
     <>
-      <Text style={[styles.actionsTabSectionTitle, { marginTop: 28 }]}>
-        Lift Together
-      </Text>
-      {row}
+      <Text style={styles.actionsTabSectionTitle}>Lift together</Text>
+      <View style={styles.group}>{row}</View>
     </>
   );
 }
@@ -244,8 +251,6 @@ function LiftTogetherAction({
 interface FriendActionsTabProps {
   readonly selectedFriend: Friend | null;
   readonly styles: ReturnType<typeof makeStyles>;
-  readonly watchStyles: ReturnType<typeof makeWatchStyles>;
-  readonly jointStyles: ReturnType<typeof makeJointStyles>;
   readonly colors: ThemeColors;
   readonly workoutData: WorkoutData | null;
   readonly getGrantedPermission: (
@@ -279,8 +284,6 @@ interface FriendActionsTabProps {
 export function FriendActionsTab({
   selectedFriend,
   styles,
-  watchStyles,
-  jointStyles,
   colors,
   workoutData,
   getGrantedPermission,
@@ -318,21 +321,18 @@ export function FriendActionsTab({
   const dangerActions = [
     {
       verb: "Remove",
-      icon: "🚫",
-      title: "Remove Friend",
+      title: "Remove friend",
       sub: `Remove ${username} from your friends list`,
       onPress: onRemoveFriend,
     },
     {
       verb: "Block",
-      icon: "⛔",
       title: "Block",
       sub: `Stop ${username} contacting you or seeing anything you share`,
       onPress: onBlockFriend,
     },
     {
       verb: "Report",
-      icon: "🚩",
       title: "Report",
       sub: `Flag ${username} to whoever runs this server`,
       onPress: onReportFriend,
@@ -371,7 +371,6 @@ export function FriendActionsTab({
             onWatch={onWatchSession}
             onStopWatching={stopWatching}
             styles={styles}
-            watchStyles={watchStyles}
             colors={colors}
           />
         )}
@@ -385,37 +384,27 @@ export function FriendActionsTab({
             onLeaveJointSession={onLeaveJointSession}
             onSendInvite={onSendInvite}
             styles={styles}
-            jointStyles={jointStyles}
             colors={colors}
           />
         )}
 
-        <Text style={[styles.actionsTabSectionTitle, { marginTop: 28 }]}>
-          Danger Zone
-        </Text>
-        {dangerActions.map((action) => (
-          <TouchableOpacity
-            key={action.verb}
-            style={[styles.actionRow, styles.actionRowDanger]}
-            onPress={() => selectedFriend && action.onPress(selectedFriend)}
-            activeOpacity={0.7}
-            accessibilityRole='button'
-            accessibilityLabel={`${action.verb} ${
-              selectedFriend?.username ?? "user"
-            }`}
-          >
-            <Text style={styles.actionRowIcon}>{action.icon}</Text>
-            <View style={styles.actionRowText}>
-              <Text style={[styles.actionRowTitle, { color: colors.error }]}>
-                {action.title}
-              </Text>
-              <Text style={styles.actionRowSub}>{action.sub}</Text>
-            </View>
-            <Text style={[styles.actionRowArrow, { color: colors.error }]}>
-              ›
-            </Text>
-          </TouchableOpacity>
-        ))}
+        <Text style={styles.actionsTabSectionTitle}>Danger zone</Text>
+        <View style={styles.group}>
+          {dangerActions.map((action, i) => (
+            <ActionRow
+              key={action.verb}
+              title={action.title}
+              sub={action.sub}
+              tone={colors.error}
+              onPress={() => selectedFriend && action.onPress(selectedFriend)}
+              accessibilityLabel={`${action.verb} ${
+                selectedFriend?.username ?? "user"
+              }`}
+              last={i === dangerActions.length - 1}
+              styles={styles}
+            />
+          ))}
+        </View>
       </View>
     </ScrollView>
   );

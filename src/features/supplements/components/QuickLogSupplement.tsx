@@ -1,11 +1,14 @@
 import { useState, useMemo, useRef } from "react";
-import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-} from "react-native";
+import { View, StyleSheet } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
 import ModalSheet from "@shared/components/ModalSheet";
+import {
+  Button,
+  Chip,
+  SectionLabel,
+  radius,
+  space,
+} from "@shared/components/ui";
 import { useTheme } from "@shared/context/ThemeContext";
 import { parseDecimal } from "@utils/format";
 import type { ThemeColors } from "@shared/context/ThemeContext";
@@ -84,41 +87,11 @@ export default function QuickLogSupplement({
       onClose={onClose}
       showCancelButton={false}
       showConfirmButton={false}
+      title={`${icon} Log ${supplementName}`}
+      subtitle={subtitle}
     >
-      <View style={styles.header}>
-        <Text style={styles.icon}>{icon}</Text>
-        <Text style={styles.title}>Log {supplementName}</Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
-      </View>
-
-      <View style={styles.quickAmounts}>
-        {quickAmounts.map((q) => (
-          <TouchableOpacity
-            key={q}
-            style={[
-              styles.quickButton,
-              amount === String(q) && styles.quickButtonActive,
-            ]}
-            onPress={() => setAmount(String(q))}
-            accessibilityRole='button'
-            accessibilityLabel={`Set amount to ${q} ${unit}`}
-            accessibilityState={{ selected: amount === String(q) }}
-          >
-            <Text
-              style={[
-                styles.quickButtonText,
-                amount === String(q) && styles.quickButtonTextActive,
-              ]}
-            >
-              {q}
-              {unit === "grams" ? "g" : unit}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-
-      <View style={styles.inputSection}>
-        <Text style={styles.inputLabel}>Amount</Text>
+      <View style={styles.section}>
+        <SectionLabel>Amount</SectionLabel>
         <View style={styles.inputContainer}>
           <TextInput
             style={styles.input}
@@ -139,38 +112,36 @@ export default function QuickLogSupplement({
             {error}
           </Text>
         )}
-      </View>
-
-      <View style={styles.inputSection}>
-        <Text style={styles.inputLabel}>When</Text>
-        <View style={styles.quickAmounts}>
-          {DAY_CHOICES.map((choice) => (
-            <TouchableOpacity
-              key={choice.days}
-              style={[
-                styles.quickButton,
-                daysAgo === choice.days && styles.quickButtonActive,
-              ]}
-              onPress={() => setDaysAgo(choice.days)}
-              accessibilityRole='button'
-              accessibilityLabel={`Log for ${choice.label}`}
-              accessibilityState={{ selected: daysAgo === choice.days }}
-            >
-              <Text
-                style={[
-                  styles.quickButtonText,
-                  daysAgo === choice.days && styles.quickButtonTextActive,
-                ]}
-              >
-                {choice.label}
-              </Text>
-            </TouchableOpacity>
+        <View style={[styles.chips, styles.quickAmounts]}>
+          {quickAmounts.map((q) => (
+            <Chip
+              key={q}
+              label={`${q}${unit === "grams" ? "g" : unit}`}
+              selected={amount === String(q)}
+              onPress={() => setAmount(String(q))}
+              accessibilityLabel={`Set amount to ${q} ${unit}`}
+            />
           ))}
         </View>
       </View>
 
-      <View style={styles.inputSection}>
-        <Text style={styles.inputLabel}>Note (optional)</Text>
+      <View style={styles.section}>
+        <SectionLabel>When</SectionLabel>
+        <View style={styles.chips}>
+          {DAY_CHOICES.map((choice) => (
+            <Chip
+              key={choice.days}
+              label={choice.label}
+              selected={daysAgo === choice.days}
+              onPress={() => setDaysAgo(choice.days)}
+              accessibilityLabel={`Log for ${choice.label}`}
+            />
+          ))}
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <SectionLabel>Note (optional)</SectionLabel>
         <TextInput
           style={styles.noteInput}
           value={note}
@@ -183,22 +154,18 @@ export default function QuickLogSupplement({
       </View>
 
       <View style={styles.buttons}>
-        <TouchableOpacity
-          style={styles.cancelButton}
+        <Button
+          label="Cancel"
+          variant="quiet"
+          style={{ flex: 1 }}
           onPress={onClose}
-          accessibilityRole='button'
-          accessibilityLabel='Cancel'
-        >
-          <Text style={styles.cancelButtonText}>Cancel</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.logButton}
+        />
+        <Button
+          label="Log entry"
+          style={{ flex: 2 }}
           onPress={handleLog}
-          accessibilityRole='button'
           accessibilityLabel={`Log ${amount} ${unit} of ${supplementName}`}
-        >
-          <Text style={styles.logButtonText}>✓ Log Entry</Text>
-        </TouchableOpacity>
+        />
       </View>
     </ModalSheet>
   );
@@ -206,95 +173,38 @@ export default function QuickLogSupplement({
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    header: { alignItems: "center", marginBottom: 24 },
-    icon: { fontSize: 48, marginBottom: 8 },
-    title: {
-      fontSize: 24,
-      fontWeight: "700",
-      color: colors.textPrimary,
-      marginBottom: 4,
-    },
-    subtitle: { fontSize: 14, color: colors.textMuted },
-    quickAmounts: { flexDirection: "row", gap: 12, marginBottom: 20 },
-    quickButton: {
-      flex: 1,
-      backgroundColor: colors.inputBackground,
-      paddingVertical: 12,
-      borderRadius: 12,
-      alignItems: "center",
-      borderWidth: 2,
-      borderColor: colors.inputBorder,
-    },
-    quickButtonActive: {
-      backgroundColor: colors.infoLight,
-      borderColor: colors.accent,
-    },
-    quickButtonText: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.textSecondary,
-    },
-    quickButtonTextActive: { color: colors.accent },
-    inputSection: { marginBottom: 16 },
-    inputLabel: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.textSecondary,
-      marginBottom: 8,
-    },
+    section: { marginBottom: space.lg },
+    chips: { flexDirection: "row", flexWrap: "wrap", gap: space.md },
+    quickAmounts: { marginTop: space.md },
     inputContainer: {
       flexDirection: "row",
       alignItems: "center",
       backgroundColor: colors.inputBackground,
-      borderRadius: 12,
-      paddingHorizontal: 16,
       borderWidth: 1,
       borderColor: colors.inputBorder,
+      borderRadius: radius.md,
+      paddingHorizontal: space.lg,
     },
     input: {
       flex: 1,
-      fontSize: 24,
+      fontSize: 28,
       fontWeight: "700",
-      paddingVertical: 14,
+      fontVariant: ["tabular-nums"],
+      paddingVertical: space.sm,
       color: colors.textPrimary,
     },
-    inputUnit: { fontSize: 16, color: colors.textMuted, fontWeight: "600" },
-    errorText: { fontSize: 13, color: colors.error, marginTop: 6 },
+    inputUnit: { fontSize: 16, color: colors.textMuted },
+    errorText: { fontSize: 14, color: colors.error, marginTop: space.sm },
     noteInput: {
       backgroundColor: colors.inputBackground,
-      borderRadius: 12,
-      padding: 14,
-      fontSize: 14,
-      color: colors.textPrimary,
       borderWidth: 1,
       borderColor: colors.inputBorder,
+      borderRadius: radius.md,
+      padding: space.md,
+      fontSize: 16,
+      color: colors.textPrimary,
       minHeight: 60,
       textAlignVertical: "top",
     },
-    buttons: { flexDirection: "row", gap: 12, marginTop: 8 },
-    cancelButton: {
-      flex: 1,
-      backgroundColor: colors.separator,
-      paddingVertical: 14,
-      borderRadius: 12,
-      alignItems: "center",
-    },
-    cancelButtonText: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.textSecondary,
-    },
-    logButton: {
-      flex: 1,
-      backgroundColor: colors.accent,
-      paddingVertical: 14,
-      borderRadius: 12,
-      alignItems: "center",
-      shadowColor: colors.accent,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.3,
-      shadowRadius: 8,
-      elevation: 6,
-    },
-    logButtonText: { fontSize: 16, fontWeight: "700", color: colors.textOnAccent },
+    buttons: { flexDirection: "row", gap: space.md },
   });

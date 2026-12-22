@@ -1,18 +1,22 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   ScrollView,
   Switch,
   TouchableOpacity,
   View,
-  type StyleProp,
-  type TextStyle,
-  type ViewStyle,
   type TextInputInstance,
 } from "react-native";
-import { Text, TextInput } from "@shared/components/Text";
+import {
+  Figure,
+  FONTS,
+  Text,
+  TextInput,
+  TypographyContext,
+} from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
 import type { ThemeColors } from "@shared/context/ThemeContext";
-import { Button, Chip, useUi } from "@shared/components/ui";
+import { Button, Chip, IconButton, useUi } from "@shared/components/ui";
 import { formatDate, parseDecimal } from "@utils/format";
 import { trackFeature } from "@shared/services/crashReporting";
 import { estimateOneRepMax } from "@utils/oneRepMax";
@@ -32,12 +36,6 @@ import {
 import type { makeStyles } from "../WorkoutScreen";
 
 const RIR_SCALE = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
-
-const PROGRESSION_ICON: Record<ProgressionSuggestion["direction"], string> = {
-  up: "📈",
-  down: "📉",
-  same: "↩️",
-};
 
 export interface SetDraft {
   weight: string;
@@ -106,6 +104,9 @@ export const SetDetailsForm = React.memo(function SetDetailsForm({
   onDirtyChange,
 }: SetDetailsFormProps): React.JSX.Element {
   const { ui } = useUi();
+  const figureFont = useContext(TypographyContext).font === "default" && {
+    fontFamily: FONTS.condensed.family,
+  };
   const [weight, setWeight] = useState(initial.weight);
   const [reps, setReps] = useState(initial.reps);
   const [drops, setDrops] = useState(initial.drops);
@@ -184,47 +185,64 @@ export const SetDetailsForm = React.memo(function SetDetailsForm({
         bounces={false}
       >
         <View style={styles.inputGroup}>
-          <Text style={styles.inputLabel}>
-            Weight ({weightUnit})
-          </Text>
           {last && (
-            <Text style={styles.inputHint}>
+            <Text style={styles.lastTime}>
               Last time: {kgToDisplay(last.weight, weightUnit)}
               {weightUnit} × {last.reps}
             </Text>
           )}
           <View style={styles.weightRow}>
-            <TextInput
-              style={[styles.input, styles.weightInput]}
-              value={weight}
-              onChangeText={setWeight}
-              keyboardType='decimal-pad'
-              autoFocus
-              returnKeyType='next'
-              submitBehavior='submit'
-              onSubmitEditing={() => repsRef.current?.focus()}
-              placeholder='0 for bodyweight'
-              placeholderTextColor={colors.textMuted}
-              accessibilityLabel={`Weight in ${weightUnit}, leave zero for bodyweight`}
-            />
-            <View style={styles.weightArrows}>
-              <TouchableOpacity
-                style={styles.weightArrowButton}
-                accessibilityRole='button'
-                accessibilityLabel={`Increase weight by ${stepLabel} ${weightUnit}`}
-                onPress={() => nudge(1)}
-              >
-                <Text style={styles.weightArrowText}>▲</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.weightArrowButton}
-                accessibilityRole='button'
-                accessibilityLabel={`Decrease weight by ${stepLabel} ${weightUnit}`}
-                onPress={() => nudge(-1)}
-              >
-                <Text style={styles.weightArrowText}>▼</Text>
-              </TouchableOpacity>
+            <View style={styles.weightColumn}>
+              <Text style={styles.inputLabel}>Weight ({weightUnit})</Text>
+              <TextInput
+                style={[styles.input, styles.bigInput, figureFont]}
+                value={weight}
+                onChangeText={setWeight}
+                keyboardType='decimal-pad'
+                autoFocus
+                returnKeyType='next'
+                submitBehavior='submit'
+                onSubmitEditing={() => repsRef.current?.focus()}
+                placeholder='0'
+                placeholderTextColor={colors.textMuted}
+                accessibilityLabel={`Weight in ${weightUnit}, leave zero for bodyweight`}
+              />
             </View>
+            <View style={styles.repsColumn}>
+              <Text style={styles.inputLabel}>Reps</Text>
+              <TextInput
+                ref={repsRef}
+                style={[styles.input, styles.bigInput, figureFont]}
+                value={reps}
+                onChangeText={setReps}
+                keyboardType='number-pad'
+                returnKeyType='done'
+                onSubmitEditing={() => {
+                  if (canSave) save();
+                }}
+                placeholder='0'
+                placeholderTextColor={colors.textMuted}
+                accessibilityLabel='Reps'
+              />
+            </View>
+          </View>
+          <View style={styles.weightArrows}>
+            <TouchableOpacity
+              style={styles.weightArrowButton}
+              accessibilityRole='button'
+              accessibilityLabel={`Decrease weight by ${stepLabel} ${weightUnit}`}
+              onPress={() => nudge(-1)}
+            >
+              <Icon name='minus' color={colors.textPrimary} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.weightArrowButton}
+              accessibilityRole='button'
+              accessibilityLabel={`Increase weight by ${stepLabel} ${weightUnit}`}
+              onPress={() => nudge(1)}
+            >
+              <Icon name='plus' color={colors.textPrimary} />
+            </TouchableOpacity>
           </View>
           {weightError && (
             <Text style={styles.inputError}>{weightError}</Text>
@@ -234,76 +252,6 @@ export const SetDetailsForm = React.memo(function SetDetailsForm({
               Enter a weight, or 0 for bodyweight.
             </Text>
           )}
-        </View>
-        <View style={styles.unitSelectorContainer}>
-          <Text style={styles.unitSelectorLabel}>
-            Weight unit for this exercise
-          </Text>
-          <View style={styles.unitSelectorRow} accessibilityRole='radiogroup'>
-            <TouchableOpacity
-              style={[
-                styles.unitButton,
-                weightUnit === "kg" && styles.unitButtonActive,
-              ]}
-              accessibilityRole='radio'
-              accessibilityLabel='Kilograms'
-              accessibilityState={{ checked: weightUnit === "kg" }}
-              onPress={() => switchWeightUnit("kg")}
-            >
-              <Text
-                style={[
-                  styles.unitButtonText,
-                  weightUnit === "kg" && styles.unitButtonTextActive,
-                ]}
-              >
-                kg
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.unitButton,
-                weightUnit === "lbs" && styles.unitButtonActive,
-              ]}
-              accessibilityRole='radio'
-              accessibilityLabel='Pounds'
-              accessibilityState={{ checked: weightUnit === "lbs" }}
-              onPress={() => switchWeightUnit("lbs")}
-            >
-              <Text
-                style={[
-                  styles.unitButtonText,
-                  weightUnit === "lbs" && styles.unitButtonTextActive,
-                ]}
-              >
-                lbs
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-        {isAssisted && (
-          <View style={styles.assistedInfoBox}>
-            <Text style={styles.assistedInfoText}>
-              Assisted exercise: Weight represents assistance from the
-              machine. Lower = harder.
-            </Text>
-          </View>
-        )}
-        <View style={styles.inputGroup}>
-          <Text style={styles.inputLabel}>Reps</Text>
-          <TextInput
-            ref={repsRef}
-            style={styles.input}
-            value={reps}
-            onChangeText={setReps}
-            keyboardType='number-pad'
-            returnKeyType='done'
-            onSubmitEditing={() => {
-              if (canSave) save();
-            }}
-            placeholder='0'
-            placeholderTextColor={colors.textMuted}
-            accessibilityLabel='Reps'
-          />
           {!hasValidReps && (
             <Text style={styles.inputHint}>
               Enter at least 1 rep to save.
@@ -316,7 +264,31 @@ export const SetDetailsForm = React.memo(function SetDetailsForm({
             </Text>
           )}
         </View>
-
+        <View style={styles.inputGroup}>
+          <Text style={styles.inputLabel}>Weight unit for this exercise</Text>
+          <View style={ui.chipRow} accessibilityRole='radiogroup'>
+            <Chip
+              label='kg'
+              selected={weightUnit === "kg"}
+              accessibilityRole='radio'
+              accessibilityLabel='Kilograms'
+              onPress={() => switchWeightUnit("kg")}
+            />
+            <Chip
+              label='lbs'
+              selected={weightUnit === "lbs"}
+              accessibilityRole='radio'
+              accessibilityLabel='Pounds'
+              onPress={() => switchWeightUnit("lbs")}
+            />
+          </View>
+        </View>
+        {isAssisted && (
+          <Text style={styles.assistedInfoText}>
+            Assisted exercise: Weight represents assistance from the machine.
+            Lower = harder.
+          </Text>
+        )}
         <View style={styles.inputGroup}>
           {drops.length > 0 && (
             <Text style={styles.inputLabel}>Drops ({weightUnit} × reps)</Text>
@@ -342,11 +314,10 @@ export const SetDetailsForm = React.memo(function SetDetailsForm({
                 placeholderTextColor={colors.textMuted}
                 accessibilityLabel={`Drop ${index + 1} reps`}
               />
-              <Button
-                label='✕'
-                variant='danger'
-                size='sm'
-                accessibilityLabel={`Remove drop ${index + 1}`}
+              <IconButton
+                icon='close'
+                tone='danger'
+                label={`Remove drop ${index + 1}`}
                 onPress={() => setDrops(drops.filter((_, i) => i !== index))}
               />
             </View>
@@ -357,7 +328,7 @@ export const SetDetailsForm = React.memo(function SetDetailsForm({
             </Text>
           )}
           <Button
-            label='↘ Add drop'
+            label='Add drop'
             variant='quiet'
             size='sm'
             accessibilityLabel='Add a drop: keep going at a lower weight'
@@ -367,76 +338,68 @@ export const SetDetailsForm = React.memo(function SetDetailsForm({
 
         {progression && !isWarmupSet && (
           <View style={styles.progressionPrompt}>
+            {progression.direction !== "same" && (
+              <Icon
+                name={progression.direction === "up" ? "arrowUp" : "arrowDown"}
+                size={20}
+                color={colors.textSecondary}
+              />
+            )}
             <Text style={styles.progressionPromptText}>
-              {PROGRESSION_ICON[progression.direction]} {progression.reason}.
-              Try {kgToDisplay(progression.weightKg, weightUnit)}
+              {progression.reason}. Try{" "}
+              {kgToDisplay(progression.weightKg, weightUnit)}
               {weightUnit} × {progression.reps}?
             </Text>
-            <View style={styles.progressionPromptActions}>
-              <TouchableOpacity
-                style={styles.progressionApplyButton}
-                accessibilityRole='button'
-                accessibilityLabel={`Use ${kgToDisplay(progression.weightKg, weightUnit)} ${weightUnit} for ${progression.reps} reps`}
-                onPress={() => {
-                  setWeight(kgToDisplay(progression.weightKg, weightUnit));
-                  setReps(String(progression.reps));
-                  trackFeature("progression", "apply", { direction: progression.direction });
-                  onDismissProgression();
-                }}
-              >
-                <Text style={styles.progressionApplyText}>Use it</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.progressionDismissButton}
-                accessibilityRole='button'
-                accessibilityLabel='Dismiss progression suggestion'
-                onPress={() => {
-                  trackFeature("progression", "dismiss", { direction: progression.direction });
-                  onDismissProgression();
-                }}
-              >
-                <Text style={styles.progressionDismissText}>✕</Text>
-              </TouchableOpacity>
-            </View>
+            <Button
+              label='Use it'
+              variant='quiet'
+              accessibilityLabel={`Use ${kgToDisplay(progression.weightKg, weightUnit)} ${weightUnit} for ${progression.reps} reps`}
+              onPress={() => {
+                setWeight(kgToDisplay(progression.weightKg, weightUnit));
+                setReps(String(progression.reps));
+                trackFeature("progression", "apply", { direction: progression.direction });
+                onDismissProgression();
+              }}
+            />
+            <IconButton
+              icon='close'
+              label='Dismiss progression suggestion'
+              onPress={() => {
+                trackFeature("progression", "dismiss", { direction: progression.direction });
+                onDismissProgression();
+              }}
+            />
           </View>
         )}
 
         {loadingHistory && (
-          <View style={styles.historyLoading}>
-            <Text style={styles.historyLoadingText}>Loading history...</Text>
-          </View>
+          <Text style={[styles.historyText, styles.inputGroup]}>Loading history...</Text>
         )}
         {!loadingHistory && performanceHistory && (
-          <View style={styles.performanceSection}>
-            <Text style={styles.performanceSectionTitle}>
-              Performance History
-            </Text>
-            <PerformanceCard
-              title='Last Time'
+          <View style={styles.inputGroup}>
+            <Text style={styles.inputLabel}>Performance history</Text>
+            <PerformanceRow
+              title='Last time'
               entry={performanceHistory.last}
               weightUnit={weightUnit}
               showOneRepMax={!isAssisted}
               styles={styles}
-              cardStyle={styles.performanceCard}
-              valueStyle={styles.performanceStatValue}
             />
-            <PerformanceCard
-              title='Best Performance'
+            <PerformanceRow
+              title='Best performance'
               entry={performanceHistory.best}
               weightUnit={weightUnit}
               showOneRepMax={!isAssisted}
               styles={styles}
-              cardStyle={[styles.performanceCard, styles.bestPerformanceCard]}
-              valueStyle={[styles.performanceStatValue, styles.bestStatValue]}
             />
-            <Text style={styles.performanceTotalAttempts}>
+            <Text style={styles.inputHint}>
               Total attempts: {performanceHistory.totalAttempts}
             </Text>
           </View>
         )}
         {!loadingHistory && historyFailed && (
-          <View style={styles.noHistoryContainer}>
-            <Text style={styles.noHistoryText}>
+          <View style={styles.inputGroup}>
+            <Text style={styles.historyText}>
               {performanceHistory
                 ? "Showing this week only. Couldn't load older sessions."
                 : "Couldn't load your past sessions"}
@@ -452,11 +415,9 @@ export const SetDetailsForm = React.memo(function SetDetailsForm({
           </View>
         )}
         {!loadingHistory && !historyFailed && !performanceHistory && (
-          <View style={styles.noHistoryContainer}>
-            <Text style={styles.noHistoryText}>
-              No previous data for this exercise
-            </Text>
-          </View>
+          <Text style={[styles.historyText, styles.inputGroup]}>
+            No previous data for this exercise
+          </Text>
         )}
 
         <View style={styles.warmupToggle}>
@@ -524,7 +485,7 @@ export const SetDetailsForm = React.memo(function SetDetailsForm({
         {isSavingSet ? (
           <ActivityIndicator color={colors.textOnAccent} />
         ) : (
-          <Text style={styles.saveButtonText}>Save Set</Text>
+          <Text style={styles.saveButtonText}>Save set</Text>
         )}
       </TouchableOpacity>
       {onDelete && (
@@ -540,22 +501,18 @@ export const SetDetailsForm = React.memo(function SetDetailsForm({
   );
 });
 
-function PerformanceCard({
+function PerformanceRow({
   title,
   entry,
   weightUnit,
   showOneRepMax,
   styles,
-  cardStyle,
-  valueStyle,
 }: {
   readonly title: string;
   readonly entry: PerformanceEntry;
   readonly weightUnit: WeightUnit;
   readonly showOneRepMax: boolean;
   readonly styles: ReturnType<typeof makeStyles>;
-  readonly cardStyle: StyleProp<ViewStyle>;
-  readonly valueStyle: StyleProp<TextStyle>;
 }): React.JSX.Element {
   const stats: [string, string | number][] = [
     ["Weight", `${kgToDisplay(entry.weight, weightUnit)}${weightUnit}`],
@@ -564,19 +521,17 @@ function PerformanceCard({
   if (showOneRepMax)
     stats.push(["Est. 1RM", `${kgToDisplay(entry.oneRepMax, weightUnit)}${weightUnit}`]);
   return (
-    <View style={cardStyle}>
-      <View style={styles.performanceCardHeader}>
-        <Text style={styles.performanceCardTitle}>{title}</Text>
-        <Text style={styles.performanceCardDate}>{formatDate(entry.date)}</Text>
+    <View style={styles.performanceRow}>
+      <View style={styles.performanceRowTitle}>
+        <Text style={styles.performanceTitle}>{title}</Text>
+        <Text style={styles.performanceCaption}>{formatDate(entry.date)}</Text>
       </View>
-      <View style={styles.performanceStats}>
-        {stats.map(([label, value]) => (
-          <View key={label} style={styles.performanceStat}>
-            <Text style={valueStyle}>{value}</Text>
-            <Text style={styles.performanceStatLabel}>{label}</Text>
-          </View>
-        ))}
-      </View>
+      {stats.map(([label, value]) => (
+        <View key={label} style={styles.performanceStat}>
+          <Figure style={styles.performanceStatValue}>{value}</Figure>
+          <Text style={styles.performanceCaption}>{label}</Text>
+        </View>
+      ))}
     </View>
   );
 }

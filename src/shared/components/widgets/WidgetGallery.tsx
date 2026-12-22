@@ -7,6 +7,7 @@ import {
   StyleSheet,
 } from "react-native"
 import { Text, TextInput } from "@shared/components/Text"
+import { Icon } from "@shared/components/Icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useTheme } from "@shared/context/ThemeContext"
 import { useAlert } from "@shared/components/CustomAlert"
@@ -182,7 +183,7 @@ export default function WidgetGallery<T extends string>({
                   accessibilityRole='button'
                   accessibilityLabel='Edit placed widgets'
                 >
-                  <Text style={styles.editButtonText}>Edit Widgets</Text>
+                  <Text style={styles.editButtonText}>Edit widgets</Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity
@@ -191,7 +192,7 @@ export default function WidgetGallery<T extends string>({
                 onPress={onClose}
                 style={styles.closeButton}
               >
-                <Text style={styles.close}>✕</Text>
+                <Icon name="close" />
               </TouchableOpacity>
             </View>
           </View>
@@ -216,7 +217,6 @@ export default function WidgetGallery<T extends string>({
           >
             {shown.length === 0 ? (
               <View style={styles.emptyState}>
-                <Text style={styles.emptyEmoji}>{needle ? "🔍" : "🎉"}</Text>
                 <Text style={styles.emptyText}>
                   {needle
                     ? `No widgets match "${query.trim()}"`
@@ -234,13 +234,12 @@ export default function WidgetGallery<T extends string>({
                   accessibilityLabel={def.title ? `Add ${def.title} widget` : `Add widget: ${def.description}`}
                   accessibilityHint={def.description}
                 >
-                  {!!def.icon && <Text style={styles.cardIcon}>{def.icon}</Text>}
                   <Text style={styles.cardTitle}>{def.title}</Text>
                   <Text style={styles.cardDesc} numberOfLines={2}>
                     {def.description}
                   </Text>
                   <View style={styles.addPill}>
-                    <Text style={styles.addPillText}>+ Add</Text>
+                    <Text style={styles.addPillText}>Add</Text>
                   </View>
                 </TouchableOpacity>
               ))
@@ -275,8 +274,8 @@ const makeStyles = (colors: ThemeColors) =>
     },
     sheet: {
       backgroundColor: colors.surface,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
+      borderTopLeftRadius: 14,
+      borderTopRightRadius: 14,
       maxHeight: "75%",
       paddingTop: 10,
     },
@@ -303,7 +302,7 @@ const makeStyles = (colors: ThemeColors) =>
       backgroundColor: colors.inputBackground,
       borderWidth: 1,
       borderColor: colors.inputBorder,
-      borderRadius: 12,
+      borderRadius: 10,
       paddingHorizontal: 12,
       minHeight: 44,
       justifyContent: "center",
@@ -316,11 +315,11 @@ const makeStyles = (colors: ThemeColors) =>
     },
     title: {
       fontSize: 20,
-      fontWeight: "bold",
+      fontWeight: "700",
       color: colors.textPrimary,
     },
     subtitle: {
-      fontSize: 13,
+      fontSize: 14,
       color: colors.textSecondary,
       marginTop: 4,
       maxWidth: 260,
@@ -330,10 +329,6 @@ const makeStyles = (colors: ThemeColors) =>
       height: 44,
       alignItems: "center",
       justifyContent: "center",
-    },
-    close: {
-      fontSize: 22,
-      color: colors.textSecondary,
     },
     restoreButton: {
       width: "100%",
@@ -384,10 +379,6 @@ const makeStyles = (colors: ThemeColors) =>
       borderWidth: 1,
       borderColor: colors.inputBorder,
     },
-    cardIcon: {
-      fontSize: 26,
-      marginBottom: 8,
-    },
     cardTitle: {
       fontSize: 15,
       fontWeight: "700",
@@ -405,7 +396,7 @@ const makeStyles = (colors: ThemeColors) =>
       backgroundColor: colors.accent,
       paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: 12,
+      borderRadius: 10,
     },
     addPillText: {
       color: colors.textOnAccent,
@@ -416,10 +407,6 @@ const makeStyles = (colors: ThemeColors) =>
       width: "100%",
       alignItems: "center",
       paddingVertical: 30,
-    },
-    emptyEmoji: {
-      fontSize: 32,
-      marginBottom: 8,
     },
     emptyText: {
       fontSize: 14,

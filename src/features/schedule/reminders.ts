@@ -47,7 +47,7 @@ export async function syncScheduleReminders(entries: ScheduledWorkout[]): Promis
   if (planned.length === 0 || !(await initializeSupplementNotifications(false))) return
 
   for (const { id, at, entry } of planned) {
-    const title = `🏋️ ${entry.title}`
+    const title = entry.title
     const time = new Date(entry.startAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     const body = entry.reminderMinutes === 0 ? "Time for your workout." : `Your workout starts at ${time}.`
     if (entry.alarm && alarms.alarmsAvailable) {

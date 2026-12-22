@@ -70,17 +70,17 @@ export default function ForeignWidget({
   // A widget registered on a board but never wired to a host would otherwise
   // render as a blank card with nothing to act on.
   if (!Host) return (
-    <View style={{ alignItems: "center", padding: 8 }}>
-      <Text style={{ color: colors.textSecondary, textAlign: "center" }}>
+    <View style={{ alignItems: "flex-start" }}>
+      <Text style={{ color: colors.textSecondary, fontSize: 14 }}>
         This widget is no longer available.
       </Text>
       <TouchableOpacity
         accessibilityRole='button'
         accessibilityLabel='Remove this widget'
         onPress={onRemove}
-        style={{ minHeight: 44, paddingHorizontal: 16, justifyContent: "center" }}
+        style={{ minHeight: 44, justifyContent: "center" }}
       >
-        <Text style={{ color: colors.accent, fontWeight: "700" }}>Remove</Text>
+        <Text style={{ color: colors.accent, fontSize: 14, fontWeight: "600" }}>Remove</Text>
       </TouchableOpacity>
     </View>
   );

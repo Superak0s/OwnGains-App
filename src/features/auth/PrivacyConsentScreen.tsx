@@ -12,6 +12,8 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { Button, radius, space, type } from "@shared/components/ui";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
@@ -133,14 +135,16 @@ export default function PrivacyConsentScreen({
     body: React.ReactNode,
   ): React.JSX.Element => (
     <TouchableOpacity
-      style={styles.card}
+      style={styles.row}
       onPress={() => toggle(!checked)}
       accessibilityRole='checkbox'
       accessibilityState={{ checked }}
       accessibilityLabel={label}
     >
-      <Text style={styles.checkbox}>{checked ? "☑" : "☐"}</Text>
-      <View style={styles.cardTextWrap}>{body}</View>
+      <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
+        {checked && <Icon name='check' size={18} color={colors.textOnAccent} />}
+      </View>
+      <View style={styles.rowText}>{body}</View>
     </TouchableOpacity>
   );
 
@@ -151,9 +155,6 @@ export default function PrivacyConsentScreen({
   return (
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.logo} importantForAccessibility='no' accessible={false}>
-          🔒
-        </Text>
         <Text style={styles.title} accessibilityRole='header'>
           {heading}
         </Text>
@@ -175,10 +176,10 @@ export default function PrivacyConsentScreen({
 
         {showSettings && (
         <>
-        <View style={styles.card}>
-          <View style={styles.cardTextWrap}>
-            <Text style={styles.cardTitle}>Crash reports</Text>
-            <Text style={styles.cardBody}>
+        <View style={styles.row}>
+          <View style={styles.rowText}>
+            <Text style={styles.rowTitle}>Crash reports</Text>
+            <Text style={styles.rowBody}>
               When the app crashes or hits an error, send the error message, the
               stack trace and your device and app version, tagged with your
               account ID so repeat crashes can be grouped.
@@ -193,10 +194,10 @@ export default function PrivacyConsentScreen({
           />
         </View>
 
-        <View style={styles.card}>
-          <View style={styles.cardTextWrap}>
-            <Text style={styles.cardTitle}>Usage metrics and diagnostics</Text>
-            <Text style={styles.cardBody}>
+        <View style={styles.row}>
+          <View style={styles.rowText}>
+            <Text style={styles.rowTitle}>Usage metrics and diagnostics</Text>
+            <Text style={styles.rowBody}>
               Which screens and features you open, whether syncs succeed, how
               long your workouts last and how fast the app starts, sent to
               Google Firebase. Screen timings and diagnostic logs go to the
@@ -223,8 +224,8 @@ export default function PrivacyConsentScreen({
           setTermsAccepted,
           "I am 16 or older and agree to the Terms of Service",
           <>
-            <Text style={styles.cardTitle}>Terms of Service</Text>
-            <Text style={styles.cardBody}>
+            <Text style={styles.rowTitle}>Terms of Service</Text>
+            <Text style={styles.rowBody}>
               I am 16 or older, and I have read and agree to the Terms of
               Service.
             </Text>
@@ -246,8 +247,8 @@ export default function PrivacyConsentScreen({
             setHealthConsent,
             `I consent to ${serverHost} storing my health-related data`,
             <>
-              <Text style={styles.cardTitle}>Health data on the server</Text>
-              <Text style={styles.cardBody}>
+              <Text style={styles.rowTitle}>Health data on the server</Text>
+              <Text style={styles.rowBody}>
                 {serverHost} ({operator}) will store {storedData}. These can
                 reveal information about your health. I explicitly consent to
                 this server storing them to sync my account. Withdraw it any
@@ -275,59 +276,35 @@ export default function PrivacyConsentScreen({
             {/* A refusal that is harder to pick than acceptance invalidates consent, so Accept all and Reject all look the same. */}
             {(
               [
-                [true, true, "Accept all", "Allow crash reports and usage metrics, then continue", null],
-                [true, false, "Crash reports only", "Allow crash reports only, then continue", "outline"],
-                [false, false, "Reject all", "Turn off crash reports and usage metrics, then continue", null],
+                [true, true, "Accept all", "Allow crash reports and usage metrics, then continue"],
+                [true, false, "Crash reports only", "Allow crash reports only, then continue"],
+                [false, false, "Reject all", "Turn off crash reports and usage metrics, then continue"],
               ] as const
-            ).map(([crash, metrics, text, label, variant]) => (
-              <TouchableOpacity
+            ).map(([crash, metrics, text, label]) => (
+              <Button
                 key={text}
-                style={[
-                  styles.button,
-                  variant === "outline" && styles.buttonSecondary,
-                  (saving || !canContinue) && styles.buttonDisabled,
-                ]}
+                label={text}
+                accessibilityLabel={label}
+                variant='quiet'
+                full
+                style={styles.button}
                 onPress={() => void confirm({ crash, telemetry: metrics })}
                 disabled={saving || !canContinue}
-                accessibilityRole='button'
-                accessibilityLabel={label}
-                accessibilityState={{ disabled: saving || !canContinue }}
-              >
-                <Text
-                  style={[
-                    styles.buttonText,
-                    variant === "outline" && styles.buttonSecondaryText,
-                  ]}
-                >
-                  {text}
-                </Text>
-              </TouchableOpacity>
+              />
             ))}
           </>
         )}
 
         {(!askDiagnostics || showSettings) && (
-          <TouchableOpacity
-            style={[
-              styles.button,
-              askDiagnostics && styles.buttonSecondary,
-              (saving || !canContinue) && styles.buttonDisabled,
-            ]}
+          <Button
+            label={askDiagnostics ? "Save my choices" : "Continue"}
+            accessibilityLabel='Save these choices and continue'
+            variant={askDiagnostics ? "quiet" : "primary"}
+            full
+            style={styles.button}
             onPress={() => void confirm()}
             disabled={saving || !canContinue}
-            accessibilityRole='button'
-            accessibilityLabel='Save these choices and continue'
-            accessibilityState={{ disabled: saving || !canContinue }}
-          >
-            <Text
-              style={[
-                styles.buttonText,
-                askDiagnostics && styles.buttonSecondaryText,
-              ]}
-            >
-              {askDiagnostics ? "Save my choices" : "Continue"}
-            </Text>
-          </TouchableOpacity>
+          />
         )}
 
         {askDiagnostics && !showSettings && (
@@ -382,65 +359,55 @@ export default function PrivacyConsentScreen({
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     ...makeIntroStyles(colors),
-    card: {
+    title: { ...type.title, color: colors.textPrimary, marginBottom: space.md },
+    tagline: {
+      fontSize: 16,
+      lineHeight: 24,
+      color: colors.textSecondary,
+      marginBottom: space.xl,
+    },
+    row: {
       flexDirection: "row",
+      alignItems: "flex-start",
+      gap: space.lg,
+      paddingVertical: space.lg,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.separator,
+    },
+    rowText: { flex: 1, gap: space.xs },
+    rowTitle: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
+    rowBody: { fontSize: 14, lineHeight: 20, color: colors.textSecondary },
+    checkbox: {
+      width: 24,
+      height: 24,
+      borderRadius: radius.sm,
+      borderWidth: 2,
+      borderColor: colors.textMuted,
       alignItems: "center",
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      borderRadius: 16,
-      padding: 18,
-      marginBottom: 14,
+      justifyContent: "center",
     },
-    cardTextWrap: { flex: 1, marginRight: 14 },
-    checkbox: { fontSize: 24, color: colors.accent, marginRight: 14 },
-    cardTitle: {
-      fontSize: 17,
-      fontWeight: "700",
-      color: colors.textPrimary,
-      marginBottom: 6,
-    },
-    cardBody: { fontSize: 13, lineHeight: 19, color: colors.textSecondary },
-    button: {
+    checkboxChecked: {
       backgroundColor: colors.accent,
-      borderRadius: 16,
-      paddingVertical: 16,
-      marginTop: 14,
-    },
-    buttonDisabled: { opacity: 0.6 },
-    buttonSecondary: {
-      backgroundColor: colors.surface,
-      borderWidth: 1,
       borderColor: colors.accent,
     },
-    buttonSecondaryText: { color: colors.accent },
+    button: { marginTop: space.md },
     error: {
-      fontSize: 13,
-      lineHeight: 19,
+      fontSize: 14,
+      lineHeight: 20,
       color: colors.error,
-      textAlign: "center",
-      marginTop: 4,
-    },
-    buttonText: {
-      fontSize: 16,
-      fontWeight: "700",
-      textAlign: "center",
-      color: colors.textOnAccent,
+      marginTop: space.sm,
     },
     footnote: {
-      fontSize: 12,
-      lineHeight: 17,
-      textAlign: "center",
+      fontSize: 14,
+      lineHeight: 20,
       color: colors.textSecondary,
-      marginTop: 10,
+      marginTop: space.sm,
     },
     policyLink: {
-      fontSize: 13,
-      textAlign: "center",
+      fontSize: 16,
       color: colors.accent,
-      marginTop: 4,
+      marginTop: space.xs,
       minHeight: 44,
       textAlignVertical: "center",
-      textDecorationLine: "underline",
     },
   });

@@ -23,7 +23,6 @@ export function MuscleTags({
           style={styles.primary}
           accessibilityLabel={`Main muscles: ${primaryMuscles.join(", ")}`}
         >
-          <Text style={styles.label}>M: </Text>
           {primaryMuscles.join(", ")}
         </Text>
       )}
@@ -32,7 +31,6 @@ export function MuscleTags({
           style={styles.secondary}
           accessibilityLabel={`Secondary muscles: ${secondaryMuscles.join(", ")}`}
         >
-          <Text style={styles.label}>S: </Text>
           {secondaryMuscles.join(", ")}
         </Text>
       )}
@@ -43,10 +41,6 @@ export function MuscleTags({
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { marginTop: 4, gap: 2 },
-    label: {
-      fontWeight: "700",
-      color: colors.textMuted,
-    },
-    primary: { fontSize: 14, fontWeight: "600", color: colors.textPrimary },
-    secondary: { fontSize: 14, color: colors.textPrimary },
+    primary: { fontSize: 14, color: colors.textSecondary },
+    secondary: { fontSize: 14, color: colors.textMuted },
   });

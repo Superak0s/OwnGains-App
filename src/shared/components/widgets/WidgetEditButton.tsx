@@ -54,15 +54,11 @@ const makeStyles = (colors: ThemeColors) =>
       marginTop: 12,
       marginBottom: 24,
       paddingVertical: 14,
-      borderRadius: 14,
-      borderWidth: 1,
-      borderStyle: "dashed",
-      borderColor: colors.accent,
+      borderRadius: 10,
       alignItems: "center",
       justifyContent: "center",
     },
     doneButton: {
-      borderStyle: "solid",
       backgroundColor: colors.accent,
     },
     doneLabel: {

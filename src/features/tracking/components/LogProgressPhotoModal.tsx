@@ -279,6 +279,7 @@ export const LogProgressPhotoModal: React.FC<LogProgressPhotoModalProps> = ({
           />
           <Button
             label="Add"
+            variant="quiet"
             onPress={addCustomMuscle}
             disabled={!customMuscleInput.trim()}
           />

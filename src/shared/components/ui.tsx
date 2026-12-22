@@ -6,31 +6,37 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import { userFacingError } from "@shared/services/apiError";
 import { withAlpha } from "@utils/color";
+import { Icon, type IconName } from "@shared/components/Icon";
 
-export const radius = { sm: 8, md: 10, lg: 14, pill: 999 } as const;
+/** sm: tags and thumbnails. md: buttons and inputs. lg: cards and sheets. pill: chips, avatars and dots. */
+export const radius = { sm: 6, md: 10, lg: 14, pill: 999 } as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
+export const type = {
+  title: { fontSize: 28, fontWeight: "700" },
+  heading: { fontSize: 20, fontWeight: "700" },
+  body: { fontSize: 16 },
+  label: { fontSize: 14, fontWeight: "600" },
+  small: { fontSize: 14 },
+  caption: { fontSize: 12 },
+} as const;
 
-/** Hex alpha suffixes. Theme colors are 6-digit hex, so a tone can be tinted
- *  without adding a light variant for every semantic color. */
 /** The color at the faint opacity used behind tinted pills and buttons. */
 const tint = (color: string): string => withAlpha(color, 0x1f / 255);
 
 const makeUi = (colors: ThemeColors) =>
   StyleSheet.create({
     metric: { gap: 2 },
-    metricLabel: { fontSize: 13, fontWeight: "500", color: colors.textSecondary },
+    metricLabel: { fontSize: 14, color: colors.textSecondary },
     metricRow: { flexDirection: "row", alignItems: "baseline", gap: 6 },
     metricValue: {
-      fontSize: 34,
-      fontWeight: "700",
-      letterSpacing: -0.8,
+      fontSize: 40,
       color: colors.textPrimary,
     },
-    metricUnit: { fontSize: 15, fontWeight: "600", color: colors.textMuted },
+    metricUnit: { fontSize: 16, color: colors.textMuted },
     metricMeta: { fontSize: 12, color: colors.textMuted },
     metricSide: { flexDirection: "row", alignItems: "center", gap: space.sm },
 
@@ -39,12 +45,9 @@ const makeUi = (colors: ThemeColors) =>
       alignItems: "center",
       gap: 4,
       alignSelf: "flex-start",
-      paddingHorizontal: space.sm,
-      paddingVertical: 3,
-      borderRadius: radius.pill,
       marginTop: 2,
     },
-    deltaText: { fontSize: 12, fontWeight: "700" },
+    deltaText: { fontSize: 14, fontWeight: "600" },
 
     btn: {
       flexDirection: "row",
@@ -57,8 +60,8 @@ const makeUi = (colors: ThemeColors) =>
     btnMd: { minHeight: 44, paddingHorizontal: 18 },
     btnSm: { minHeight: 32, paddingHorizontal: 12 },
     btnFull: { alignSelf: "stretch" },
-    btnText: { fontSize: 14, fontWeight: "700" },
-    btnTextSm: { fontSize: 13 },
+    btnText: { fontSize: 16, fontWeight: "600" },
+    btnTextSm: { fontSize: 14 },
     btnDisabled: { opacity: 0.45 },
 
     chip: {
@@ -67,12 +70,11 @@ const makeUi = (colors: ThemeColors) =>
       borderRadius: radius.pill,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.inputBackground,
       borderWidth: 1,
       borderColor: colors.inputBorder,
     },
-    chipText: { fontSize: 13, fontWeight: "600", color: colors.textSecondary },
-    chipSub: { fontSize: 10, fontWeight: "500", marginTop: 1 },
+    chipText: { fontSize: 14, fontWeight: "600", color: colors.textSecondary },
+    chipSub: { fontSize: 12, fontWeight: "500", marginTop: 1 },
     chipRow: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
 
     iconBtn: {
@@ -83,7 +85,6 @@ const makeUi = (colors: ThemeColors) =>
       justifyContent: "center",
       backgroundColor: colors.background,
     },
-    iconBtnGlyph: { fontSize: 14, color: colors.textPrimary },
 
     row: {
       flexDirection: "row",
@@ -94,19 +95,18 @@ const makeUi = (colors: ThemeColors) =>
     rowRule: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.separator },
     rowDot: { width: 6, height: 6, borderRadius: 3 },
     rowMain: { flex: 1, gap: 1 },
-    rowTitle: { fontSize: 14, fontWeight: "600", color: colors.textPrimary },
-    rowMeta: { fontSize: 12, color: colors.textMuted },
-    rowValue: { fontSize: 15, fontWeight: "700", color: colors.textPrimary },
+    rowTitle: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
+    rowMeta: { fontSize: 14, color: colors.textMuted },
+    rowValue: { fontSize: 16, color: colors.textPrimary },
     rowSide: { flexDirection: "row", alignItems: "center", gap: space.sm },
     rowValueCol: { alignItems: "flex-end", gap: 1 },
-    rowTrend: { fontSize: 11, fontWeight: "700" },
+    rowTrend: { fontSize: 12, fontWeight: "600" },
     rowDelete: {
       width: 28,
       height: 28,
       alignItems: "center",
       justifyContent: "center",
     },
-    rowDeleteGlyph: { fontSize: 14, color: colors.textMuted },
 
     groupHeader: {
       flexDirection: "row",
@@ -119,13 +119,11 @@ const makeUi = (colors: ThemeColors) =>
     },
     groupHeaderFirst: { paddingTop: 0 },
     groupTitle: {
-      fontSize: 12,
-      fontWeight: "700",
-      letterSpacing: 0.6,
-      textTransform: "uppercase",
+      fontSize: 14,
+      fontWeight: "600",
       color: colors.textSecondary,
     },
-    groupMeta: { fontSize: 12, fontWeight: "600", color: colors.textMuted },
+    groupMeta: { fontSize: 12, color: colors.textMuted },
     groupToggle: {
       minHeight: 44,
       alignItems: "center",
@@ -133,21 +131,18 @@ const makeUi = (colors: ThemeColors) =>
       paddingBottom: space.sm,
       gap: space.sm,
     },
-    groupChevron: { width: 14, fontSize: 12, color: colors.textMuted },
 
     placeholder: { alignItems: "center", gap: space.sm, paddingVertical: space.xl },
-    placeholderIcon: { fontSize: 26, opacity: 0.5 },
     placeholderText: {
-      fontSize: 13,
+      fontSize: 14,
       color: colors.textMuted,
       textAlign: "center",
       maxWidth: 260,
     },
 
-    note: { fontSize: 13, color: colors.textMuted, paddingVertical: space.sm },
+    note: { fontSize: 14, color: colors.textMuted, paddingVertical: space.sm },
 
     empty: { alignItems: "center", justifyContent: "center", padding: 40 },
-    emptyIcon: { fontSize: 64, marginBottom: space.lg },
     emptyTitle: {
       fontSize: 20,
       fontWeight: "700",
@@ -156,8 +151,8 @@ const makeUi = (colors: ThemeColors) =>
       marginBottom: space.sm,
     },
     emptyText: {
-      fontSize: 15,
-      lineHeight: 22,
+      fontSize: 16,
+      lineHeight: 24,
       color: colors.textSecondary,
       textAlign: "center",
     },
@@ -172,26 +167,22 @@ const makeUi = (colors: ThemeColors) =>
     stepperControl: { flexDirection: "row", alignItems: "center", gap: space.sm },
     stepperLabel: {
       flex: 1,
-      fontSize: 14,
-      fontWeight: "600",
+      fontSize: 16,
       color: colors.textPrimary,
     },
     stepperValue: {
       minWidth: 48,
       textAlign: "center",
-      fontSize: 15,
-      fontWeight: "700",
+      fontSize: 20,
       color: colors.textPrimary,
     },
 
-    panelChevron: { fontSize: 20, color: colors.textMuted },
-    panelChevronOpen: { transform: [{ rotate: "180deg" }] },
     panelBody: { gap: space.lg, paddingTop: space.md },
-    panelError: { fontSize: 13, color: colors.error },
-    panelSuccess: { fontSize: 13, color: colors.success },
+    panelError: { fontSize: 14, color: colors.error },
+    panelSuccess: { fontSize: 14, color: colors.success },
     panelActions: { flexDirection: "row", gap: space.sm, flexWrap: "wrap" },
     sectionLabel: {
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: "600",
       color: colors.textSecondary,
       marginBottom: space.sm,
@@ -276,7 +267,7 @@ export function Button({
 }
 
 interface IconButtonProps {
-  readonly glyph: string;
+  readonly icon: IconName;
   readonly label: string;
   readonly onPress: () => void;
   readonly tone?: "neutral" | "danger";
@@ -284,7 +275,7 @@ interface IconButtonProps {
 }
 
 export function IconButton({
-  glyph,
+  icon,
   label,
   onPress,
   tone = "neutral",
@@ -305,7 +296,7 @@ export function IconButton({
         disabled && ui.btnDisabled,
       ]}
     >
-      <Text style={ui.iconBtnGlyph}>{glyph}</Text>
+      <Icon name={icon} size={18} color={tone === "danger" ? colors.error : colors.textPrimary} />
     </TouchableOpacity>
   );
 }
@@ -387,7 +378,7 @@ interface MetricProps {
   readonly side?: React.ReactNode;
 }
 
-const DELTA_GLYPH = { up: "↗", down: "↘", flat: "→" } as const;
+const DELTA_ICON = { up: "arrowUp", down: "arrowDown", flat: "minus" } as const;
 
 export function Metric({
   label,
@@ -411,15 +402,14 @@ export function Metric({
         {side ? <View style={{ marginLeft: "auto" }}>{side}</View> : null}
       </View>
       <View style={ui.metricRow}>
-        <Text style={[ui.metricValue, tone ? { color: tone } : null]}>{value}</Text>
+        <Figure style={[ui.metricValue, tone ? { color: tone } : null]}>{value}</Figure>
         {unit ? <Text style={ui.metricUnit}>{unit}</Text> : null}
         {range ? <Text style={ui.metricMeta}>{range}</Text> : null}
       </View>
       {delta ? (
-        <View style={[ui.delta, { backgroundColor: tint(deltaColor) }]}>
-          <Text style={[ui.deltaText, { color: deltaColor }]}>
-            {DELTA_GLYPH[delta.direction]} {delta.text}
-          </Text>
+        <View style={ui.delta}>
+          <Icon name={DELTA_ICON[delta.direction]} size={14} color={deltaColor} />
+          <Text style={[ui.deltaText, { color: deltaColor }]}>{delta.text}</Text>
         </View>
       ) : null}
       {meta ? <Text style={ui.metricMeta}>{meta}</Text> : null}
@@ -452,7 +442,7 @@ export function Row({
   deleteLabel = "Delete entry",
   right,
 }: RowProps): React.ReactElement {
-  const { ui } = useUi();
+  const { ui, colors } = useUi();
   const body = (
     <>
       {dot ? <View style={[ui.rowDot, { backgroundColor: dot }]} /> : null}
@@ -463,7 +453,7 @@ export function Row({
       <View style={ui.rowSide}>
         {value ? (
           <View style={ui.rowValueCol}>
-            <Text style={ui.rowValue}>{value}</Text>
+            <Figure style={ui.rowValue}>{value}</Figure>
             {trend ? (
               <Text style={[ui.rowTrend, { color: trend.tone }]}>{trend.text}</Text>
             ) : null}
@@ -478,7 +468,7 @@ export function Row({
             onPress={onDelete}
             style={ui.rowDelete}
           >
-            <Text style={ui.rowDeleteGlyph}>✕</Text>
+            <Icon name="close" size={16} color={colors.textMuted} />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -501,7 +491,6 @@ export function Row({
 }
 
 interface PlaceholderProps {
-  readonly icon?: string;
   readonly text: string;
   readonly action?: {
     readonly label: string;
@@ -510,11 +499,10 @@ interface PlaceholderProps {
   };
 }
 
-export function Placeholder({ icon, text, action }: PlaceholderProps): React.ReactElement {
+export function Placeholder({ text, action }: PlaceholderProps): React.ReactElement {
   const { ui } = useUi();
   return (
     <View style={ui.placeholder}>
-      {icon ? <Text style={ui.placeholderIcon}>{icon}</Text> : null}
       <Text style={ui.placeholderText}>{text}</Text>
       {action ? (
         <Button
@@ -530,7 +518,6 @@ export function Placeholder({ icon, text, action }: PlaceholderProps): React.Rea
 }
 
 interface EmptyStateProps {
-  readonly icon?: string;
   readonly title: string;
   readonly text: string;
   readonly style?: StyleProp<ViewStyle>;
@@ -539,7 +526,6 @@ interface EmptyStateProps {
 
 /** A screen- or card-sized empty or error state. Actions go in as children. */
 export function EmptyState({
-  icon,
   title,
   text,
   style,
@@ -548,7 +534,6 @@ export function EmptyState({
   const { ui } = useUi();
   return (
     <View style={[ui.empty, style]}>
-      {icon ? <Text style={ui.emptyIcon}>{icon}</Text> : null}
       <Text style={ui.emptyTitle}>{title}</Text>
       <Text style={ui.emptyText}>{text}</Text>
       {children ? <View style={ui.emptyActions}>{children}</View> : null}
@@ -585,16 +570,16 @@ export function Stepper({
   return (
     <View style={ui.stepperControl}>
       <IconButton
-        glyph={"−"}
+        icon="minus"
         label={`Decrease ${label}`}
         disabled={value <= min}
         onPress={() => onChange(Math.max(min, value - 1))}
       />
-      <Text style={ui.stepperValue} accessibilityLabel={`${label}: ${format(value)}`}>
+      <Figure style={ui.stepperValue} accessibilityLabel={`${label}: ${format(value)}`}>
         {format(value)}
-      </Text>
+      </Figure>
       <IconButton
-        glyph="+"
+        icon="plus"
         label={`Increase ${label}`}
         disabled={value >= max}
         onPress={() => onChange(Math.min(max, value + 1))}
@@ -642,7 +627,7 @@ export function SettingsPanel({
   onSave,
   children,
 }: SettingsPanelProps): React.ReactElement {
-  const { ui } = useUi();
+  const { ui, colors } = useUi();
   const [expanded, setExpanded] = useState(defaultExpanded);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -675,9 +660,7 @@ export function SettingsPanel({
         meta={meta}
         onPress={() => setExpanded(!expanded)}
         right={
-          <Text style={[ui.panelChevron, expanded && ui.panelChevronOpen]}>
-            {"⌄"}
-          </Text>
+          <Icon name={expanded ? "chevronUp" : "chevronDown"} color={colors.textMuted} />
         }
         last
       />
@@ -747,7 +730,7 @@ export function ShowMoreList<T>({
   /** Groups start collapsed and paging counts groups instead of items. */
   readonly collapsible?: boolean;
 }): React.ReactElement {
-  const { ui } = useUi();
+  const { ui, colors } = useUi();
   const [visible, setVisible] = useState(pageSize);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
 
@@ -772,7 +755,7 @@ export function ShowMoreList<T>({
         {sections.slice(0, visible).map((section, si) => {
           const open = expanded.has(section.key);
           const count = `${section.items.length} ${section.items.length === 1 ? "entry" : "entries"}`;
-          const meta = groupMeta ? `${count} · ${groupMeta(section.items)}` : count;
+          const meta = groupMeta ? `${count}, ${groupMeta(section.items)}` : count;
           return (
             <View key={`${section.key}-${section.start}`}>
               <TouchableOpacity
@@ -782,7 +765,7 @@ export function ShowMoreList<T>({
                 onPress={() => toggle(section.key)}
                 style={[ui.groupHeader, ui.groupToggle, si === 0 && ui.groupHeaderFirst]}
               >
-                <Text style={ui.groupChevron}>{open ? "▾" : "▸"}</Text>
+                <Icon name={open ? "chevronDown" : "chevronRight"} size={16} color={colors.textMuted} />
                 <Text style={[ui.groupTitle, { flex: 1 }]}>{section.key}</Text>
                 <Text style={ui.groupMeta}>{meta}</Text>
               </TouchableOpacity>

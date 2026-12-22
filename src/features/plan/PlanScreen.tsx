@@ -15,7 +15,17 @@ import {
   ScrollView,
   LayoutAnimation,
 } from "react-native";
-import { Text, TextInput } from "@shared/components/Text";
+import { Figure, Text, TextInput } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import {
+  Bar,
+  Button,
+  Chip,
+  IconButton,
+  SectionLabel,
+  radius,
+  space,
+} from "@shared/components/ui";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   useWorkoutPick,
@@ -298,7 +308,7 @@ function PlanScreenBody({
   // this screen into edit mode, where placed widgets can be resized,
   // removed, or dragged to reorder.
   const widgetBoard = useWidgetBoard(addWidget, {
-    onError: (message) => alert("Can't Add Widget", message, [{ text: "OK" }]),
+    onError: (message) => alert("Can't add widget", message, [{ text: "OK" }]),
   });
 
   const [visibleDayCount, setVisibleDayCount] = useState(INITIAL_DAYS_SHOWN);
@@ -1103,11 +1113,10 @@ Your program is untouched. Try again, or pick a different destination.`,
           accessibilityRole='button'
           accessibilityLabel='Create a new split'
         >
-          <Text style={[styles.buildTileGlyph, styles.onAccent]}>＋</Text>
           <Text style={[styles.buildTileLabel, styles.onAccent]}>
             New split
           </Text>
-          <Text style={[styles.buildTileHint, styles.onAccentQuiet]}>
+          <Text style={[styles.buildTileHint, styles.onAccent]}>
             Name it, add days
           </Text>
         </TouchableOpacity>
@@ -1124,7 +1133,6 @@ Your program is untouched. Try again, or pick a different destination.`,
             <ActivityIndicator color={colors.accent} size='small' />
           ) : (
             <>
-              <Text style={styles.buildTileGlyph}>📁</Text>
               <Text style={styles.buildTileLabel}>Import file</Text>
               <Text style={styles.buildTileHint}>.ods, .xlsx, .xls</Text>
             </>
@@ -1132,7 +1140,9 @@ Your program is untouched. Try again, or pick a different destination.`,
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.railHeading}>Ready-made templates</Text>
+      <View style={styles.railHeading}>
+        <SectionLabel>Ready-made templates</SectionLabel>
+      </View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -1159,13 +1169,18 @@ Your program is untouched. Try again, or pick a different destination.`,
                 <Text
                   style={[
                     styles.templateCardTitle,
-                    isActive && styles.templateCardTitleActive,
+                    isActive && styles.onAccentTint,
                   ]}
                   numberOfLines={1}
                 >
                   {template.name}
                 </Text>
-                <Text style={styles.templateCardCount}>{dayCount}</Text>
+                <Text style={styles.templateCardMeta}>
+                  <Figure style={styles.inlineFigure}>
+                    {template.days.length}
+                  </Figure>
+                  {template.days.length === 1 ? " day" : " days"}
+                </Text>
               </View>
               <Text style={styles.templateCardMeta} numberOfLines={3}>
                 {template.description}
@@ -1199,15 +1214,12 @@ Your program is untouched. Try again, or pick a different destination.`,
           return (
             <TouchableOpacity
               key={split}
-              style={[styles.splitRow, isSelected && styles.splitRowSelected]}
+              style={styles.splitRow}
               onPress={handleSelect}
               accessibilityRole='button'
               accessibilityState={{ selected: isSelected }}
               accessibilityLabel={`Train the ${split} split${summaryLabel}`}
             >
-              <View
-                style={[styles.splitRail, isSelected && styles.splitRailActive]}
-              />
               <View style={styles.splitRowMain}>
                 <Text
                   style={[
@@ -1224,17 +1236,13 @@ Your program is untouched. Try again, or pick a different destination.`,
                     : "No days yet"}
                 </Text>
               </View>
+              {isSelected && <Icon name='check' color={colors.accent} />}
               {summary && (
                 <View style={styles.splitFigure}>
-                  <Text
-                    style={[
-                      styles.splitFigureValue,
-                      isSelected && styles.splitNameSelected,
-                    ]}
-                  >
+                  <Figure style={styles.splitFigureValue}>
                     {summary.totalSets}
-                  </Text>
-                  <Text style={styles.splitFigureUnit}>sets</Text>
+                  </Figure>
+                  <Text style={styles.splitMeta}>sets</Text>
                 </View>
               )}
             </TouchableOpacity>
@@ -1242,12 +1250,13 @@ Your program is untouched. Try again, or pick a different destination.`,
         })}
 
         <View style={styles.splitFooter}>
-          <Text style={styles.splitMeta}>
+          <Text style={[styles.splitMeta, styles.splitFooterText]}>
             {dayTotal} {dayTotal === 1 ? "day" : "days"} in this program
           </Text>
           {unresolvedMatches.length === 0 && (
             <TouchableOpacity
               onPress={handleRecheckMatches}
+              style={styles.linkBtn}
               hitSlop={8}
               accessibilityRole='button'
               accessibilityLabel='Re-check exercise matches'
@@ -1258,6 +1267,7 @@ Your program is untouched. Try again, or pick a different destination.`,
           <TouchableOpacity
             onPress={handleExportProgram}
             disabled={isExporting}
+            style={styles.linkBtn}
             hitSlop={8}
             accessibilityRole='button'
             accessibilityLabel='Export program as a spreadsheet or backup file'
@@ -1310,16 +1320,12 @@ Your program is untouched. Try again, or pick a different destination.`,
               {row.muscle}
             </Text>
             <View style={styles.freqTrack}>
-              <View
-                style={[
-                  styles.freqFill,
-                  {
-                    width: peak > 0 ? `${(row.setsPerWeek / peak) * 100}%` : 0,
-                  },
-                ]}
+              <Bar
+                pct={peak > 0 ? (row.setsPerWeek / peak) * 100 : 0}
+                tone={colors.accent}
               />
             </View>
-            <Text style={styles.freqValue}>{row.setsPerWeek}</Text>
+            <Figure style={styles.freqValue}>{row.setsPerWeek}</Figure>
           </View>
         ))}
         <Text style={styles.widgetLineMuted}>
@@ -1357,62 +1363,46 @@ Your program is untouched. Try again, or pick a different destination.`,
             const handleSelectOption = () =>
               setSelectedProgram(option === "All" ? null : option);
             return (
-              <TouchableOpacity
+              <Chip
                 key={option}
-                style={[styles.filterPill, isActive && styles.filterPillActive]}
+                label={option}
+                selected={isActive}
                 onPress={handleSelectOption}
-                accessibilityRole='button'
-                accessibilityState={{ selected: isActive }}
                 accessibilityLabel={
                   option === "All"
                     ? "Show every split"
                     : `Show only the ${option} split`
                 }
-              >
-                <Text
-                  style={[
-                    styles.filterPillText,
-                    isActive && styles.filterPillTextActive,
-                  ]}
-                >
-                  {option}
-                </Text>
-              </TouchableOpacity>
+              />
             );
           })}
         </ScrollView>
 
         <View style={styles.toolbar}>
           {programSplits.length > 0 && (
-            <TouchableOpacity
-              style={styles.toolbarBtn}
+            <Button
+              label={`Edit ${selectedProgram ?? "split"}`}
+              variant='quiet'
+              size='sm'
               onPress={handleEditSplitPress}
-              accessibilityRole='button'
               accessibilityLabel={
                 selectedProgram
                   ? `Edit the ${selectedProgram} split`
                   : "Edit a split"
               }
-            >
-              <Text style={styles.toolbarBtnText}>
-                {`Edit ${selectedProgram ?? "split"}`}
-              </Text>
-            </TouchableOpacity>
+            />
           )}
 
           {dayIndices.length > 1 && (
-            <TouchableOpacity
-              style={styles.toolbarBtn}
+            <Button
+              label={allCollapsed ? "Expand all" : "Collapse all"}
+              variant='quiet'
+              size='sm'
               onPress={() => toggleAllDays(dayIndices)}
-              accessibilityRole='button'
               accessibilityLabel={
                 allCollapsed ? "Expand every day" : "Collapse every day"
               }
-            >
-              <Text style={styles.toolbarBtnText}>
-                {allCollapsed ? "Expand all" : "Collapse all"}
-              </Text>
-            </TouchableOpacity>
+            />
           )}
         </View>
 
@@ -1432,18 +1422,16 @@ Your program is untouched. Try again, or pick a different destination.`,
           ))}
 
         {visibleDays.length > visibleDayCount && (
-          <TouchableOpacity
+          <Button
+            label={`Show more days (${visibleDays.length - visibleDayCount} left)`}
+            variant='quiet'
+            full
             style={styles.showMoreBtn}
             onPress={() =>
               setVisibleDayCount((prev) => prev + INITIAL_DAYS_SHOWN)
             }
-            accessibilityRole='button'
             accessibilityLabel={`Show more days, ${visibleDays.length - visibleDayCount} left`}
-          >
-            <Text style={styles.showMoreBtnText}>
-              Show more days ({visibleDays.length - visibleDayCount} left)
-            </Text>
-          </TouchableOpacity>
+          />
         )}
       </View>
     );
@@ -1514,6 +1502,7 @@ Your program is untouched. Try again, or pick a different destination.`,
               {unresolvedMatches.length > 0 && !showMatchReview && (
                 <View style={styles.matchBanner}>
                   <TouchableOpacity
+                    style={styles.matchBannerMain}
                     accessibilityRole='button'
                     accessibilityLabel={`Review ${unresolvedMatches.length} unmatched exercises`}
                     onPress={() => setShowMatchReview(true)}
@@ -1523,14 +1512,11 @@ Your program is untouched. Try again, or pick a different destination.`,
                       {unresolvedMatches.length === 1 ? "" : "s"}
                     </Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    accessibilityRole='button'
-                    accessibilityLabel='Dismiss unmatched exercises notice'
+                  <IconButton
+                    icon='close'
+                    label='Dismiss unmatched exercises notice'
                     onPress={handleDismissMatches}
-                    hitSlop={8}
-                  >
-                    <Text style={styles.matchBannerDismiss}>✕</Text>
-                  </TouchableOpacity>
+                  />
                 </View>
               )}
 
@@ -1558,7 +1544,7 @@ Your program is untouched. Try again, or pick a different destination.`,
 
               {zeroRepWarnings.length > 0 && (
                 <View style={styles.warnBanner}>
-                  <Text style={styles.warnBannerText}>
+                  <Text style={styles.warnBannerTitle}>
                     No reps set for {zeroRepWarnings.length} exercise
                     {zeroRepWarnings.length === 1 ? "" : "s"}. Edit the split to
                     give them a rep target.
@@ -1568,12 +1554,12 @@ Your program is untouched. Try again, or pick a different destination.`,
                       key={`${e.day}-${e.name}`}
                       style={styles.warnBannerText}
                     >
-                      {`• ${e.name} (${e.day})`}
+                      {`${e.name} (${e.day})`}
                     </Text>
                   ))}
                   {zeroRepWarnings.length > 5 && (
                     <Text style={styles.warnBannerText}>
-                      {`• and ${zeroRepWarnings.length - 5} more`}
+                      {`and ${zeroRepWarnings.length - 5} more`}
                     </Text>
                   )}
                 </View>
@@ -1625,35 +1611,31 @@ Your program is untouched. Try again, or pick a different destination.`,
           />
         ))}
 
-        <TouchableOpacity
-          style={styles.addExerciseBtn}
+        <Button
+          label='Add day'
+          variant='quiet'
+          full
+          style={styles.addDayBtn}
           onPress={addDraftSplitDay}
-          accessibilityRole='button'
           accessibilityLabel='Add another day to this split'
-        >
-          <Text style={styles.addExerciseBtnText}>+ Add day</Text>
-        </TouchableOpacity>
+        />
 
         <View style={styles.editActions}>
-          <TouchableOpacity
-            style={styles.cancelBtn}
+          <Button
+            label='Cancel'
+            variant='quiet'
             disabled={isApplyingTemplate}
-            accessibilityRole='button'
             accessibilityLabel='Cancel and discard this split'
             onPress={confirmDiscardDraft}
-          >
-            <Text style={styles.cancelBtnText}>Cancel</Text>
-          </TouchableOpacity>
+          />
           {!editingSplitName && workoutData && (
-            <TouchableOpacity
-              style={styles.insertBtn}
+            <Button
+              label='Insert into current'
+              variant='quiet'
               disabled={isApplyingTemplate}
               onPress={handleInsertSplit}
-              accessibilityRole='button'
               accessibilityLabel='Insert these days into your current program'
-            >
-              <Text style={styles.insertBtnText}>Insert into current</Text>
-            </TouchableOpacity>
+            />
           )}
           <TouchableOpacity
             style={[styles.submitBtn, isApplyingTemplate && { opacity: 0.6 }]}
@@ -1821,442 +1803,279 @@ const makeStyles = (colors: ThemeColors) =>
     container: { flex: 1, backgroundColor: colors.background },
     content: SCREEN_PADDING,
     widgetLineMuted: {
-      fontSize: 12,
+      fontSize: 14,
       color: colors.textMuted,
-      marginTop: 6,
-      lineHeight: 17,
+      marginTop: space.xs,
+      lineHeight: 20,
     },
-    linkAction: { fontSize: 13, fontWeight: "700", color: colors.accent },
+    inlineFigure: { fontSize: 16, color: colors.textPrimary },
 
-    buildRow: { flexDirection: "row", gap: 10 },
+    buildRow: { flexDirection: "row", gap: space.sm },
     buildTile: {
       flex: 1,
-      minHeight: 104,
+      minHeight: 64,
       justifyContent: "center",
-      borderRadius: 14,
-      paddingHorizontal: 14,
-      paddingVertical: 16,
-      backgroundColor: colors.background,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
+      borderRadius: radius.md,
+      paddingHorizontal: space.md,
+      paddingVertical: space.sm,
+      backgroundColor: colors.accentLight,
     },
-    buildTilePrimary: {
-      backgroundColor: colors.accent,
-      borderColor: colors.accent,
-    },
+    buildTilePrimary: { backgroundColor: colors.accent },
     onAccent: { color: colors.textOnAccent },
-    onAccentQuiet: { color: colors.textOnAccent, opacity: 0.8 },
-    buildTileGlyph: {
-      fontSize: 22,
-      lineHeight: 26,
-      color: colors.accent,
-      marginBottom: 6,
-    },
-    buildTileLabel: {
-      fontSize: 15,
-      fontWeight: "700",
-      color: colors.textPrimary,
-    },
-    buildTileHint: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
+    onAccentTint: { color: colors.accent },
+    buildTileLabel: { fontSize: 16, fontWeight: "600", color: colors.accent },
+    buildTileHint: { fontSize: 12, color: colors.textSecondary },
 
-    railHeading: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.textSecondary,
-      marginTop: 16,
-      marginBottom: 8,
-    },
-    templateRail: { gap: 10, paddingRight: 4, paddingVertical: 2 },
+    railHeading: { marginTop: space.xl },
+    templateRail: { gap: space.sm },
     templateCard: {
-      width: 196,
+      width: 208,
       backgroundColor: colors.background,
-      borderRadius: 14,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      padding: 12,
+      borderRadius: radius.md,
+      padding: space.md,
     },
-    templateCardActive: {
-      backgroundColor: colors.infoLight,
-      borderColor: colors.info,
-      borderWidth: 2,
-      padding: 11,
-    },
-    templateCardTitleActive: { color: colors.info },
+    templateCardActive: { backgroundColor: colors.accentLight },
     templateCardTop: {
       flexDirection: "row",
-      alignItems: "center",
+      alignItems: "baseline",
       justifyContent: "space-between",
-      gap: 8,
-      marginBottom: 6,
+      gap: space.sm,
+      marginBottom: space.xs,
     },
     templateCardTitle: {
-      fontSize: 15,
-      fontWeight: "700",
+      fontSize: 16,
+      fontWeight: "600",
       color: colors.textPrimary,
       flexShrink: 1,
     },
-    templateCardCount: {
-      fontSize: 11,
-      fontWeight: "700",
-      color: colors.accent,
-      backgroundColor: colors.accentLight,
-      paddingHorizontal: 7,
-      paddingVertical: 3,
-      borderRadius: 999,
-      overflow: "hidden",
-    },
-    templateCardMeta: { fontSize: 12, lineHeight: 17, color: colors.textMuted },
+    templateCardMeta: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
 
     splitRow: {
       flexDirection: "row",
-      alignItems: "stretch",
-      backgroundColor: colors.background,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      marginBottom: 8,
-      overflow: "hidden",
+      alignItems: "center",
+      gap: space.md,
+      paddingVertical: space.md,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
-    splitRowSelected: {
-      backgroundColor: colors.accentLight,
-      borderColor: colors.accent,
-    },
-    splitRail: { width: 4, backgroundColor: "transparent" },
-    splitRailActive: { backgroundColor: colors.accent },
-    splitRowMain: { flex: 1, paddingVertical: 12, paddingLeft: 12 },
-    splitName: { fontSize: 16, fontWeight: "700", color: colors.textPrimary },
+    splitRowMain: { flex: 1 },
+    splitName: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
     splitNameSelected: { color: colors.accent },
-    splitMeta: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
+    splitMeta: { fontSize: 14, color: colors.textMuted },
     splitFigure: {
-      alignItems: "flex-end",
-      justifyContent: "center",
-      paddingVertical: 12,
-      paddingHorizontal: 14,
+      flexDirection: "row",
+      alignItems: "baseline",
+      justifyContent: "flex-end",
+      gap: space.xs,
+      minWidth: 72,
     },
-    splitFigureValue: {
-      fontSize: 20,
-      fontWeight: "800",
-      lineHeight: 23,
-      color: colors.textPrimary,
-    },
-    splitFigureUnit: { fontSize: 11, color: colors.textMuted },
+    splitFigureValue: { fontSize: 20, color: colors.textPrimary },
     splitFooter: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
-      gap: 12,
-      marginTop: 4,
-      paddingTop: 10,
-      borderTopWidth: 1,
-      borderTopColor: colors.separator,
+      gap: space.lg,
+      marginTop: space.xs,
     },
+    splitFooterText: { flex: 1 },
+    linkBtn: { minHeight: 44, justifyContent: "center" },
+    linkAction: { fontSize: 14, fontWeight: "600", color: colors.accent },
 
     freqRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 10,
-      marginBottom: 8,
+      gap: space.md,
+      paddingVertical: space.xs,
     },
-    freqLabel: { width: 78, fontSize: 13, color: colors.textSecondary },
-    freqTrack: {
-      flex: 1,
-      height: 8,
-      borderRadius: 4,
-      backgroundColor: colors.separator,
-      overflow: "hidden",
-    },
-    freqFill: { height: 8, borderRadius: 4, backgroundColor: colors.accent },
+    freqLabel: { width: 88, fontSize: 14, color: colors.textSecondary },
+    freqTrack: { flex: 1 },
     freqValue: {
-      fontSize: 13,
-      fontWeight: "700",
+      fontSize: 16,
       color: colors.textPrimary,
-      minWidth: 30,
+      minWidth: 32,
       textAlign: "right",
     },
 
     matchBanner: {
       flexDirection: "row",
-      justifyContent: "space-between",
       alignItems: "center",
-      gap: 12,
-      backgroundColor: colors.warningLight,
-      borderRadius: 12,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-      marginBottom: 12,
-      borderLeftWidth: 3,
-      borderLeftColor: colors.warning,
+      gap: space.md,
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      paddingHorizontal: space.lg,
+      paddingVertical: space.xs,
+      marginBottom: space.md,
     },
-    matchBannerText: {
-      flex: 1,
+    matchBannerMain: { flex: 1, minHeight: 44, justifyContent: "center" },
+    matchBannerText: { fontSize: 14, fontWeight: "600", color: colors.warning },
+    warnBanner: {
+      gap: space.xs,
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      padding: space.lg,
+    },
+    warnBannerTitle: {
       fontSize: 14,
       fontWeight: "600",
-      color: colors.textPrimary,
+      lineHeight: 20,
+      color: colors.warning,
     },
-    matchBannerDismiss: {
-      fontSize: 15,
-      fontWeight: "700",
-      color: colors.textMuted,
-    },
-    warnBanner: {
-      backgroundColor: colors.warningLight,
-      borderRadius: 12,
-      padding: 14,
-      borderLeftWidth: 3,
-      borderLeftColor: colors.warning,
-    },
-    warnBannerText: {
-      fontSize: 13,
-      lineHeight: 19,
-      color: colors.textPrimary,
-    },
+    warnBannerText: { fontSize: 14, color: colors.textSecondary },
 
-    filterSelectorContainer: { marginBottom: 12 },
-    filterSelectorScroll: { gap: 8, paddingVertical: 2, paddingRight: 4 },
-    filterPill: {
-      paddingHorizontal: 14,
-      paddingVertical: 8,
-      borderRadius: 999,
-      backgroundColor: colors.background,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      justifyContent: "center",
-    },
-    filterPillActive: {
-      backgroundColor: colors.accent,
-      borderColor: colors.accent,
-    },
-    filterPillText: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.textSecondary,
-    },
-    filterPillTextActive: { color: colors.textOnAccent },
+    filterSelectorContainer: { marginBottom: space.md },
+    filterSelectorScroll: { gap: space.sm },
+    toolbar: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+    showMoreBtn: { marginTop: space.lg },
 
-    toolbar: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      gap: 8,
-      marginBottom: 12,
-    },
-    toolbarBtn: {
-      paddingHorizontal: 12,
-      paddingVertical: 9,
-      borderRadius: 10,
-      backgroundColor: colors.background,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-    },
-    toolbarBtnText: { fontSize: 13, fontWeight: "600", color: colors.accent },
-    showMoreBtn: {
-      alignItems: "center",
-      paddingVertical: 12,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderStyle: "dashed",
-      borderColor: colors.surfaceBorder,
-      marginTop: 4,
-    },
-    showMoreBtnText: { fontSize: 13, fontWeight: "600", color: colors.accent },
-
-    programDayCard: {
-      backgroundColor: colors.background,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-      marginBottom: 10,
-    },
+    programDay: { marginTop: space.xl },
     programDayHeader: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 10,
-      marginBottom: 6,
-      paddingBottom: 8,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.separator,
+      gap: space.md,
     },
-    programDayNumber: {
-      fontSize: 11,
-      fontWeight: "700",
-      color: colors.accent,
-      backgroundColor: colors.accentLight,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: 999,
-      overflow: "hidden",
-    },
+    programDayHeading: { flex: 1 },
+    programDayNumber: { fontSize: 14, color: colors.textMuted },
     programDayTitle: {
-      fontSize: 15,
+      fontSize: 20,
       fontWeight: "700",
       color: colors.textPrimary,
-      flex: 1,
     },
-    iconBtn: { padding: 4 },
-    iconBtnText: { fontSize: 18 },
-    chevron: { fontSize: 16, lineHeight: 18, color: colors.textMuted },
+    programDayToggle: {
+      width: 44,
+      height: 44,
+      alignItems: "flex-end",
+      justifyContent: "center",
+    },
+    programColumnHeads: {
+      flexDirection: "row",
+      justifyContent: "flex-end",
+      paddingVertical: space.xs,
+    },
+    programColumnHead: { fontSize: 12, color: colors.textMuted },
     programExerciseRow: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
-      paddingVertical: 9,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.separator,
+      gap: space.sm,
+      paddingVertical: space.md,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.separator,
     },
-    programExerciseLeft: { flex: 1, marginRight: 12 },
+    programExerciseRowStacked: { flexDirection: "column", alignItems: "stretch" },
+    programExerciseMain: { flex: 1 },
+    programExerciseMainStacked: { flex: 0 },
     programExerciseName: {
-      fontSize: 14,
+      fontSize: 16,
       fontWeight: "600",
       color: colors.textPrimary,
     },
-    programExerciseSets: {
-      fontSize: 12,
-      color: colors.textMuted,
-      marginTop: 2,
-    },
+    programCells: { flexDirection: "row", justifyContent: "flex-end" },
+    programCell: { width: 48, flexShrink: 1, textAlign: "right" },
+    programRepsCell: { width: 64 },
+    programFigure: { fontSize: 16, color: colors.textPrimary },
+    programFigureZero: { color: colors.textMuted },
     emptyDayText: {
-      fontSize: 13,
+      fontSize: 14,
       color: colors.textMuted,
-      paddingVertical: 10,
-    },
-    programSetsRow: { flexDirection: "row", gap: 6 },
-    programSetsBadge: {
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      borderRadius: 10,
-      paddingHorizontal: 8,
-      paddingVertical: 5,
-      minWidth: 46,
-    },
-    programSetsBadgeText: {
-      fontSize: 15,
-      fontWeight: "800",
-      color: colors.textPrimary,
-      lineHeight: 18,
-    },
-    programSetsBadgeLabel: {
-      fontSize: 10,
-      fontWeight: "600",
-      color: colors.textMuted,
+      paddingVertical: space.sm,
     },
 
-    removeExerciseBtnText: {
-      fontSize: 12,
-      fontWeight: "600",
-      color: colors.error,
-    },
     splitDayBlock: {
-      borderWidth: 1,
-      borderColor: colors.separator,
-      borderRadius: 10,
-      paddingHorizontal: 12,
-      paddingBottom: 10,
-      marginTop: 12,
-      backgroundColor: colors.background,
+      marginTop: space.md,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
     splitDayHeader: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
-      paddingVertical: 12,
+      gap: space.sm,
+      minHeight: 48,
     },
     splitDayHeaderTitle: {
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: "700",
       color: colors.textPrimary,
       flex: 1,
     },
-    splitDayHeaderMeta: { fontSize: 12, color: colors.textMuted },
+    splitDayHeaderMeta: { fontSize: 14, color: colors.textMuted },
+    splitDayBody: { paddingBottom: space.lg },
+    splitDayTitleRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "baseline",
+    },
+    removeDayText: { fontSize: 14, fontWeight: "600", color: colors.error },
     editFieldLabel: {
-      fontSize: 12,
-      fontWeight: "700",
-      color: colors.textSecondary,
-      marginBottom: 4,
-      marginTop: 10,
-    },
-    editFieldHint: { fontSize: 11, color: colors.textMuted, marginBottom: 6 },
-    targetRangeRow: { flexDirection: "row", gap: 12, marginBottom: 8 },
-    targetRangeField: { flex: 1 },
-    editInput: {
-      backgroundColor: colors.surface,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-      fontSize: 15,
-      color: colors.textPrimary,
-    },
-    editSetInput: {
-      backgroundColor: colors.surface,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      paddingHorizontal: 10,
-      paddingVertical: 8,
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.accent,
-      textAlign: "center",
-      width: 64,
-    },
-    addExerciseBtn: {
-      borderWidth: 1,
-      borderColor: colors.accent,
-      borderStyle: "dashed",
-      borderRadius: 10,
-      paddingVertical: 12,
-      alignItems: "center",
-      marginTop: 6,
-      marginBottom: 4,
-    },
-    addExerciseBtnText: {
       fontSize: 14,
       fontWeight: "600",
-      color: colors.accent,
+      color: colors.textSecondary,
+      marginBottom: space.xs,
+      marginTop: space.md,
     },
+    editFieldHint: {
+      fontSize: 12,
+      color: colors.textMuted,
+      marginBottom: space.sm,
+    },
+    targetRangeRow: {
+      flexDirection: "row",
+      gap: space.md,
+      marginBottom: space.sm,
+    },
+    targetRangeField: { flex: 1 },
+    editInput: {
+      minHeight: 44,
+      backgroundColor: colors.inputBackground,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      paddingHorizontal: space.md,
+      paddingVertical: space.sm,
+      fontSize: 16,
+      color: colors.textPrimary,
+    },
+    editExerciseRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: space.sm,
+      paddingVertical: space.xs,
+    },
+    editExerciseName: { flex: 1, fontSize: 16, color: colors.textPrimary },
+    editSetInput: {
+      paddingHorizontal: space.xs,
+      fontWeight: "700",
+      fontVariant: ["tabular-nums"],
+      textAlign: "center",
+    },
+    editSetsColumn: { width: 48 },
+    editRepsColumn: { width: 72 },
+    editColumnHead: {
+      fontSize: 12,
+      color: colors.textMuted,
+      textAlign: "center",
+    },
+    editRemoveExercise: {
+      width: 32,
+      height: 44,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    addDayBtn: { marginTop: space.lg },
     editActions: {
       flexDirection: "row",
       flexWrap: "wrap",
-      gap: 10,
-      marginTop: 16,
-      justifyContent: "flex-end",
+      gap: space.sm,
+      marginTop: space.xl,
     },
-    cancelBtn: {
-      borderRadius: 10,
-      paddingHorizontal: 18,
-      paddingVertical: 11,
-      backgroundColor: colors.separator,
-    },
-    cancelBtnText: {
-      fontSize: 15,
-      fontWeight: "600",
-      color: colors.textSecondary,
-    },
-    insertBtn: {
-      borderRadius: 10,
-      paddingHorizontal: 18,
-      paddingVertical: 11,
-      borderWidth: 1.5,
-      borderColor: colors.accent,
-    },
-    insertBtnText: { fontSize: 15, fontWeight: "600", color: colors.accent },
     submitBtn: {
-      borderRadius: 10,
-      paddingHorizontal: 20,
-      paddingVertical: 11,
+      minHeight: 44,
+      borderRadius: radius.md,
+      paddingHorizontal: space.lg,
       backgroundColor: colors.accent,
-      flexDirection: "row",
       alignItems: "center",
-      gap: 6,
+      justifyContent: "center",
     },
     submitBtnText: {
-      fontSize: 15,
-      fontWeight: "700",
+      fontSize: 16,
+      fontWeight: "600",
       color: colors.textOnAccent,
     },
   });

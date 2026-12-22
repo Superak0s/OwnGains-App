@@ -315,7 +315,7 @@ const scheduleInactivityWarning = (
     const minutes = Math.floor(warningMs / 60000);
     return {
       content: {
-        title: `⚠️ Inactive workout detected`,
+        title: "Inactive workout detected",
         body: `No sets logged in ${minutes} minutes. Your session will end in another ${minutes} minutes unless activity resumes.`,
         data: { type: "session_inactivity_warning" },
         priority: Notifications.AndroidNotificationPriority.HIGH,

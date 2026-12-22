@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { View, StyleSheet, ActivityIndicator } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
 import { useTheme } from "@shared/context/ThemeContext";
 import { useAlert } from "@shared/components/CustomAlert";
 import { useTrackingApis } from "../TrackingApisContext";
@@ -11,7 +11,7 @@ import {
   MUSCLE_GROUP_LABELS,
 } from "../types/muscleRecovery";
 import { getSeverityColor, SEVERITY_STOPS } from "@utils/severityColor";
-import { Bar, Button, Chip, Placeholder, radius, tint, space } from "@shared/components/ui";
+import { Bar, Button, Chip, Placeholder, space } from "@shared/components/ui";
 import { captureException, metric } from "@shared/services/crashReporting";
 import { INJURY_TYPES } from "./LogInjuryModal";
 
@@ -110,21 +110,11 @@ export const InjuryTracker: React.FC<InjuryTrackerProps> = ({
   return (
     <View style={{ gap: space.md }}>
       {activeInjuries.length > 0 && (
-        <View
-          style={[
-            styles.alert,
-            {
-              backgroundColor: tint(colors.warning),
-              borderLeftColor: colors.warning,
-            },
-          ]}
-        >
-          <Text style={[styles.alertText, { color: colors.textPrimary }]}>
-            {activeInjuries.length === 1
-              ? "One injury is still active. Train around it."
-              : `${activeInjuries.length} injuries are still active. Train around them.`}
-          </Text>
-        </View>
+        <Text style={[styles.alertText, { color: colors.warning }]}>
+          {activeInjuries.length === 1
+            ? "One injury is still active. Train around it."
+            : `${activeInjuries.length} injuries are still active. Train around them.`}
+        </Text>
       )}
 
       <View style={styles.filterRow}>
@@ -177,23 +167,16 @@ export const InjuryTracker: React.FC<InjuryTrackerProps> = ({
                   <Text style={[styles.muscle, { color: colors.textPrimary }]}>
                     {muscleLabel}
                   </Text>
-                  <View
-                    style={[
-                      styles.badge,
-                      { backgroundColor: tint(status.color) },
-                    ]}
-                  >
-                    <Text style={[styles.badgeText, { color: status.color }]}>
-                      {status.label}
-                    </Text>
-                  </View>
+                  <Text style={[styles.badgeText, { color: status.color }]}>
+                    {status.label}
+                  </Text>
                 </View>
 
                 <Text style={[styles.meta, { color: colors.textMuted }]}>
-                  {injuryType?.label || injury.injuryType} ·{" "}
+                  {injuryType?.label || injury.injuryType},{" "}
                   {new Date(injury.startDate).toLocaleDateString()}
                   {injury.recoveryDate
-                    ? ` · cleared ${new Date(injury.recoveryDate).toLocaleDateString()}`
+                    ? `, cleared ${new Date(injury.recoveryDate).toLocaleDateString()}`
                     : ""}
                 </Text>
 
@@ -202,7 +185,7 @@ export const InjuryTracker: React.FC<InjuryTrackerProps> = ({
                     <Bar pct={(injury.painLevel / 10) * 100} tone={painTone} />
                   </View>
                   <Text style={[styles.pain, { color: painTone }]}>
-                    {injury.painLevel}/10 pain
+                    <Figure>{injury.painLevel}</Figure>/10 pain
                   </Text>
                 </View>
 
@@ -245,12 +228,7 @@ export const InjuryTracker: React.FC<InjuryTrackerProps> = ({
 
 const styles = StyleSheet.create({
   loading: { paddingVertical: space.xl, alignItems: "center" },
-  alert: {
-    padding: space.md,
-    borderRadius: radius.md,
-    borderLeftWidth: 3,
-  },
-  alertText: { fontSize: 13, lineHeight: 18 },
+  alertText: { fontSize: 14, fontWeight: "600" },
   filterRow: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   injury: { paddingVertical: space.md, gap: space.sm },
   injuryHead: {
@@ -259,17 +237,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: space.sm,
   },
-  muscle: { fontSize: 17, fontWeight: "600", flexShrink: 1 },
-  badge: {
-    paddingHorizontal: space.sm,
-    paddingVertical: 3,
-    borderRadius: radius.pill,
-  },
+  muscle: { fontSize: 16, fontWeight: "600", flexShrink: 1 },
   badgeText: { fontSize: 12, fontWeight: "600" },
-  meta: { fontSize: 13 },
+  meta: { fontSize: 14 },
   painRow: { flexDirection: "row", alignItems: "center", gap: space.md },
-  pain: { fontSize: 13, fontWeight: "600" },
-  note: { fontSize: 13, lineHeight: 19 },
+  pain: { fontSize: 14, fontWeight: "600" },
+  note: { fontSize: 14, lineHeight: 19 },
   actions: {
     flexDirection: "row",
     gap: space.sm,

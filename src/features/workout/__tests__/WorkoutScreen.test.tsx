@@ -46,15 +46,15 @@ describe("mounting with edge-case data", () => {
   it("opens with no plan and sends the user to Plan", async () => {
     await renderWithProviders(<WorkoutScreen />)
 
-    expect(await screen.findByText("No Workout Plan")).toBeTruthy()
-    await press("Go to Plan Screen")
+    expect(await screen.findByText("No workout plan")).toBeTruthy()
+    await press("Go to Plan")
     expect(current.navigation.navigate).toHaveBeenCalledWith("Plan")
   })
 
   it("opens with a program but no split selected", async () => {
     await renderWithProviders(<WorkoutScreen />, { workout: { ...noPlanSelected, sessionWorkoutData: program } })
 
-    expect(await screen.findByText("No Split Selected")).toBeTruthy()
+    expect(await screen.findByText("No split selected")).toBeTruthy()
   })
 
   it("opens on a split day with no exercises and still lets the user add one", async () => {
@@ -63,14 +63,14 @@ describe("mounting with edge-case data", () => {
     })
 
     expect(await screen.findByLabelText("0 of 0 sets completed")).toBeTruthy()
-    expect(screen.getByText("+ Add exercise")).toBeTruthy()
+    expect(screen.getByText("Add exercise")).toBeTruthy()
   })
 
   it("opens a trainee's workout when the trainee has no program", async () => {
     await renderWithProviders(<WorkoutScreen />, { workout: { ...traineeWithNoProgram, sessionWorkoutData: null } })
 
     expect(await screen.findByText("trainee hasn't set up a workout program yet.")).toBeTruthy()
-    expect(screen.queryByRole("button", { name: "Go to Plan Screen" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Go to Plan" })).toBeNull()
   })
 
   it("shows the restored sets and the finish button after the app is restarted mid-workout", async () => {
@@ -115,7 +115,7 @@ describe("recording a set", () => {
     await fireEvent.press((await screen.findAllByRole("button", { name: "Set 1, not logged" }))[0])
     await fillSet("80", "8")
 
-    expect(await screen.findByText("Set Not Saved")).toBeTruthy()
+    expect(await screen.findByText("Set not saved")).toBeTruthy()
     expect(screen.getByLabelText("Reps").props.value).toBe("8")
   })
 
@@ -182,7 +182,7 @@ describe("recording a set", () => {
     await fillSet("80", "8")
 
     await waitFor(() => expect(current.jointSession.pushJointProgress).toHaveBeenCalled())
-    expect(screen.queryByText("Set Not Saved")).toBeNull()
+    expect(screen.queryByText("Set not saved")).toBeNull()
   })
 
   it("tells the user when a set could not be deleted", async () => {
@@ -192,7 +192,7 @@ describe("recording a set", () => {
     await press("Delete set")
     await press("Delete")
 
-    expect(await screen.findByText("Not Deleted")).toBeTruthy()
+    expect(await screen.findByText("Not deleted")).toBeTruthy()
   })
 
   it("doesn't offer a trainer the delete that the trainee grant refuses", async () => {
@@ -214,7 +214,7 @@ describe("ending the workout", () => {
     await press("Finish & lock")
 
     await waitFor(() => expect(current.workout.endWorkout).toHaveBeenCalledTimes(1))
-    expect(await screen.findByText("Workout Finished!")).toBeTruthy()
+    expect(await screen.findByText("Workout finished!")).toBeTruthy()
   })
 
   it("doesn't end the session when the confirmation is cancelled", async () => {
@@ -233,7 +233,7 @@ describe("ending the workout", () => {
     await press("Finish & lock")
 
     await waitFor(() => expect(current.workout.endWorkout).toHaveBeenCalled())
-    expect(screen.queryByText("Workout Finished!")).toBeNull()
+    expect(screen.queryByText("Workout finished!")).toBeNull()
   })
 })
 

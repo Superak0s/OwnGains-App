@@ -151,7 +151,7 @@ function renderWeightHistory(ctx: WeightRenderCtx): React.ReactNode {
                 month: "short",
                 day: "numeric",
               })}
-              meta={index === 0 ? `Latest · ${time}` : time}
+              meta={index === 0 ? `Latest, ${time}` : time}
               value={`${toDisplayWeight(entry.weightKg, weightUnit)} ${weightUnit}`}
               trend={
                 older
@@ -205,7 +205,7 @@ export function renderWeightWidget(
           hasDataOnDate={hasDataOnDate}
           onDatePress={(date: Date) => handleCalendarDatePress(date, "weight")}
           initialView='month'
-          legendText='Weight logged · tap any day to view or add'
+          legendText='Weight logged, tap any day to view or add'
           dotColor={colors.accent}
         />
       );

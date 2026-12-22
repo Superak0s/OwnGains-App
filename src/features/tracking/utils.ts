@@ -52,10 +52,10 @@ export function signedTrend(
   diff: number,
   colors: { readonly textMuted: string; readonly error: string; readonly success: string },
 ): { text: string; tone: string } {
-  if (Math.abs(diff) < 0.05) return { text: "→ 0.0", tone: colors.textMuted };
+  if (Math.abs(diff) < 0.05) return { text: "0.0", tone: colors.textMuted };
   return diff > 0
-    ? { text: `↗ +${diff.toFixed(1)}`, tone: colors.error }
-    : { text: `↘ ${diff.toFixed(1)}`, tone: colors.success };
+    ? { text: `+${diff.toFixed(1)}`, tone: colors.error }
+    : { text: `${diff.toFixed(1)}`, tone: colors.success };
 }
 
 export function buildLocalISOForDate(date: Date, timeStr = "09:00"): string {

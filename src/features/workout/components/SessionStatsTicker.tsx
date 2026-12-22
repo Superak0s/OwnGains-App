@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { View, TouchableOpacity } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
 import { useWorkoutPick } from "@shared/context/WorkoutContext";
 import { formatTime as formatDuration } from "@utils/timeEstimation";
 import type { makeStyles } from "../WorkoutScreen";
@@ -83,22 +84,52 @@ export const SessionStatsWidget = React.memo(function SessionStatsWidget({
 
   return (
     <View>
+      {currentRest > 0 && (
+        <View
+          accessible={true}
+          accessibilityLabel={`Rest since last set ${formatDuration(currentRest)}${overtimeNote}${reminderNote ? `. ${reminderNote}` : ""}`}
+        >
+          <Text style={styles.currentRestLabel} numberOfLines={1}>
+            {lastExercise
+              ? `Resting from ${lastExercise.name}`
+              : "Rest since last set"}
+          </Text>
+          <View style={styles.currentRestRow}>
+            <Figure
+              style={[
+                styles.currentRestValue,
+                isOvertime && styles.currentRestOvertime,
+              ]}
+            >
+              {formatDuration(currentRest)}
+            </Figure>
+            {isOvertime && (
+              <Text style={styles.overtimeText}>
+                (+{formatDuration(Math.round(currentRest - baselineRest))})
+              </Text>
+            )}
+          </View>
+          {reminderNote && (
+            <Text style={styles.widgetLineMuted}>{reminderNote}</Text>
+          )}
+        </View>
+      )}
       <View style={styles.sessionStatsRow}>
         <View style={styles.sessionStat}>
-          <Text style={styles.sessionStatLabel}>Total Time</Text>
-          <Text style={styles.sessionStatValue}>
+          <Text style={styles.sessionStatLabel}>Total time</Text>
+          <Figure style={styles.sessionStatValue}>
             {formatDuration(totalSessionTime)}
-          </Text>
+          </Figure>
         </View>
         <View style={styles.sessionStat}>
           <Text style={styles.sessionStatLabel} numberOfLines={1}>
             {exerciseRest !== null && lastExercise
               ? `${lastExercise.name} rest`
-              : "Avg Rest/Set"}
+              : "Avg rest/set"}
           </Text>
-          <Text style={styles.sessionStatValue}>
+          <Figure style={styles.sessionStatValue}>
             {formatDuration(Math.round(baselineRest))}
-          </Text>
+          </Figure>
         </View>
         <TouchableOpacity
           style={styles.sessionStat}
@@ -111,51 +142,16 @@ export const SessionStatsWidget = React.memo(function SessionStatsWidget({
           onPress={onOpenReminderModal}
         >
           <Text style={styles.sessionStatLabel}>Reminder</Text>
-          <View style={styles.reminderPill}>
-            <Text style={styles.sessionStatValue}>
+          <View style={styles.reminderValueRow}>
+            <Figure style={styles.sessionStatValue}>
               {restReminderEnabled && restReminderSeconds > 0
                 ? formatDuration(restReminderSeconds)
-                : "Off"}{" "}
-              ›
-            </Text>
+                : "Off"}
+            </Figure>
+            <Icon name="chevronRight" size={16} color={styles.sessionStatValue.color} />
           </View>
         </TouchableOpacity>
       </View>
-      {currentRest > 0 && (
-        <View
-          style={styles.currentRestContainer}
-          accessible={true}
-          accessibilityLabel={`Rest since last set ${formatDuration(currentRest)}${overtimeNote}${reminderNote ? `. ${reminderNote}` : ""}`}
-        >
-          <Text style={styles.currentRestLabel} numberOfLines={1}>
-            {lastExercise
-              ? `Resting from ${lastExercise.name}:`
-              : "Rest since last set:"}
-          </Text>
-          <Text
-            style={[
-              styles.currentRestValue,
-              isOvertime && styles.currentRestOvertime,
-            ]}
-          >
-            {formatDuration(currentRest)}
-            {isOvertime && (
-              <Text style={styles.overtimeText}>
-                {" "}
-                (+{formatDuration(Math.round(currentRest - baselineRest))})
-              </Text>
-            )}
-          </Text>
-        </View>
-      )}
-      {currentRest > 0 && reminderNote && (
-        <Text
-          style={[styles.widgetLineMuted, styles.restReminderNote]}
-          importantForAccessibility='no'
-        >
-          {reminderNote}
-        </Text>
-      )}
     </View>
   );
 });

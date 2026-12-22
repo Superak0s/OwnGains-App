@@ -3,6 +3,7 @@ import { Linking, StyleSheet, TouchableOpacity, View } from "react-native";
 import Constants from "expo-constants";
 import { Text, TextInput } from "@shared/components/Text";
 import ModalSheet from "@shared/components/ModalSheet";
+import { Chip, radius, space } from "@shared/components/ui";
 import { showToast } from "@shared/components/toast";
 import { userFacingError } from "@shared/services/apiError";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
@@ -63,7 +64,7 @@ export default function FeedbackSheet({ visible, onClose }: Props) {
     <ModalSheet
       visible={visible}
       onClose={close}
-      title="Give Feedback"
+      title="Give feedback"
       subtitle="Report a bug or suggest an idea"
       confirmText={sending ? "Sending…" : "Send"}
       onConfirm={() => void submit()}
@@ -72,21 +73,15 @@ export default function FeedbackSheet({ visible, onClose }: Props) {
       scrollable
     >
       <View style={styles.kinds} accessibilityRole="radiogroup">
-        {KINDS.map((k) => {
-          const selected = kind === k.value;
-          return (
-            <TouchableOpacity
-              key={k.value}
-              style={[styles.kind, selected && styles.kindSelected]}
-              onPress={() => setKind(k.value)}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              accessibilityLabel={k.label}
-            >
-              <Text style={[styles.kindText, selected && styles.kindTextSelected]}>{k.label}</Text>
-            </TouchableOpacity>
-          );
-        })}
+        {KINDS.map((k) => (
+          <Chip
+            key={k.value}
+            label={k.label}
+            selected={kind === k.value}
+            onPress={() => setKind(k.value)}
+            accessibilityRole="radio"
+          />
+        ))}
       </View>
       <TextInput
         style={[styles.input, styles.message]}
@@ -130,32 +125,17 @@ export default function FeedbackSheet({ visible, onClose }: Props) {
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    kinds: { flexDirection: "row", gap: 8, marginBottom: 12 },
-    kind: {
-      flex: 1,
-      alignItems: "center",
-      paddingVertical: 10,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      backgroundColor: colors.surfaceElevated,
-    },
-    kindSelected: { borderColor: colors.accent, backgroundColor: colors.accent },
-    kindText: { fontSize: 15, fontWeight: "600", color: colors.textPrimary },
-    kindTextSelected: { color: colors.textOnAccent },
+    kinds: { flexDirection: "row", gap: space.sm, marginBottom: space.md },
     input: {
-      borderWidth: 1,
-      borderColor: colors.inputBorder,
       backgroundColor: colors.inputBackground,
       color: colors.textPrimary,
-      borderRadius: 10,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-      fontSize: 15,
-      marginBottom: 10,
+      borderRadius: radius.md,
+      padding: space.md,
+      fontSize: 16,
+      marginBottom: space.md,
     },
     message: { minHeight: 140 },
-    note: { fontSize: 13, lineHeight: 18, color: colors.textSecondary, marginBottom: 8 },
+    note: { fontSize: 14, lineHeight: 20, color: colors.textSecondary, marginBottom: space.sm },
     error: { fontSize: 14, color: colors.error, marginTop: 4 },
     link: { fontSize: 14, fontWeight: "600", color: colors.accent, marginTop: 6 },
   });

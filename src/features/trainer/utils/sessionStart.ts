@@ -14,7 +14,7 @@ export const trainerDayChoices = (data: WorkoutData | null, split: string | null
   return (data?.days ?? [])
     .filter((day) => (day.split[split]?.exercises?.length ?? 0) > 0)
     .map((day, i) => ({
-      label: day.dayTitle ? `Day ${i + 1} · ${day.dayTitle}` : `Day ${i + 1}`,
+      label: day.dayTitle ? `Day ${i + 1}: ${day.dayTitle}` : `Day ${i + 1}`,
       start: { dayTitle: day.dayTitle ?? `Day ${i + 1}`, exercises: day.split[split].exercises },
     }))
 }

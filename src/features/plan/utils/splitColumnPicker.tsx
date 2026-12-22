@@ -1,3 +1,5 @@
+import { Icon } from "@shared/components/Icon"
+import { radius } from "@shared/components/ui"
 import React, { useMemo } from "react"
 import {
   Modal,
@@ -78,7 +80,6 @@ export default function SplitColumnPicker({
                 >
                   <Text style={styles.quickActionText}>Select all</Text>
                 </TouchableOpacity>
-                <Text style={styles.quickActionSep}>·</Text>
                 <TouchableOpacity
                   style={styles.quickAction}
                   onPress={onSelectNone}
@@ -113,13 +114,13 @@ export default function SplitColumnPicker({
                           isSelected && styles.checkboxChecked,
                         ]}
                       >
-                        {isSelected && <Text style={styles.checkmark}>✓</Text>}
+                        {isSelected && <Icon name="check" size={16} color={colors.textOnAccent} />}
                       </View>
                       <View style={styles.rowTextWrap}>
                         <Text style={styles.rowLabel}>{c.name}</Text>
                         <Text style={styles.rowMeta}>
                           Column {c.index + 1}
-                          {c.autoSelected ? " · suggested" : ""}
+                          {c.autoSelected ? " (suggested)" : ""}
                         </Text>
                       </View>
                     </TouchableOpacity>
@@ -166,13 +167,13 @@ const makeStyles = (colors: ThemeColors) =>
     },
     sheet: {
       backgroundColor: colors.surface,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg,
       padding: 20,
       maxHeight: "80%",
     },
     title: {
-      fontSize: 18,
+      fontSize: 20,
       fontWeight: "700",
       color: colors.textPrimary,
       marginBottom: 6,
@@ -192,6 +193,7 @@ const makeStyles = (colors: ThemeColors) =>
     quickActionsRow: {
       flexDirection: "row",
       alignItems: "center",
+      gap: 16,
       marginBottom: 4,
     },
     quickAction: {
@@ -200,13 +202,9 @@ const makeStyles = (colors: ThemeColors) =>
       justifyContent: "center",
     },
     quickActionText: {
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: "600",
       color: colors.accent,
-    },
-    quickActionSep: {
-      marginHorizontal: 8,
-      color: colors.textMuted,
     },
     list: {
       maxHeight: 320,
@@ -216,13 +214,13 @@ const makeStyles = (colors: ThemeColors) =>
       flexDirection: "row",
       alignItems: "center",
       paddingVertical: 10,
-      borderBottomWidth: 1,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.separator,
     },
     checkbox: {
       width: 22,
       height: 22,
-      borderRadius: 6,
+      borderRadius: radius.sm,
       borderWidth: 2,
       borderColor: colors.surfaceBorder,
       alignItems: "center",
@@ -233,15 +231,9 @@ const makeStyles = (colors: ThemeColors) =>
       backgroundColor: colors.accent,
       borderColor: colors.accent,
     },
-    checkmark: {
-      color: colors.textOnAccent,
-      fontSize: 13,
-      fontWeight: "700",
-      lineHeight: 14,
-    },
     rowTextWrap: { flex: 1 },
     rowLabel: {
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: "600",
       color: colors.textPrimary,
     },
@@ -263,7 +255,7 @@ const makeStyles = (colors: ThemeColors) =>
       backgroundColor: colors.separator,
     },
     cancelBtnText: {
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: "600",
       color: colors.textSecondary,
     },
@@ -278,7 +270,7 @@ const makeStyles = (colors: ThemeColors) =>
       opacity: 0.5,
     },
     confirmBtnText: {
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: "700",
       color: colors.textOnAccent,
     },

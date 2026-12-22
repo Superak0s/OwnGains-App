@@ -1,10 +1,11 @@
 import { StyleSheet, View } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Icon, type IconName } from "@shared/components/Icon";
 import { useTheme } from "@shared/context/ThemeContext";
 import { useMessages } from "@features/messages/MessagesContext";
 
 interface TabIconProps {
-  readonly icon: string;
+  readonly icon: IconName;
   readonly label: string;
   readonly focused: boolean;
   readonly badge?: number;
@@ -17,23 +18,20 @@ const TabIcon = ({ icon, label, focused, badge = 0 }: TabIconProps) => {
       <View
         style={[
           styles.iconWrapper,
-          focused && {
-            backgroundColor: colors.accent,
-            shadowColor: colors.accent,
-            borderRadius: 23,
-          },
+          focused && { backgroundColor: colors.accentLight },
         ]}
       >
-        <Text style={styles.icon}>{icon}</Text>
+        <Icon name={icon} size={24} color={focused ? colors.accent : colors.textMuted} />
         {badge > 0 && (
           <View style={[styles.badge, { backgroundColor: colors.error }]}>
-            <Text style={styles.badgeText}>{badge > 99 ? "99+" : badge}</Text>
+            <Text style={[styles.badgeText, { color: colors.textOnAccent }]}>{badge > 99 ? "99+" : badge}</Text>
           </View>
         )}
       </View>
       <Text
         style={[
           styles.label,
+          { color: colors.textMuted },
           focused && { color: colors.accent, fontWeight: "700" },
         ]}
       >
@@ -53,10 +51,10 @@ const UnreadTabIcon = (props: TabIconProps) => (
  * @remarks Tab bars call the result as a plain function, not as a component,
  * so hooks belong in the element it returns, never in the function itself.
  */
-export const createTabBarIcon = (icon: string, label: string, withUnreadBadge = false) => {
-  const Icon = withUnreadBadge ? UnreadTabIcon : TabIcon;
+export const createTabBarIcon = (icon: IconName, label: string, withUnreadBadge = false) => {
+  const TabComponent = withUnreadBadge ? UnreadTabIcon : TabIcon;
   const TabBarIcon = ({ focused }: { readonly focused: boolean }) => (
-    <Icon icon={icon} label={label} focused={focused} />
+    <TabComponent icon={icon} label={label} focused={focused} />
   );
   TabBarIcon.displayName = `TabBarIcon(${label})`;
   return TabBarIcon;
@@ -70,19 +68,17 @@ const styles = StyleSheet.create({
     minWidth: 65,
   },
   iconWrapper: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 52,
+    height: 32,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 2,
-    backgroundColor: "transparent",
   },
-  icon: { fontSize: 24 },
   badge: {
     position: "absolute",
-    top: 0,
-    right: 0,
+    top: -4,
+    right: 4,
     minWidth: 18,
     height: 18,
     borderRadius: 9,
@@ -90,12 +86,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  badgeText: { color: "#fff", fontSize: 10, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontWeight: "700" },
   label: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: "600",
-    color: "#9ca3af",
-    marginTop: 2,
-    letterSpacing: 0.3,
   },
 });

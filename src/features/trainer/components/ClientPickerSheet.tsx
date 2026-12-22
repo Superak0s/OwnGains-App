@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { radius, space } from "@shared/components/ui";
 import ModalSheet from "@shared/components/ModalSheet";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 
@@ -100,7 +102,7 @@ function Option({ label, detail, selected, onPress, styles }: OptionProps): Reac
         <Text style={[styles.optionText, !onPress && styles.muted]}>{label}</Text>
         {detail && <Text style={styles.detail}>{detail}</Text>}
       </View>
-      {selected && <Text style={styles.link}>✓</Text>}
+      {selected && <Icon name="check" color={styles.check.color} />}
     </TouchableOpacity>
   );
 }
@@ -108,17 +110,17 @@ function Option({ label, detail, selected, onPress, styles }: OptionProps): Reac
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     search: {
-      backgroundColor: colors.surface,
-      borderRadius: 8,
+      minHeight: 48,
+      backgroundColor: colors.inputBackground,
+      borderRadius: radius.md,
       borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      paddingHorizontal: 12,
-      paddingVertical: 9,
-      fontSize: 15,
+      borderColor: colors.inputBorder,
+      paddingHorizontal: space.md,
+      fontSize: 16,
       color: colors.textPrimary,
-      marginBottom: 8,
+      marginBottom: space.sm,
     },
-    link: { color: colors.accent, fontWeight: "600" },
+    check: { color: colors.accent },
     option: {
       flexDirection: "row",
       alignItems: "center",
@@ -126,7 +128,7 @@ const makeStyles = (colors: ThemeColors) =>
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.separator,
     },
-    optionText: { color: colors.textPrimary, fontSize: 15 },
+    optionText: { color: colors.textPrimary, fontSize: 16 },
     muted: { color: colors.textSecondary },
-    detail: { color: colors.textSecondary, fontSize: 13 },
+    detail: { color: colors.textSecondary, fontSize: 14 },
   });

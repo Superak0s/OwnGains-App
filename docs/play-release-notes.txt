@@ -1,5 +1,6 @@
-• Workout notes: add a note to the whole workout and edit it later from your history.
-• Settings → Give Feedback sends your bug report or idea straight to the developer, even offline.
-• Machine weight steps can be set in kg or lbs. The arrows now move 5 kg (10 lbs) by default.
+• New look on every screen, with clearer text, flatter lists and new Light and Dark colors.
+• Workout notes: add a note to the whole workout and edit it later.
+• Give Feedback in Settings goes straight to the developer.
+• Machine weight steps in kg or lbs. The arrows now move 5 kg (10 lbs) by default.
 • Fixed: a failed backup restore no longer deletes your data.
-• Fixed: many workout, tracking, sync and restore bugs, faster reconnects after a server error, and period length a day short.
+• Fixed: many workout, tracking, sync and period bugs, and faster reconnects after a server error.

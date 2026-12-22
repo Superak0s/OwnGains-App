@@ -2,7 +2,7 @@ import type { ThemeColors } from "@shared/context/ThemeContext";
 import type { TrackingStyles } from "../styles";
 import React from "react";
 import { View } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
 import ProgressChart from "@shared/components/ProgressChart";
 import UniversalCalendar from "@shared/components/UniversalCalendar";
 import type { DailyMacrosStats } from "../hooks/useMacrosTab";
@@ -98,9 +98,8 @@ export function renderMacrosWidget(
           renderItem={(e, _i, isLast) => (
             <Row
               title={e.name || "Meal"}
-              meta={`P ${Number(e.protein ?? 0).toFixed(0)}g · C ${Number(e.carbs ?? 0).toFixed(0)}g · F ${Number(e.fat ?? 0).toFixed(0)}g`}
+              meta={`P ${Number(e.protein ?? 0).toFixed(0)}g, C ${Number(e.carbs ?? 0).toFixed(0)}g, F ${Number(e.fat ?? 0).toFixed(0)}g`}
               value={`${Number(e.calories ?? 0).toFixed(0)} kcal`}
-              dot={tone}
               last={isLast}
               onDelete={() => deleteMacroEntry(e)}
               deleteLabel='Delete macros entry'
@@ -115,7 +114,7 @@ export function renderMacrosWidget(
           hasDataOnDate={hasDataOnDate}
           onDatePress={(date: Date) => handleCalendarDatePress(date, "macros")}
           initialView='month'
-          legendText='Macros logged · tap any day to view or add'
+          legendText='Macros logged, tap any day to view or add'
           dotColor={tone}
         />
       );
@@ -152,7 +151,7 @@ export function renderMacrosWidget(
             tone={tone}
             meta={`${stats.entries} ${stats.entries === 1 ? "entry" : "entries"}${
               protein && calories && calories.total > 0
-                ? ` · ${((protein.total / calories.total) * 100).toFixed(1)}g protein per 100 kcal`
+                ? `, ${((protein.total / calories.total) * 100).toFixed(1)}g protein per 100 kcal`
                 : ""
             }`}
           />
@@ -165,15 +164,12 @@ export function renderMacrosWidget(
                 <View key={key} style={styles.macroRow}>
                   <View style={styles.macroLabelRow}>
                     <Text style={styles.macroLabel}>{label}</Text>
-                    <Text style={styles.macroValue}>
-                      {macro.total.toFixed(0)}
+                    <Text style={styles.macroRange}>
+                      {range ? `${range}  ` : null}
+                      <Figure style={styles.macroValue}>
+                        {macro.total.toFixed(0)}
+                      </Figure>{" "}
                       {unit}
-                      {range && (
-                        <Text style={styles.macroRange}>
-                          {"  "}
-                          {range}
-                        </Text>
-                      )}
                     </Text>
                   </View>
                   <Bar pct={macro.percentage} tone={color} />

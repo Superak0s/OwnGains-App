@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react"
 import { View, TouchableOpacity, StyleSheet } from "react-native"
 import { Text, TextInput } from "@shared/components/Text"
+import { Icon, type IconName } from "@shared/components/Icon";
 import { useTheme } from "@shared/context/ThemeContext"
 import { useAlert } from "@shared/components/CustomAlert"
 import ModalSheet from "@shared/components/ModalSheet"
@@ -69,11 +70,11 @@ const SIZE_LABEL: Record<WidgetSize, string> = {
   large: "Large",
 }
 
-const ARROW: Record<MoveDirection, string> = {
-  left: "◀",
-  up: "▲",
-  down: "▼",
-  right: "▶",
+const MOVE_ICON: Record<MoveDirection, IconName> = {
+  left: "chevronLeft",
+  up: "chevronUp",
+  down: "chevronDown",
+  right: "chevronRight",
 }
 
 const SMALL_MOVE_ROWS: MoveDirection[][] = [
@@ -165,7 +166,7 @@ export default function WidgetsPanel<T extends string>({
         const styleOverride = getCardStyleOverride?.(instance)
 
         const headerTitle = instance.title ?? def.title
-        const headerIcon = instance.icon ?? def.icon
+        const headerIcon = instance.icon
         const title = headerTitle || "widget"
         const moveRows =
           instance.size === "small" ? SMALL_MOVE_ROWS : FULL_MOVE_ROWS
@@ -234,9 +235,7 @@ export default function WidgetsPanel<T extends string>({
                     accessibilityRole='button'
                     accessibilityLabel={`Remove ${title}`}
                   >
-                    <Text style={[styles.removeButtonText, headerTextStyle]}>
-                      ✕
-                    </Text>
+                    <Icon name="close" size={18} color={headerTextColor ?? colors.error} />
                   </TouchableOpacity>
                 </View>
                 {moveRows.map((row) => (
@@ -257,9 +256,7 @@ export default function WidgetsPanel<T extends string>({
                           accessibilityState={{ disabled: !next }}
                           accessibilityLabel={`Move ${title} ${dir}`}
                         >
-                          <Text style={[styles.moveButtonText, headerTextStyle]}>
-                            {ARROW[dir]}
-                          </Text>
+                          <Icon name={MOVE_ICON[dir]} size={18} color={headerTextColor ?? colors.accent} />
                         </TouchableOpacity>
                       )
                     })}
@@ -379,7 +376,7 @@ const makeStyles = (colors: ThemeColors) =>
       padding: 14,
       marginBottom: 12,
       borderWidth: 1,
-      borderColor: colors.surfaceBorder,
+      borderColor: "transparent",
       borderStyle: "solid",
       minHeight: 70,
     },
@@ -397,8 +394,8 @@ const makeStyles = (colors: ThemeColors) =>
       marginRight: 6,
     },
     widgetTitle: {
-      fontSize: 13,
-      fontWeight: "700",
+      fontSize: 14,
+      fontWeight: "600",
       color: colors.textSecondary,
       flexShrink: 1,
     },
@@ -412,7 +409,7 @@ const makeStyles = (colors: ThemeColors) =>
       marginBottom: 12,
     },
     fieldLabel: {
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: "600",
       color: colors.textSecondary,
       marginBottom: 6,
@@ -463,11 +460,6 @@ const makeStyles = (colors: ThemeColors) =>
     moveButtonDisabled: {
       opacity: 0.25,
     },
-    moveButtonText: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.accent,
-    },
     sizeButton: {
       minHeight: 44,
       paddingHorizontal: 12,
@@ -477,8 +469,8 @@ const makeStyles = (colors: ThemeColors) =>
       justifyContent: "center",
     },
     sizeButtonText: {
-      fontSize: 13,
-      fontWeight: "700",
+      fontSize: 14,
+      fontWeight: "600",
       color: colors.accent,
     },
     removeButton: {
@@ -489,11 +481,6 @@ const makeStyles = (colors: ThemeColors) =>
       borderColor: colors.error,
       alignItems: "center",
       justifyContent: "center",
-    },
-    removeButtonText: {
-      fontSize: 16,
-      color: colors.error,
-      fontWeight: "700",
     },
     widgetBody: {
       flexGrow: 1,

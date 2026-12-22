@@ -38,7 +38,7 @@ export function WeightLogModal({
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title="Log Weight"
+      title="Log weight"
       onConfirm={async () => {
         if (await onSave(value)) setValue("");
       }}
@@ -98,7 +98,7 @@ export function HeightModal({
         onClose();
         setInput(EMPTY_HEIGHT);
       }}
-      title="Set Height"
+      title="Set height"
       onConfirm={async () => {
         if (await onSave(input)) setInput(EMPTY_HEIGHT);
       }}
@@ -196,7 +196,7 @@ export function MacrosLogModal({
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title="Log Macros"
+      title="Log macros"
       onConfirm={async () => {
         if (await onSave(form)) setForm(freshMacrosEntry());
       }}
@@ -204,7 +204,7 @@ export function MacrosLogModal({
     >
       {savedFoods.length > 0 && (
         <>
-          <Text style={styles.inputLabel}>Quick Log</Text>
+          <Text style={styles.inputLabel}>Quick log</Text>
           <View
             style={{
               flexDirection: "row",
@@ -221,7 +221,7 @@ export function MacrosLogModal({
                 onPress={() => quickLogSavedFood(food)}
                 onLongPress={() =>
                   alert(
-                    "Remove Saved Food",
+                    "Remove saved food",
                     `Remove "${food.name}" from quick log?`,
                     [
                       { text: "Cancel", style: "cancel" },
@@ -238,7 +238,7 @@ export function MacrosLogModal({
             ))}
           </View>
           <Text style={styles.modalHint}>
-            Tap to log instantly · long-press to remove
+            Tap to log instantly, long-press to remove
           </Text>
         </>
       )}
@@ -367,7 +367,7 @@ export function MacrosGoalModal({
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title="Set Daily Macros Goals"
+      title="Set daily macros goals"
       onConfirm={async () => {
         if (await onSave(input)) setInput(EMPTY_GOALS);
       }}
@@ -416,8 +416,8 @@ export function BodyFatCalcModal({
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title="Calculate Body Fat %"
-      subtitle="US Navy Method"
+      title="Calculate body fat %"
+      subtitle="US Navy method"
       onConfirm={async () => {
         if (await onSave(input)) setInput(EMPTY_BODY_FAT);
       }}
@@ -501,8 +501,8 @@ const STANDARD_MEASUREMENTS: {
   placeholder: string;
 }[] = [
   { key: "waist", label: "Waist (cm)", placeholder: "e.g., 80" },
-  { key: "armLeft", label: "Left Arm (cm)", placeholder: "e.g., 30" },
-  { key: "armRight", label: "Right Arm (cm)", placeholder: "e.g., 30" },
+  { key: "armLeft", label: "Left arm (cm)", placeholder: "e.g., 30" },
+  { key: "armRight", label: "Right arm (cm)", placeholder: "e.g., 30" },
   { key: "chest", label: "Chest (cm)", placeholder: "e.g., 100" },
 ];
 
@@ -522,7 +522,7 @@ export function MeasurementLogModal({
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title="Log Measurements"
+      title="Log measurements"
       onConfirm={async () => {
         const result = await onSave(form);
         if (result === "all") setForm(EMPTY_MEASUREMENT);
@@ -549,10 +549,10 @@ export function MeasurementLogModal({
       ))}
       <View style={styles.optionalDivider}>
         <View style={styles.optionalDividerLine} />
-        <Text style={styles.optionalDividerText}>Custom Body Part</Text>
+        <Text style={styles.optionalDividerText}>Custom body part</Text>
         <View style={styles.optionalDividerLine} />
       </View>
-      <Text style={styles.inputLabel}>Body Part Name</Text>
+      <Text style={styles.inputLabel}>Body part name</Text>
       <TextInput
         style={styles.input}
         placeholder="e.g., Calves"

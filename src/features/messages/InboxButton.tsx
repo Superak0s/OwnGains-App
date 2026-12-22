@@ -1,6 +1,8 @@
 import React, { useMemo } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { Figure } from "@shared/components/Text";
+import { radius, space } from "@shared/components/ui";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import { useMessages } from "./MessagesContext";
 
@@ -16,10 +18,10 @@ export default function InboxButton(): React.JSX.Element | null {
       accessibilityRole="button"
       accessibilityLabel={unreadCount > 0 ? `Messages, ${unreadCount} unread` : "Messages"}
     >
-      <Text style={styles.icon}>💬</Text>
+      <Icon name="message" size={24} color={colors.textPrimary} />
       {unreadCount > 0 && (
         <View style={styles.badge}>
-          <Text style={styles.badgeText}>{unreadCount > 99 ? "99+" : unreadCount}</Text>
+          <Figure style={styles.badgeText}>{unreadCount > 99 ? "99+" : unreadCount}</Figure>
         </View>
       )}
     </TouchableOpacity>
@@ -31,23 +33,20 @@ const makeStyles = (colors: ThemeColors) =>
     button: {
       width: 44,
       height: 44,
-      borderRadius: 22,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.surface,
     },
-    icon: { fontSize: 20 },
     badge: {
       position: "absolute",
-      top: -2,
-      right: -2,
+      top: 2,
+      right: 0,
       minWidth: 18,
-      height: 18,
-      borderRadius: 9,
-      paddingHorizontal: 4,
+      minHeight: 18,
+      borderRadius: radius.pill,
+      paddingHorizontal: space.xs,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.error,
+      backgroundColor: colors.accent,
     },
-    badgeText: { color: colors.textOnAccent, fontSize: 10, fontWeight: "700" },
+    badgeText: { color: colors.textOnAccent, fontSize: 12 },
   });

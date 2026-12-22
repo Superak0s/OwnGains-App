@@ -10,28 +10,28 @@ export const MACROS_WIDGET_REGISTRY: Record<
 > = {
   macros_calendar: {
     type: "macros_calendar",
-    title: "Macros Calendar",
+    title: "Macros calendar",
     description: "Calendar view of days you've logged macros",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   macros_today: {
     type: "macros_today",
-    title: "Today's Macros",
+    title: "Today's macros",
     description: "Today's nutrition intake vs. your goals, with quick log",
     availableSizes: ["small", "medium"],
     defaultSize: "medium",
   },
   macros_chart: {
     type: "macros_chart",
-    title: "Calories Chart",
+    title: "Calories chart",
     description: "Calories eaten each day this week",
     availableSizes: ["medium", "large"],
     defaultSize: "medium",
   },
   macros_history: {
     type: "macros_history",
-    title: "Macros History",
+    title: "Macros history",
     description: "Your logged meals, with delete",
     availableSizes: ["medium"],
     defaultSize: "medium",

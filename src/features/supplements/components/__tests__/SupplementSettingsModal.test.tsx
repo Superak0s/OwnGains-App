@@ -74,7 +74,7 @@ it("saves once when Save is tapped again while the permission check is pending",
   rem.initializeSupplementNotifications.mockReturnValueOnce(new Promise<boolean>((r) => { grant = r }))
   await mount()
 
-  const save = await screen.findByText("✓ Save Settings")
+  const save = await screen.findByText("Save settings")
   // One outer act: renders flush only when it ends, so the second tap runs before the re-render.
   await act(async () => {
     const taps = [fireEvent.press(save), fireEvent.press(save)]

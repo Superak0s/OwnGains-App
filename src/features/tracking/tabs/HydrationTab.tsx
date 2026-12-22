@@ -50,35 +50,35 @@ export const HYDRATION_WIDGET_REGISTRY: Record<
 > = {
   hydration_overview: {
     type: "hydration_overview",
-    title: "Today's Hydration",
+    title: "Today's hydration",
     description: "Daily water intake vs. goal",
     availableSizes: ["small", "medium"],
     defaultSize: "medium",
   },
   hydration_calendar: {
     type: "hydration_calendar",
-    title: "Hydration Calendar",
+    title: "Hydration calendar",
     description: "Calendar view of days you've logged hydration",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   hydration_goal: {
     type: "hydration_goal",
-    title: "Weekly Goal",
+    title: "Weekly goal",
     description: "This week's hydration progress and average",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   hydration_history: {
     type: "hydration_history",
-    title: "Hydration History",
+    title: "Hydration history",
     description: "Recent hydration entries",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   hydration_chart: {
     type: "hydration_chart",
-    title: "Hydration Chart",
+    title: "Hydration chart",
     description: "Water drunk each day this week",
     availableSizes: ["medium", "large"],
     defaultSize: "medium",
@@ -238,12 +238,12 @@ export function LogHydrationModal({
             side={
               <View style={styles.stepperRow}>
                 <IconButton
-                  glyph={"−"}
+                  icon="minus"
                   label={`Take off ${STEP_ML} millilitres`}
                   onPress={() => setAmountMl((v) => Math.max(0, v - STEP_ML))}
                 />
                 <IconButton
-                  glyph="+"
+                  icon="plus"
                   label={`Add ${STEP_ML} millilitres`}
                   onPress={() => setAmountMl((v) => v + STEP_ML)}
                 />

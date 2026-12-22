@@ -9,6 +9,7 @@ import { monthLabel, toTrendPoints } from "../utils";
 import {
   Button,
   Chip,
+  Metric,
   Note,
   Placeholder,
   Row,
@@ -105,21 +106,33 @@ export function renderMeasurementWidget(
           />
         );
       const latest = history[0];
+      const measuredOn = new Date(latest.measuredAt).toLocaleDateString();
+      const lead = SITES.find((site) => latest[site.key] != null);
+      const rest = SITES.filter((site) => site !== lead);
       return (
         <View style={{ gap: space.md }}>
-          <SectionLabel>
-            Latest · {new Date(latest.measuredAt).toLocaleDateString()}
-          </SectionLabel>
+          {lead ? (
+            <Metric
+              label={lead.label}
+              value={String(latest[lead.key])}
+              unit='cm'
+              meta={measuredOn}
+            />
+          ) : (
+            <SectionLabel>Latest, {measuredOn}</SectionLabel>
+          )}
           <View>
-            {SITES.map((site, i) => (
+            {rest.map((site, i) => (
               <Row
                 key={site.key}
                 title={site.label}
+                meta={latest[site.key] == null ? "Not measured" : undefined}
                 value={
-                  latest[site.key] == null ? "—" : `${latest[site.key]} cm`
+                  latest[site.key] == null
+                    ? undefined
+                    : `${latest[site.key]} cm`
                 }
-                dot={tone}
-                last={i === SITES.length - 1}
+                last={i === rest.length - 1}
               />
             ))}
           </View>
@@ -139,7 +152,7 @@ export function renderMeasurementWidget(
             handleCalendarDatePress(date, "measurements")
           }
           initialView='month'
-          legendText='Measurements logged · tap any day to view or add'
+          legendText='Measurements logged, tap any day to view or add'
           dotColor={tone}
         />
       );
@@ -163,7 +176,7 @@ export function renderMeasurementWidget(
                 month: "short",
                 day: "numeric",
               })}
-              meta={`Waist ${Number(entry.waistCm ?? 0).toFixed(1)} cm · Chest ${Number(entry.chestCm ?? 0).toFixed(1)} cm`}
+              meta={`Waist ${Number(entry.waistCm ?? 0).toFixed(1)} cm, Chest ${Number(entry.chestCm ?? 0).toFixed(1)} cm`}
               last={isLast}
               onDelete={() => deleteMeasurementEntry(entry)}
               deleteLabel='Delete measurement entry'

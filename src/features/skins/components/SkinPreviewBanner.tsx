@@ -37,7 +37,7 @@ export default function SkinPreviewBanner(): React.ReactElement | null {
 
   return (
     <View
-      style={[styles.root, { bottom: insets.bottom + TAB_BAR_CLEARANCE, backgroundColor: colors.surfaceElevated, borderColor: colors.accent }]}
+      style={[styles.root, { bottom: insets.bottom + TAB_BAR_CLEARANCE, backgroundColor: colors.surfaceElevated, borderColor: colors.surfaceBorder }]}
       accessibilityLiveRegion='polite'
     >
       <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
@@ -63,9 +63,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     gap: space.xs,
-    elevation: 8,
   },
-  title: { fontSize: 15, fontWeight: "700" },
-  note: { fontSize: 13 },
+  title: { fontSize: 16, fontWeight: "600" },
+  note: { fontSize: 14 },
   actions: { flexDirection: "row", justifyContent: "flex-end", gap: space.sm, marginTop: space.xs },
 })

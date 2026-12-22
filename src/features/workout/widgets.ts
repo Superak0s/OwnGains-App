@@ -21,7 +21,7 @@ export const WORKOUT_WIDGET_REGISTRY: Record<
   },
   total_sets: {
     type: "total_sets",
-    title: "Total Sets",
+    title: "Total sets",
     description: "Total sets scheduled for the day",
     icon: "🔢",
     availableSizes: ["small"],
@@ -38,7 +38,7 @@ export const WORKOUT_WIDGET_REGISTRY: Record<
   },
   session_stats: {
     type: "session_stats",
-    title: "Session Stats",
+    title: "Session stats",
     description:
       "Total session time, average rest per set, rest reminder, and current rest timer",
     icon: "⏱️",

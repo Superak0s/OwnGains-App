@@ -26,35 +26,35 @@ export const MENSTRUAL_WIDGET_REGISTRY: Record<
 > = {
   menstrual_overview: {
     type: "menstrual_overview",
-    title: "Cycle Status",
+    title: "Cycle status",
     description: "Current cycle phase and estimated next period",
     availableSizes: ["small", "medium"],
     defaultSize: "medium",
   },
   menstrual_calendar: {
     type: "menstrual_calendar",
-    title: "Cycle Calendar",
+    title: "Cycle calendar",
     description: "Calendar view of your menstrual cycle",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   menstrual_cycle: {
     type: "menstrual_cycle",
-    title: "Cycle Details",
+    title: "Cycle details",
     description: "Current cycle length and phase information",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   menstrual_history: {
     type: "menstrual_history",
-    title: "Cycle History",
+    title: "Cycle history",
     description: "Your recent menstrual cycle entries",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   menstrual_chart: {
     type: "menstrual_chart",
-    title: "Cycle Length Chart",
+    title: "Cycle length chart",
     description: "How many days each of your cycles lasted",
     availableSizes: ["medium", "large"],
     defaultSize: "medium",
@@ -253,7 +253,7 @@ export function CycleSettingsWidget({
           <Text style={styles.fieldLabel}>{field.label}</Text>
           <View style={styles.stepperRow}>
             <IconButton
-              glyph={"−"}
+              icon="minus"
               label={`Decrease ${field.label.toLowerCase()}`}
               onPress={() =>
                 field.onChange(Math.max(field.min, field.value - 1))
@@ -274,7 +274,7 @@ export function CycleSettingsWidget({
               accessibilityLabel={field.label}
             />
             <IconButton
-              glyph="+"
+              icon="plus"
               label={`Increase ${field.label.toLowerCase()}`}
               onPress={() =>
                 field.onChange(Math.min(field.max, field.value + 1))
@@ -292,7 +292,7 @@ export function CycleSettingsWidget({
 const makeCycleSettingsStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     field: { gap: space.sm },
-    fieldLabel: { fontSize: 15, fontWeight: "600", color: colors.textPrimary },
+    fieldLabel: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
     stepperRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
     stepperInput: {
       minWidth: 64,
@@ -302,7 +302,7 @@ const makeCycleSettingsStyles = (colors: ThemeColors) =>
       borderRadius: radius.md,
       paddingHorizontal: space.md,
       paddingVertical: space.sm,
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: "600",
       color: colors.textPrimary,
       textAlign: "center",

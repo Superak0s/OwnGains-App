@@ -32,7 +32,8 @@ async function openSet() {
     screen.container.queryAll((n) => typeof n.props.onShow === "function")[0].props.onShow()
   })
   await fireEvent.press(await screen.findByRole("button", { name: /^Edit .*Push/ }))
-  expect(await screen.findByText(/220\.46 lbs × 5/)).toBeTruthy()
+  expect(await screen.findByText(/220\.46 lbs/)).toBeTruthy()
+  expect(screen.getByText(/^5 reps$/)).toBeTruthy()
   await fireEvent.press(screen.getByLabelText("Edit set 1 of Bench Press"))
 }
 

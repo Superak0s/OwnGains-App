@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
 import ModalSheet from "@shared/components/ModalSheet";
+import { Button, space } from "@shared/components/ui";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import { getAppModeSync } from "@shared/services/appMode";
 import { getAppRole } from "@shared/services/appRole";
@@ -43,24 +45,22 @@ export default function TutorialMenuSheet({
       showConfirmButton={false}
       scrollable
     >
-      <TouchableOpacity style={styles.primary} onPress={() => play(ids)} accessibilityRole="button" accessibilityLabel="Play the whole tutorial">
-        <Text style={styles.primaryText}>▶ Play all</Text>
-      </TouchableOpacity>
-      {ids.map((id) => {
+      <Button label="Play all" onPress={() => play(ids)} full accessibilityLabel="Play the whole tutorial" style={styles.playAll} />
+      {ids.map((id, i) => {
         const ch = CHAPTERS[id];
         const isDone = state.completed.includes(id);
         return (
           <TouchableOpacity
             key={id}
-            style={styles.row}
+            style={[styles.row, i < ids.length - 1 && styles.rule]}
             onPress={() => play([id])}
             accessibilityRole="button"
             accessibilityLabel={`Play ${ch.title}${isDone ? ", completed" : ""}${ch.onlineOnly && offline ? ", needs online mode" : ""}`}
           >
-            <Text style={styles.icon}>{ch.icon}</Text>
             <Text style={styles.title}>{ch.title}</Text>
-            {ch.onlineOnly && offline && <Text style={styles.tag}>🌐</Text>}
-            <Text style={[styles.status, isDone && { color: colors.success }]}>{isDone ? "✓" : "›"}</Text>
+            {ch.onlineOnly && offline && <Text style={styles.tag}>Needs online mode</Text>}
+            {isDone && <Text style={styles.done}>Done</Text>}
+            <Icon name="chevronRight" size={16} color={colors.textMuted} />
           </TouchableOpacity>
         );
       })}
@@ -70,11 +70,10 @@ export default function TutorialMenuSheet({
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    primary: { marginBottom: 12, backgroundColor: colors.accent, borderRadius: 12, padding: 12, alignItems: "center" },
-    primaryText: { color: colors.textOnAccent, fontWeight: "700" },
-    row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.surfaceBorder },
-    icon: { fontSize: 22 },
-    title: { flex: 1, fontSize: 15, color: colors.textPrimary },
-    tag: { fontSize: 14 },
-    status: { fontSize: 18, fontWeight: "700", color: colors.textMuted },
+    playAll: { marginBottom: space.sm },
+    row: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 48, paddingVertical: space.sm },
+    rule: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.separator },
+    title: { flex: 1, fontSize: 16, color: colors.textPrimary },
+    tag: { fontSize: 14, color: colors.textMuted },
+    done: { fontSize: 14, fontWeight: "600", color: colors.success },
   });

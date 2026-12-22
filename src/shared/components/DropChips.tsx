@@ -5,7 +5,7 @@ import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import { kgToDisplay } from "@features/workout/utils";
 import type { DropSegment } from "@shared/types";
 
-/** A drop set's drops as small "↘ 80kg × 6" pills, or nothing for a straight set. */
+/** A drop set's drops as small "80kg × 6" tags, or nothing for a straight set. */
 export function DropChips({
   drops,
   unit,
@@ -20,7 +20,7 @@ export function DropChips({
   if (!drops?.length) return null;
   // Shared sessions can arrive with MySQL decimals serialized as strings.
   const labels = drops.map(
-    (d) => `↘ ${kgToDisplay(Number(d.weight) || 0, unit)}${unit} × ${Number(d.reps) || 0}`,
+    (d) => `${kgToDisplay(Number(d.weight) || 0, unit)}${unit} × ${Number(d.reps) || 0}`,
   );
   return (
     <View style={[styles.row, style]}>
@@ -38,7 +38,7 @@ const makeStyles = (colors: ThemeColors) =>
     row: { flexDirection: "row", flexWrap: "wrap", gap: 4, marginTop: 4 },
     chip: {
       backgroundColor: colors.accentLight,
-      borderRadius: 8,
+      borderRadius: 6,
       paddingHorizontal: 6,
       paddingVertical: 2,
     },

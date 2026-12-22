@@ -23,7 +23,7 @@ export function TrainerLoggedBadge(props: TrainerLoggedBadgeProps): React.JSX.El
   if (!label) return null;
   return (
     <Text style={styles.badge} accessibilityLabel={label}>
-      🧑‍🏫 {label}
+      {label}
     </Text>
   );
 }
@@ -35,9 +35,9 @@ const makeStyles = (colors: ThemeColors) =>
       marginTop: 4,
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: 10,
+      borderRadius: 6,
       overflow: "hidden",
-      fontSize: 13,
+      fontSize: 12,
       fontWeight: "600",
       color: colors.info,
       backgroundColor: colors.infoLight,

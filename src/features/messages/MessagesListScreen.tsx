@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import { useAlert } from "@shared/components/CustomAlert";
-import { Button, EmptyState } from "@shared/components/ui";
+import { Button, EmptyState, radius, space, type } from "@shared/components/ui";
 import { userFacingError } from "@shared/services/apiError";
 import { friendsApi } from "@features/friends/services";
 import ReportUserSheet from "@features/friends/components/ReportUserSheet";
@@ -37,7 +37,7 @@ export default function MessagesListScreen({
 
   const block = (c: Conversation): void =>
     alert(
-      "Block User",
+      "Block user",
       `Block ${c.username}? They can no longer message you, they are removed from your friends and ` +
         `everything you share with each other stops. You can unblock them in Settings.`,
       [
@@ -91,13 +91,13 @@ export default function MessagesListScreen({
           .filter(Boolean)
           .join(", ")}
       >
-        <Avatar name={item.username} size={52} />
+        <Avatar name={item.username} size={48} />
         <View style={styles.rowBody}>
           <View style={styles.line}>
-            <Text style={styles.name} numberOfLines={1}>
+            <Text style={[styles.name, unread && styles.nameUnread]} numberOfLines={1}>
               {item.username}
             </Text>
-            <Text style={[styles.time, unread && styles.timeUnread]}>{listTimeLabel(item.lastMessage.createdAt)}</Text>
+            <Text style={styles.time}>{listTimeLabel(item.lastMessage.createdAt)}</Text>
           </View>
           <View style={styles.line}>
             <Text style={[styles.preview, unread && styles.previewUnread]} numberOfLines={1}>
@@ -105,7 +105,7 @@ export default function MessagesListScreen({
             </Text>
             {unread && (
               <View style={styles.badge}>
-                <Text style={styles.badgeText}>{item.unreadCount > 99 ? "99+" : item.unreadCount}</Text>
+                <Figure style={styles.badgeText}>{item.unreadCount > 99 ? "99+" : item.unreadCount}</Figure>
               </View>
             )}
           </View>
@@ -142,7 +142,6 @@ export default function MessagesListScreen({
         ListEmptyComponent={
           loadFailed ? (
             <EmptyState
-              icon="⚠️"
               title="Couldn't load messages"
               text="Check your connection and try again."
               style={styles.empty}
@@ -151,7 +150,6 @@ export default function MessagesListScreen({
             </EmptyState>
           ) : (
             <EmptyState
-              icon="💬"
               title="No messages yet"
               text="Open a friend or client and tap Message to start a conversation."
               style={styles.empty}
@@ -175,36 +173,36 @@ const makeStyles = (colors: ThemeColors) =>
     header: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 4,
-      paddingHorizontal: 12,
-      paddingVertical: 6,
+      gap: space.xs,
+      paddingHorizontal: space.lg,
+      paddingVertical: space.sm,
     },
-    title: { flex: 1, color: colors.textPrimary, fontSize: 26, fontWeight: "800" },
+    title: { ...type.title, flex: 1, color: colors.textPrimary },
     row: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 14,
-      paddingHorizontal: 16,
-      paddingVertical: 10,
+      gap: space.md,
+      paddingHorizontal: space.lg,
+      paddingVertical: space.md,
     },
-    rowBody: { flex: 1, gap: 3 },
-    line: { flexDirection: "row", alignItems: "center", gap: 6 },
-    name: { flexShrink: 1, color: colors.textPrimary, fontSize: 16, fontWeight: "700" },
+    rowBody: { flex: 1, gap: space.xs },
+    line: { flexDirection: "row", alignItems: "center", gap: space.sm },
+    name: { flexShrink: 1, color: colors.textPrimary, fontSize: 16, fontWeight: "600" },
+    nameUnread: { fontWeight: "700" },
     time: { marginLeft: "auto", color: colors.textMuted, fontSize: 12 },
-    timeUnread: { color: colors.accent, fontWeight: "700" },
     preview: { flex: 1, color: colors.textMuted, fontSize: 14 },
     previewUnread: { color: colors.textPrimary, fontWeight: "600" },
     badge: {
-      minWidth: 22,
-      height: 22,
-      borderRadius: 11,
-      paddingHorizontal: 6,
+      minWidth: 20,
+      minHeight: 20,
+      borderRadius: radius.pill,
+      paddingHorizontal: space.xs,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: colors.accent,
     },
-    badgeText: { color: colors.textOnAccent, fontSize: 12, fontWeight: "700" },
-    separator: { height: StyleSheet.hairlineWidth, marginLeft: 82, backgroundColor: colors.separator },
+    badgeText: { color: colors.textOnAccent, fontSize: 12 },
+    separator: { height: StyleSheet.hairlineWidth, marginLeft: 76, backgroundColor: colors.separator },
     emptyContainer: { flexGrow: 1 },
     empty: { flex: 1 },
   });

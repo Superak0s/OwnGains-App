@@ -57,8 +57,19 @@ export function Text(props: React.ComponentProps<typeof RNText>): React.ReactNod
   return <RNText {...props} style={style} />
 }
 
+/** A weight, count or time: condensed with fixed-width digits. A font the user picked still wins. */
+export function Figure({ style, ...props }: React.ComponentProps<typeof RNText>): React.ReactNode {
+  const { font } = useContext(TypographyContext)
+  return <Text {...props} style={[font === "default" && FIGURE.condensed, FIGURE.digits, style]} />
+}
+
 /** react-native's TextInput in the active skin's font and text size. */
 export function TextInput(props: React.ComponentProps<typeof RNTextInput>): React.ReactNode {
   const style = useTypeStyle(props.style, props.maxFontSizeMultiplier)
   return <RNTextInput {...props} style={style} />
 }
+
+const FIGURE = StyleSheet.create({
+  condensed: { fontFamily: FONTS.condensed.family },
+  digits: { fontVariant: ["tabular-nums"], fontWeight: "700" },
+})

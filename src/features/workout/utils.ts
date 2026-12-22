@@ -127,15 +127,15 @@ export function stepWeight(
   return String(Math.round(next * 100) / 100);
 }
 
-/** A drop set's drops as "↘ 80kg × 6 ↘ 60kg × 5", or "" for a straight set. */
+/** A drop set's drops as "80kg × 6, 60kg × 5", or "" for a straight set. */
 export const formatDrops = (
   drops: readonly DropSegment[] | undefined,
   unit: "kg" | "lbs",
 ): string =>
   (drops ?? [])
     // Shared sessions can arrive with MySQL decimals serialized as strings.
-    .map((d) => `↘ ${kgToDisplay(Number(d.weight) || 0, unit)}${unit} × ${Number(d.reps) || 0}`)
-    .join(" ");
+    .map((d) => `${kgToDisplay(Number(d.weight) || 0, unit)}${unit} × ${Number(d.reps) || 0}`)
+    .join(", ");
 
 export interface DropDraft {
   weight: string;
@@ -207,7 +207,6 @@ export function suggestMachineNames(
 export const EMPTY_WORKOUT_TITLE = "Empty workout";
 
 type EmptyStateInfo = {
-  icon: string;
   title: string;
   text: string;
   actionLabel?: string;
@@ -224,37 +223,32 @@ export function getEmptyStateInfo(
   if (traineeName) {
     if (!workoutData)
       return {
-        icon: "📁",
-        title: "No Workout Plan",
+        title: "No workout plan",
         text: `${traineeName} hasn't set up a workout program yet.`,
       };
     if (!selectedSplit)
       return {
-        icon: "👤",
-        title: "No Split Selected",
+        title: "No split selected",
         text: `${traineeName} hasn't picked a split yet.`,
       };
     if (!dayWorkout)
       return {
-        icon: "🤷",
-        title: "No Workout for This Day",
+        title: "No workout for this day",
         text: `${selectedSplit} has no exercises scheduled for Day ${currentDay}.`,
       };
     return null;
   }
   if (!workoutData) {
     return {
-      icon: "📁",
-      title: "No Workout Plan",
+      title: "No workout plan",
       text: "Upload a workout file to get started.",
-      actionLabel: "Go to Plan Screen",
+      actionLabel: "Go to Plan",
       actionTab: "Plan",
     };
   }
   if (!selectedSplit) {
     return {
-      icon: "👤",
-      title: "No Split Selected",
+      title: "No split selected",
       text: "Pick a split to see the exercises for each day.",
       actionLabel: "Go to Plan",
       actionTab: "Plan",
@@ -262,8 +256,7 @@ export function getEmptyStateInfo(
   }
   if (!dayWorkout) {
     return {
-      icon: "🤷",
-      title: "No Workout for This Day",
+      title: "No workout for this day",
       text: `${selectedSplit} has no exercises scheduled for Day ${currentDay}`,
       actionLabel: "Edit this split",
       actionTab: "Plan",
@@ -557,13 +550,13 @@ export function getPartnerStatusText(
   isPartnerReady: boolean,
   partnerProgress: PartnerProgress | null,
 ): string {
-  if (isPartnerReady) return "✅ Ready for next set";
+  if (isPartnerReady) return "Ready for next set";
   if (!partnerProgress) return "Waiting…";
   const setLabel =
     partnerProgress.setIndex == null
       ? "—"
       : `Set ${partnerProgress.setIndex + 1}`;
-  return `${getPartnerExerciseLabel(partnerProgress)} · ${setLabel}`;
+  return `${getPartnerExerciseLabel(partnerProgress)}, ${setLabel}`;
 }
 
 /** Smallest plate pair on a standard barbell, and the step every gym has. */
@@ -639,8 +632,8 @@ export function suggestNextSetLoad(
 }
 
 export function repsInReserveLabel(rir: number): string {
-  if (rir === 0) return "0 RIR · couldn't have done another rep";
-  return `${rir} RIR · ${rir} more ${rir === 1 ? "rep" : "reps"} left in the tank`;
+  if (rir === 0) return "0 RIR, couldn't have done another rep";
+  return `${rir} RIR, ${rir} more ${rir === 1 ? "rep" : "reps"} left in the tank`;
 }
 
 export interface ExerciseMuscles {

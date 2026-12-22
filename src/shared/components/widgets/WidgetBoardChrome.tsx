@@ -15,7 +15,7 @@ export function WidgetPullHint({
       <Text style={styles.pullHintText}>
         {armed
           ? "Release to add a widget"
-          : "Pull to add a widget ↓"}
+          : "Pull to add a widget"}
       </Text>
     </View>
   )
@@ -63,7 +63,7 @@ const makeStyles = (colors: ThemeColors) =>
     pullHintText: {
       backgroundColor: colors.accent,
       color: colors.textOnAccent,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: "600",
       paddingHorizontal: 14,
       paddingVertical: 6,
@@ -76,14 +76,14 @@ const makeStyles = (colors: ThemeColors) =>
       alignItems: "center",
       marginBottom: 12,
       paddingLeft: 14,
-      borderRadius: 12,
+      borderRadius: 10,
       backgroundColor: colors.accent,
     },
-    title: { fontSize: 15, fontWeight: "700", color: colors.textOnAccent },
+    title: { fontSize: 16, fontWeight: "600", color: colors.textOnAccent },
     doneButton: {
       minHeight: 44,
       paddingHorizontal: 16,
       justifyContent: "center",
     },
-    done: { fontSize: 15, fontWeight: "700", color: colors.textOnAccent },
+    done: { fontSize: 16, fontWeight: "600", color: colors.textOnAccent },
   })

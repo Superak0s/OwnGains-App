@@ -85,7 +85,6 @@ function MenstrualHistoryList({
             <Row
               title={startDateLabel}
               meta={stillOngoing ? "Ongoing" : durationLabel}
-              dot={colors.error}
               last={i === entries.length - 1 && !isExpanded}
               onPress={() => toggleExpandedCycle(entryKey)}
               right={
@@ -161,7 +160,7 @@ export function renderMenstrualWidget(
           lastStartIso,
           prefs.periodLengthDays,
           prefs.cycleLengthDays,
-        ) ?? "—";
+        ) ?? "Unknown";
       return (
         <View style={{ gap: space.md }}>
           <Metric
@@ -201,7 +200,7 @@ export function renderMenstrualWidget(
             handleCalendarDatePress(date, "menstrual")
           }
           initialView='month'
-          legendText={`Solid = logged · Faded = estimated from your ${prefs.cycleLengthDays}-day average, not a confirmed date. ${NOT_FOR_CONTRACEPTION}`}
+          legendText={`Solid is logged, faded is estimated from your ${prefs.cycleLengthDays}-day average, not a confirmed date. ${NOT_FOR_CONTRACEPTION}`}
           dotColor={tone}
           getDayDecoration={(date: Date) => {
             const ds = toDateString(date);
@@ -259,6 +258,7 @@ export function renderMenstrualWidget(
               setSelectedLogDate(new Date());
               openCycleModal();
             }}
+            variant='quiet'
             tone={tone}
           />
         </View>

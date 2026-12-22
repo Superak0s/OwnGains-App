@@ -7,7 +7,7 @@ export function PartnerExercisePill({ username }: Readonly<{ username: string }>
   const { colors } = useTheme();
   const pillStyles = makePillStyles(colors);
   return (
-    <View style={pillStyles.pill}>
+    <View style={pillStyles.row}>
       <View style={pillStyles.dot} />
       <Text style={pillStyles.text}>{username} is here</Text>
     </View>
@@ -20,24 +20,6 @@ function getSetDiffLabel(diff: number | null): string {
   return diff > 0 ? `+${diff} partner sets` : `${diff} partner sets`;
 }
 
-function getSetDiffColors(
-  colors: ThemeColors,
-  diff: number | null,
-): { text: string; bg: string; border: string } {
-  if (diff !== null && diff > 0) {
-    return {
-      text: colors.warning,
-      bg: colors.warningLight,
-      border: colors.warning,
-    };
-  }
-  return {
-    text: colors.textSecondary,
-    bg: colors.surfaceElevated,
-    border: colors.surfaceBorder,
-  };
-}
-
 export function PartnerExerciseMatchBadge({
   partnerSets,
   mySets,
@@ -47,21 +29,8 @@ export function PartnerExerciseMatchBadge({
 }>) {
   const { colors } = useTheme();
   const diff = partnerSets === null ? null : partnerSets - mySets;
-  const diffText = getSetDiffLabel(diff);
-  const {
-    text: diffColor,
-    bg: bgColor,
-    border: borderColor,
-  } = getSetDiffColors(colors, diff);
-  return (
-    <View
-      style={[matchStyles.badge, { backgroundColor: bgColor, borderColor }]}
-    >
-      <Text style={[matchStyles.setsText, { color: diffColor }]}>
-        {diffText}
-      </Text>
-    </View>
-  );
+  const color = diff !== null && diff > 0 ? colors.warning : colors.textSecondary;
+  return <Text style={[matchStyles.text, { color }]}>{getSetDiffLabel(diff)}</Text>;
 }
 
 export function PriorityMuscleGroupBadge({
@@ -69,53 +38,32 @@ export function PriorityMuscleGroupBadge({
 }: Readonly<{ muscleGroup: string }>) {
   const { colors } = useTheme();
   return (
-    <View
-      style={[
-        matchStyles.badge,
-        { backgroundColor: colors.warningLight, borderColor: colors.warning },
-      ]}
-      accessible
+    <Text
+      style={[matchStyles.text, { color: colors.warning }]}
       accessibilityLabel={`Priority, ${muscleGroup} is behind this week`}
     >
-      <Text style={[matchStyles.setsText, { color: colors.textPrimary }]}>
-        Priority
-      </Text>
-    </View>
+      Priority
+    </Text>
   );
 }
 
 const makePillStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    pill: {
+    row: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 5,
-      backgroundColor: colors.infoLight,
-      borderRadius: 12,
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      alignSelf: "flex-start",
-      marginBottom: 8,
+      gap: 6,
+      marginBottom: 4,
     },
     dot: {
-      width: 7,
-      height: 7,
-      borderRadius: 3.5,
+      width: 8,
+      height: 8,
+      borderRadius: 4,
       backgroundColor: colors.accentDark,
     },
-    text: { fontSize: 12, fontWeight: "700", color: colors.accentDark },
+    text: { fontSize: 14, fontWeight: "600", color: colors.accentDark },
   });
 
 const matchStyles = StyleSheet.create({
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    marginBottom: 8,
-  },
-  setsText: { fontSize: 12, fontWeight: "700" },
+  text: { fontSize: 14, fontWeight: "600", marginBottom: 4 },
 });

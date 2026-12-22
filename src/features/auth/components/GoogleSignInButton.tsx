@@ -10,6 +10,7 @@ import Svg, { Path } from "react-native-svg";
 import { useAuth } from "@shared/context/AuthContext";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import ModalSheet from "@shared/components/ModalSheet";
+import { radius } from "@shared/components/ui";
 import { isGoogleSignInAvailable } from "../googleSignIn";
 import PasswordField from "./PasswordField";
 
@@ -145,11 +146,13 @@ const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     button: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
+      borderRadius: radius.md,
+      minHeight: 48,
+      paddingHorizontal: 16,
       alignItems: "center",
+      justifyContent: "center",
       borderWidth: 1,
-      borderColor: colors.surfaceBorder,
+      borderColor: colors.inputBorder,
       marginTop: 12,
     },
     buttonDisabled: { opacity: 0.6 },

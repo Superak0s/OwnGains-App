@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
 import { useTheme } from "@shared/context/ThemeContext";
 import { useTrackingApis } from "../TrackingApisContext";
 import { DOMSStats, MUSCLE_GROUP_LABELS } from "../types/muscleRecovery";
@@ -86,7 +86,7 @@ export const DOMSHeatmap: React.FC<DOMSHeatmapProps> = ({ onSelectMuscle }) => {
         label='Sore episodes'
         value={String(totalEpisodes)}
         unit='in 90 days'
-        meta={`${activeCount} sore right now · typically clears in ${recoveryTimeLabel(avgRecovery)}`}
+        meta={`${activeCount} sore right now, typically clears in ${recoveryTimeLabel(avgRecovery)}`}
       />
 
       {topSoreMuscles.length > 0 && (
@@ -122,11 +122,11 @@ export const DOMSHeatmap: React.FC<DOMSHeatmapProps> = ({ onSelectMuscle }) => {
                   <Bar pct={percentage} tone={colors.accent} />
                 </View>
                 <View style={styles.muscleStats}>
-                  <Text
+                  <Figure
                     style={[styles.muscleCount, { color: colors.textPrimary }]}
                   >
-                    {muscle.totalEpisodes}×
-                  </Text>
+                    {muscle.totalEpisodes}
+                  </Figure>
                   {muscle.averageRecoveryDays != null && (
                     <Text
                       style={[styles.muscleMeta, { color: colors.textMuted }]}
@@ -167,9 +167,9 @@ const styles = StyleSheet.create({
     paddingVertical: space.md,
   },
   muscleInfo: { flex: 1, gap: 6 },
-  muscleLabel: { fontSize: 15, fontWeight: "500" },
+  muscleLabel: { fontSize: 16, fontWeight: "600" },
   muscleStats: { alignItems: "flex-end", minWidth: 64 },
-  muscleCount: { fontSize: 15, fontWeight: "600" },
+  muscleCount: { fontSize: 16 },
   muscleMeta: { fontSize: 12, marginTop: 2 },
 });
 

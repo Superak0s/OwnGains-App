@@ -6,6 +6,7 @@ import {
   View,
 } from "react-native";
 import { Text } from "@shared/components/Text";
+import { radius } from "@shared/components/ui";
 import { useTheme } from "@shared/context/ThemeContext";
 import type { ThemeColors } from "@shared/context/ThemeContext";
 
@@ -73,13 +74,8 @@ const makeStyles = (colors: ThemeColors) =>
       alignItems: "center",
       gap: 8,
       paddingLeft: 16,
-      borderRadius: 12,
+      borderRadius: radius.md,
       backgroundColor: colors.textPrimary,
-      elevation: 6,
-      shadowColor: colors.shadow,
-      shadowOpacity: 0.2,
-      shadowRadius: 6,
-      shadowOffset: { width: 0, height: 2 },
     },
     message: { flex: 1, fontSize: 14, color: colors.background },
     button: {

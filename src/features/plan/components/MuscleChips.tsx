@@ -1,6 +1,8 @@
 import React, { useMemo } from "react";
 import { View, TouchableOpacity, StyleSheet } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { radius, space } from "@shared/components/ui";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import { muscleGroups } from "@utils/exerciseDb";
 
@@ -25,9 +27,6 @@ export function MuscleChips({
       {muscles.map((muscle) => {
         const isIncluded = included.includes(muscle);
         const isExcluded = excluded.includes(muscle);
-        let prefix = "";
-        if (isIncluded) prefix = "+ ";
-        else if (isExcluded) prefix = "− ";
         let state = "not filtered";
         if (isIncluded) state = "required";
         else if (isExcluded) state = "excluded";
@@ -44,13 +43,20 @@ export function MuscleChips({
               isExcluded && styles.chipExcluded,
             ]}
           >
+            {(isIncluded || isExcluded) && (
+              <Icon
+                name={isIncluded ? "plus" : "minus"}
+                size={14}
+                color={colors.textOnAccent}
+              />
+            )}
             <Text
               style={[
                 styles.chipText,
                 (isIncluded || isExcluded) && styles.chipTextActive,
               ]}
             >
-              {`${prefix}${muscle}`}
+              {muscle}
             </Text>
           </TouchableOpacity>
         );
@@ -61,16 +67,21 @@ export function MuscleChips({
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    row: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
+    row: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: space.sm,
+      marginTop: space.md,
+    },
     chip: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: space.xs,
       borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      backgroundColor: colors.surface,
-      borderRadius: 16,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-      minHeight: 40,
-      justifyContent: "center",
+      borderColor: colors.inputBorder,
+      borderRadius: radius.pill,
+      paddingHorizontal: space.md,
+      minHeight: 44,
     },
     chipIncluded: {
       backgroundColor: colors.accent,
@@ -80,6 +91,6 @@ const makeStyles = (colors: ThemeColors) =>
       backgroundColor: colors.error,
       borderColor: colors.error,
     },
-    chipText: { fontSize: 12, color: colors.textSecondary },
-    chipTextActive: { color: colors.textOnAccent, fontWeight: "700" },
+    chipText: { fontSize: 14, fontWeight: "600", color: colors.textSecondary },
+    chipTextActive: { color: colors.textOnAccent },
   });

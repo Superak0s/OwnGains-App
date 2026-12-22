@@ -78,5 +78,5 @@ export default function TrainerAnalyticsScreen(): React.JSX.Element {
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     empty: { flex: 1, backgroundColor: colors.background, paddingHorizontal: 20, paddingTop: 12 },
-    detail: { color: colors.textSecondary, fontSize: 13 },
+    detail: { color: colors.textSecondary, fontSize: 14 },
   });

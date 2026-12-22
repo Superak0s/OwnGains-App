@@ -13,7 +13,7 @@ interface LiftTogetherButtonProps {
 const LABEL_BY_STATUS: Record<string, string> = {
   sending: "Sending…",
   waiting: "Waiting…",
-  active: "✓ In Session",
+  active: "In session",
   declined: "Declined",
 };
 
@@ -24,50 +24,52 @@ export function LiftTogetherButton({
 }: LiftTogetherButtonProps): React.JSX.Element {
   const { colors } = useTheme();
   const liftStyles = makeLiftStyles(colors);
-  const BG_BY_STATUS: Record<string, string> = {
+  const TONE_BY_STATUS: Record<string, string> = {
     active: colors.success,
     waiting: colors.warning,
     declined: colors.textSecondary,
   };
-  const label = LABEL_BY_STATUS[status ?? ""] ?? "🏋️ Lift Together";
-  const bg = BG_BY_STATUS[status ?? ""] ?? colors.accentDark;
+  const label = LABEL_BY_STATUS[status ?? ""] ?? "Lift together";
+  const tone = TONE_BY_STATUS[status ?? ""] ?? colors.accent;
   const busy = status === "sending" || status === "waiting";
   return (
     <TouchableOpacity
       style={[
         liftStyles.button,
         small && liftStyles.buttonSmall,
-        { backgroundColor: bg },
         busy && { opacity: 0.75 },
       ]}
       onPress={onPress}
       disabled={busy || status === "active"}
       activeOpacity={0.8}
+      hitSlop={small ? 8 : undefined}
+      accessibilityRole='button'
     >
       {busy ? (
         <ActivityIndicator
           size='small'
-          color={colors.textOnAccent}
+          color={tone}
           style={{ marginRight: 6 }}
         />
       ) : null}
-      <Text style={[liftStyles.label, small && liftStyles.labelSmall]}>
+      <Text style={[liftStyles.label, { color: tone }]}>
         {label}
       </Text>
     </TouchableOpacity>
   );
 }
 
-export const makeLiftStyles = (colors: ThemeColors) =>
+const makeLiftStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     button: {
       flexDirection: "row",
       alignItems: "center",
-      paddingHorizontal: 14,
-      paddingVertical: 9,
+      alignSelf: "flex-start",
+      minHeight: 44,
+      paddingHorizontal: 16,
       borderRadius: 10,
+      backgroundColor: colors.background,
     },
-    buttonSmall: { paddingHorizontal: 10, paddingVertical: 6 },
-    label: { color: colors.textOnAccent, fontWeight: "700", fontSize: 14 },
-    labelSmall: { fontSize: 12 },
+    buttonSmall: { minHeight: 32, paddingHorizontal: 12 },
+    label: { fontWeight: "600", fontSize: 14 },
   });

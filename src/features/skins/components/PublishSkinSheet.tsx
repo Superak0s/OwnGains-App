@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react"
-import { Share, StyleSheet, Switch, View } from "react-native"
+import { Share, StyleSheet, View } from "react-native"
 import { Text, TextInput, isDefaultTypography } from "@shared/components/Text"
 import ModalSheet from "@shared/components/ModalSheet"
-import { Button, radius, space, useUi } from "@shared/components/ui"
+import { Button, SectionLabel, radius, space, useUi } from "@shared/components/ui"
 import { useAuth } from "@shared/context/AuthContext"
 import { useTheme } from "@shared/context/ThemeContext"
 import { userFacingError } from "@shared/services/apiError"
@@ -11,6 +11,7 @@ import { SKIN_BOARDS, storedBoards, type SkinBoardId } from "../boards"
 import { buildSkin } from "../skinFormat"
 import { publishSkin, updateSkin, type SkinSummary } from "../services/marketplace"
 import { useMarketplaceAccount } from "../hooks/useMarketplaceAccount"
+import SkinToggle from "./SkinToggle"
 
 interface Props {
   readonly visible: boolean
@@ -87,7 +88,7 @@ export default function PublishSkinSheet({ visible, onClose, existing, onPublish
       {canSignIn === false && <Text style={{ color: colors.textSecondary }}>{signInLine}</Text>}
       {canSignIn && link && (
         <View style={styles.body}>
-          <Text style={{ color: colors.textPrimary }}>Your skin is live at {link}</Text>
+          <Text style={{ fontSize: 16, color: colors.textPrimary }}>Your skin is live at {link}</Text>
           <Button label='Share link' full onPress={() => void Share.share({ message: link })} />
         </View>
       )}
@@ -112,12 +113,24 @@ export default function PublishSkinSheet({ visible, onClose, existing, onPublish
             accessibilityLabel='Skin description'
             style={[styles.input, styles.multiline, { color: colors.textPrimary, borderColor: colors.surfaceBorder }]}
           />
-          <Row label='Include my theme' value={withTheme} onChange={setWithTheme} />
-          {hasFont && <Row label='Include my font & text size' value={withFont} onChange={setWithFont} />}
-          {boardIds.length > 0 && <Text style={{ color: colors.textMuted }}>Widget layouts</Text>}
-          {boardIds.map((id) => (
-            <Row key={id} label={SKIN_BOARDS[id].label} value={chosen.has(id)} onChange={(on) => toggle(id, on)} />
-          ))}
+          <View>
+            <SkinToggle label='Include my theme' value={withTheme} onChange={setWithTheme} last={!hasFont} />
+            {hasFont && <SkinToggle label='Include my font & text size' value={withFont} onChange={setWithFont} last />}
+          </View>
+          {boardIds.length > 0 && (
+            <View>
+              <SectionLabel>Widget layouts</SectionLabel>
+              {boardIds.map((id, i) => (
+                <SkinToggle
+                  key={id}
+                  label={SKIN_BOARDS[id].label}
+                  value={chosen.has(id)}
+                  onChange={(on) => toggle(id, on)}
+                  last={i === boardIds.length - 1}
+                />
+              ))}
+            </View>
+          )}
           <Text style={{ color: colors.textMuted }}>
             Published skins are public, and stay public without your name if you delete your account.
           </Text>
@@ -129,27 +142,8 @@ export default function PublishSkinSheet({ visible, onClose, existing, onPublish
   )
 }
 
-function Row({
-  label,
-  value,
-  onChange,
-}: {
-  readonly label: string
-  readonly value: boolean
-  readonly onChange: (v: boolean) => void
-}): React.ReactElement {
-  const { colors } = useUi()
-  return (
-    <View style={styles.row}>
-      <Text style={{ color: colors.textPrimary }}>{label}</Text>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} />
-    </View>
-  )
-}
-
 const styles = StyleSheet.create({
   body: { gap: space.md },
-  input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
+  input: { minHeight: 44, fontSize: 16, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
   multiline: { minHeight: 80, textAlignVertical: "top" },
-  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
 })

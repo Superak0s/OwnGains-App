@@ -10,6 +10,8 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { radius, space, type } from "@shared/components/ui";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
@@ -33,21 +35,18 @@ type OnboardingScreenProps = {
 
 const CHOICES: ReadonlyArray<{
   mode: AppMode;
-  icon: string;
   title: string;
   body: string;
 }> = [
   {
     mode: "offline",
-    icon: "📴",
     title: "Keep it on this device",
-    body: "Everything is stored on your phone, with no account and no server. You can export or back it up whenever you like.",
+    body: "Everything is stored on your phone, with no account and no server, and you can export or back it up whenever you like.",
   },
   {
     mode: "online",
-    icon: "🌐",
     title: "Connect to a server",
-    body: "Sync workouts across devices and train with friends. Use the official OwnGains server, which keeps body tracking on your phone, or a server you or a friend host. Whoever runs a self-hosted server controls the data on it.",
+    body: "Sync workouts across devices and train with friends.",
   },
 ];
 
@@ -123,9 +122,6 @@ export default function OnboardingScreen({
   return (
     <SafeAreaView style={styles.container} edges={["top", "bottom"]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.logo} importantForAccessibility='no' accessible={false}>
-          💪
-        </Text>
         <Text style={styles.title} accessibilityRole='header'>
           OwnGains
         </Text>
@@ -134,37 +130,49 @@ export default function OnboardingScreen({
           You can change this later in Settings.
         </Text>
 
-        {CHOICES.map((choice) => (
-          <TouchableOpacity
-            key={choice.mode}
-            style={[styles.card, pending !== null && styles.cardDisabled]}
-            onPress={() => choose(choice.mode)}
-            disabled={pending !== null}
-            accessibilityRole='button'
-            accessibilityLabel={
-              canCancel && choice.mode === currentMode
-                ? `${choice.title} (currently in use)`
-                : choice.title
-            }
-            accessibilityHint={choice.body}
-            accessibilityState={{ disabled: pending !== null }}
-          >
-            {pending === choice.mode ? (
-              <ActivityIndicator style={styles.cardSpinner} color={colors.accent} />
-            ) : (
-              <Text style={styles.cardIcon}>{choice.icon}</Text>
-            )}
-            <View style={styles.cardTextWrap}>
-              <Text style={styles.cardTitle}>
-                {choice.title}
+        <View style={styles.choices}>
+          {CHOICES.map((choice, i) => (
+            <TouchableOpacity
+              key={choice.mode}
+              style={[
+                styles.choice,
+                i < CHOICES.length - 1 && styles.choiceRule,
+                pending !== null && styles.choiceDisabled,
+              ]}
+              onPress={() => choose(choice.mode)}
+              disabled={pending !== null}
+              accessibilityRole='button'
+              accessibilityLabel={
+                canCancel && choice.mode === currentMode
+                  ? `${choice.title} (currently in use)`
+                  : choice.title
+              }
+              accessibilityHint={choice.body}
+              accessibilityState={{ disabled: pending !== null }}
+            >
+              <View style={styles.choiceText}>
+                <Text style={styles.choiceTitle}>{choice.title}</Text>
+                <Text style={styles.choiceBody}>{choice.body}</Text>
                 {canCancel && choice.mode === currentMode && (
-                  <Text style={styles.currentBadge}>  · in use now</Text>
+                  <Text style={styles.current}>In use now</Text>
                 )}
-              </Text>
-              <Text style={styles.cardBody}>{choice.body}</Text>
-            </View>
-          </TouchableOpacity>
-        ))}
+              </View>
+              {pending === choice.mode ? (
+                <ActivityIndicator style={styles.choiceSide} color={colors.accent} />
+              ) : (
+                <View style={styles.choiceSide}>
+                  <Icon name="chevronRight" color={colors.textMuted} />
+                </View>
+              )}
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <Text style={styles.footnote}>
+          To connect, use the official OwnGains server, which keeps body
+          tracking on your phone, or a server you or a friend host. Whoever runs
+          a self-hosted server controls the data on it.
+        </Text>
 
         {failed && (
           <Text style={styles.error} accessibilityLiveRegion='assertive'>
@@ -186,21 +194,25 @@ export default function OnboardingScreen({
           </TouchableOpacity>
         )}
 
-        <TouchableOpacity
-          onPress={() => navigation.navigate("PrivacyPolicy")}
-          accessibilityRole='link'
-          accessibilityLabel='Read the privacy policy'
-        >
-          <Text style={styles.policyLink}>Privacy Policy</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => navigation.navigate("TermsOfService")}
-          accessibilityRole='link'
-          accessibilityLabel='Read the terms of service'
-        >
-          <Text style={styles.policyLink}>Terms of Service</Text>
-        </TouchableOpacity>
-        <Text style={[styles.cardBody, { textAlign: "center", marginTop: 14 }]}>
+        <View style={styles.links}>
+          <TouchableOpacity
+            style={styles.link}
+            onPress={() => navigation.navigate("PrivacyPolicy")}
+            accessibilityRole='link'
+            accessibilityLabel='Read the privacy policy'
+          >
+            <Text style={styles.linkText}>Privacy policy</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.link}
+            onPress={() => navigation.navigate("TermsOfService")}
+            accessibilityRole='link'
+            accessibilityLabel='Read the terms of service'
+          >
+            <Text style={styles.linkText}>Terms of service</Text>
+          </TouchableOpacity>
+        </View>
+        <Text style={styles.footnote}>
           OwnGains is a tracking tool, not medical advice.
         </Text>
       </ScrollView>
@@ -209,7 +221,7 @@ export default function OnboardingScreen({
   );
 }
 
-/** Centered logo, title and tagline layout the privacy consent screen also uses. */
+/** Title and tagline layout the privacy consent screen also uses. */
 export const makeIntroStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
@@ -219,76 +231,60 @@ export const makeIntroStyles = (colors: ThemeColors) =>
       paddingHorizontal: 24,
       paddingVertical: 32,
     },
-    logo: { fontSize: 56, textAlign: "center" },
-    title: {
-      fontSize: 30,
-      fontWeight: "800",
-      textAlign: "center",
-      color: colors.textPrimary,
-      marginTop: 8,
-    },
+    title: { ...type.title, color: colors.textPrimary },
     tagline: {
-      fontSize: 15,
-      lineHeight: 22,
-      textAlign: "center",
+      fontSize: 16,
+      lineHeight: 24,
       color: colors.textSecondary,
-      marginTop: 12,
-      marginBottom: 28,
+      marginTop: space.sm,
+      marginBottom: space.xl,
     },
   });
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     ...makeIntroStyles(colors),
-    card: {
+    choices: { backgroundColor: colors.surface, borderRadius: radius.lg },
+    choice: {
       flexDirection: "row",
-      alignItems: "flex-start",
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      borderRadius: 16,
-      padding: 18,
-      marginBottom: 14,
+      alignItems: "center",
+      gap: space.md,
+      padding: space.lg,
     },
-    cardDisabled: { opacity: 0.6 },
-    cardIcon: { fontSize: 26, marginRight: 14 },
-    cardSpinner: { width: 26, marginRight: 14 },
+    choiceRule: {
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
+    },
+    choiceDisabled: { opacity: 0.6 },
+    choiceText: { flex: 1, gap: space.xs },
+    choiceSide: { width: 20 },
+    choiceTitle: { ...type.heading, color: colors.textPrimary },
+    choiceBody: { fontSize: 16, lineHeight: 24, color: colors.textSecondary },
+    current: { ...type.label, color: colors.accent },
     error: {
-      fontSize: 13,
-      lineHeight: 19,
-      color: colors.error,
-      textAlign: "center",
-      marginTop: 4,
-      marginBottom: 8,
-    },
-    cardTextWrap: { flex: 1 },
-    cardTitle: {
-      fontSize: 17,
-      fontWeight: "700",
-      color: colors.textPrimary,
-      marginBottom: 6,
-    },
-    cardBody: { fontSize: 13, lineHeight: 19, color: colors.textSecondary },
-    currentBadge: {
-      fontSize: 12,
-      fontWeight: "600",
-      color: colors.accent,
-    },
-    cancelButton: { minHeight: 44, justifyContent: "center" },
-    cancelText: {
       fontSize: 14,
-      textAlign: "center",
-      color: colors.accent,
-      fontWeight: "600",
-      marginTop: 6,
+      lineHeight: 20,
+      color: colors.error,
+      marginTop: space.md,
     },
-    policyLink: {
-      fontSize: 13,
-      textAlign: "center",
-      color: colors.accent,
-      marginTop: 4,
+    footnote: {
+      fontSize: 14,
+      lineHeight: 20,
+      color: colors.textMuted,
+      marginTop: space.md,
+    },
+    cancelButton: {
       minHeight: 44,
-      textAlignVertical: "center",
-      textDecorationLine: "underline",
+      justifyContent: "center",
+      marginTop: space.md,
     },
+    cancelText: { fontSize: 16, fontWeight: "600", color: colors.accent },
+    links: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      columnGap: space.xl,
+      marginTop: space.md,
+    },
+    link: { minHeight: 44, justifyContent: "center" },
+    linkText: { ...type.small, color: colors.accent },
   });

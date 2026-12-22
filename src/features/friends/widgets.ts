@@ -14,7 +14,7 @@ export const FRIENDS_WIDGET_REGISTRY: Record<
 > = {
   friends_search: {
     type: "friends_search",
-    title: "Find Friends",
+    title: "Find friends",
     description:
       "Search by username, or scan a friend's QR code to add them",
     availableSizes: ["medium"],
@@ -22,7 +22,7 @@ export const FRIENDS_WIDGET_REGISTRY: Record<
   },
   friends_list: {
     type: "friends_list",
-    title: "Your Friends",
+    title: "Your friends",
     description:
       "Everyone you're connected with, and who's working out right now",
     availableSizes: ["medium"],
@@ -43,14 +43,14 @@ export const REQUESTS_WIDGET_REGISTRY: Record<
 > = {
   requests_pending: {
     type: "requests_pending",
-    title: "Pending Requests",
+    title: "Pending requests",
     description: "Friend requests waiting on your response",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   requests_sent: {
     type: "requests_sent",
-    title: "Sent Requests",
+    title: "Sent requests",
     description: "Friend requests you've sent that are still pending",
     availableSizes: ["medium"],
     defaultSize: "medium",

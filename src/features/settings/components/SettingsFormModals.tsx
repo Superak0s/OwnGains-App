@@ -66,7 +66,7 @@ function LabeledInput({
       />
       {hint ? (
         <Text
-          style={{ color: colors.error, fontSize: 13, marginTop: -6, marginBottom: 10 }}
+          style={{ color: colors.error, fontSize: 14, marginTop: -8, marginBottom: 12 }}
           accessibilityLiveRegion="polite"
         >
           {hint}
@@ -119,10 +119,10 @@ export function ChangePasswordModal({
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title="Change Password"
+      title="Change password"
       dirty={!!(form.current || form.next || form.confirm)}
       onConfirm={() => onSubmit(form)}
-      confirmText={busy ? "Saving..." : "Change Password"}
+      confirmText={busy ? "Saving..." : "Change password"}
       confirmDisabled={busy || !!hints.next || !!hints.confirm}
     >
       <Text style={styles.modalDescription}>
@@ -183,9 +183,9 @@ export function DeleteAccountModal({
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title="Delete Account"
+      title="Delete account"
       onConfirm={() => onSubmit(form)}
-      confirmText={busy ? "Deleting…" : "Delete Forever"}
+      confirmText={busy ? "Deleting…" : "Delete forever"}
       confirmDisabled={
         busy ||
         (isOffline
@@ -303,7 +303,7 @@ export function ExportPassphraseModal({
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title="Export My Data"
+      title="Export my data"
       dirty={!!(form.passphrase || form.confirm)}
       onConfirm={() => onSubmit(form.passphrase, form.confirm)}
       confirmText={busy ? "Exporting…" : "Export"}
@@ -354,7 +354,7 @@ export function RestorePassphraseModal({
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title="Encrypted Backup"
+      title="Encrypted backup"
       dirty={!!form.passphrase}
       onConfirm={() => onSubmit(form.passphrase)}
       confirmText={busy ? "Unlocking…" : "Unlock"}
@@ -399,7 +399,7 @@ export function TimeBetweenSetsModal({
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title="Time Between Sets"
+      title="Time between sets"
       dirty={form.seconds !== initial}
       onConfirm={() => {
         if (parsed !== null) onSave(parsed);

@@ -1,14 +1,15 @@
 import React from "react";
-import { View, TouchableOpacity } from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { useTheme } from "@shared/context/ThemeContext";
+import type { ThemeColors } from "@shared/context/ThemeContext";
 import type { Friend, PermissionType } from "../services";
 import type { ReceivedProgram } from "../types";
 import { friendTabLocks } from "../utils";
-import type { makeStyles } from "../FriendsScreen";
 
 interface FriendTabDescriptor {
   key: string;
-  icon: string;
   label: string;
   locked: boolean;
 }
@@ -25,7 +26,6 @@ interface FriendTabsBarProps {
   readonly onLockedTab: (tabKey: string) => void;
   /** Adds the Schedule tab, shown on the client's view of their trainer. */
   readonly showSchedule?: boolean;
-  readonly styles: ReturnType<typeof makeStyles>;
 }
 
 export function FriendTabsBar({
@@ -36,8 +36,9 @@ export function FriendTabsBar({
   onSelectTab,
   onLockedTab,
   showSchedule,
-  styles,
 }: FriendTabsBarProps): React.JSX.Element {
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const locks = friendTabLocks(
     selectedFriend?.id,
     receivedPrograms,
@@ -45,16 +46,22 @@ export function FriendTabsBar({
   );
 
   const tabs: FriendTabDescriptor[] = [
-    { key: "history", icon: "📅", label: "History", locked: locks.history },
-    { key: "analytics", icon: "📊", label: "Analytics", locked: locks.analytics },
-    { key: "program", icon: "📋", label: "Program", locked: locks.program },
-    { key: "live", icon: "🔴", label: "Live", locked: locks.live },
-    ...(showSchedule ? [{ key: "schedule", icon: "🗓️", label: "Schedule", locked: false }] : []),
-    { key: "actions", icon: "⚙️", label: "Actions", locked: locks.actions },
+    { key: "history", label: "History", locked: locks.history },
+    { key: "analytics", label: "Analytics", locked: locks.analytics },
+    { key: "program", label: "Program", locked: locks.program },
+    { key: "live", label: "Live", locked: locks.live },
+    ...(showSchedule ? [{ key: "schedule", label: "Schedule", locked: false }] : []),
+    { key: "actions", label: "Actions", locked: locks.actions },
   ];
 
   return (
-    <View style={styles.friendTabContainer}>
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      accessibilityRole='tablist'
+      style={styles.bar}
+      contentContainerStyle={styles.content}
+    >
       {tabs.map((tab) => {
         const isActive = activeFriendTab === tab.key;
         return (
@@ -64,9 +71,9 @@ export function FriendTabsBar({
             accessibilityState={{ selected: isActive }}
             accessibilityLabel={tab.locked ? `${tab.label}, locked` : tab.label}
             style={[
-              styles.friendTab,
-              isActive && styles.friendTabActive,
-              tab.locked && { opacity: 0.35 },
+              styles.tab,
+              isActive && styles.tabActive,
+              tab.locked && styles.tabLocked,
             ]}
             onPress={() =>
               tab.locked ? onLockedTab(tab.key) : onSelectTab(tab.key)
@@ -74,17 +81,38 @@ export function FriendTabsBar({
           >
             <Text
               style={[
-                styles.friendTabText,
-                isActive && styles.friendTabTextActive,
+                styles.label,
+                isActive && styles.labelActive,
               ]}
               numberOfLines={1}
             >
-              {tab.icon} {tab.label}
-              {tab.locked ? " 🔒" : ""}
+              {tab.label}
             </Text>
+            {tab.locked ? (
+              <Icon name='lock' size={14} color={colors.textMuted} />
+            ) : null}
           </TouchableOpacity>
         );
       })}
-    </View>
+    </ScrollView>
   );
 }
+
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    bar: { flexGrow: 0, marginBottom: 16 },
+    content: { paddingHorizontal: 16 },
+    tab: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      minHeight: 44,
+      marginRight: 24,
+      borderBottomWidth: 2,
+      borderBottomColor: "transparent",
+    },
+    tabActive: { borderBottomColor: colors.accent },
+    tabLocked: { opacity: 0.5 },
+    label: { fontSize: 16, fontWeight: "600", color: colors.textMuted },
+    labelActive: { color: colors.textPrimary },
+  });

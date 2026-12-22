@@ -21,7 +21,7 @@ it("the online tour is exactly the online-only chapters of the tutorial", () => 
 it("turns an online-only chapter into one card offline and leaves others alone", () => {
   const offline = stepsFor(CHAPTERS.friends, "offline");
   expect(offline).toHaveLength(1);
-  expect(offline[0]).toMatchObject({ kind: "card", icon: "🌐" });
+  expect(offline[0]).toMatchObject({ kind: "card", title: "Friends needs online mode" });
   expect(stepsFor(CHAPTERS.friends, "online")).toBe(CHAPTERS.friends.steps);
   expect(stepsFor(CHAPTERS.home, "offline")).toBe(CHAPTERS.home.steps);
 });

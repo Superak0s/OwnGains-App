@@ -115,7 +115,7 @@ export function renderHydrationWidget(
             handleCalendarDatePress(date, "hydration")
           }
           initialView='month'
-          legendText='Water logged · tap any day to view or add'
+          legendText='Water logged, tap any day to view or add'
           dotColor={tone}
         />
       );
@@ -140,7 +140,6 @@ export function renderHydrationWidget(
             <Row
               title={formatClockTime(h.loggedAt)}
               value={`${Number(h.amountMl).toFixed(0)} ml`}
-              dot={tone}
               last={isLast}
               onDelete={() => deleteHydrationEntry(h)}
               deleteLabel='Delete water entry'

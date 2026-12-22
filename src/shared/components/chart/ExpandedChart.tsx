@@ -9,6 +9,7 @@ import {
   type ViewInstance,
 } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Gesture,
@@ -243,14 +244,14 @@ export default function ExpandedChart({
             onPress={rotate}
             accessibilityLabel={landscape ? "Rotate to portrait" : "Rotate to landscape"}
           >
-            <Text style={styles.iconText}>⟳</Text>
+            <Icon name="sync" />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.iconButton}
             onPress={onClose}
             accessibilityLabel='Close chart'
           >
-            <Text style={styles.iconText}>✕</Text>
+            <Icon name="close" />
           </TouchableOpacity>
         </View>
 
@@ -420,7 +421,6 @@ const makeStyles = (colors: ThemeColors) =>
     header: { flexDirection: "row", alignItems: "center", marginBottom: 8 },
     title: { flex: 1, fontSize: 20, fontWeight: "bold", color: colors.textPrimary },
     iconButton: { padding: 10, marginLeft: 4 },
-    iconText: { fontSize: 22, color: colors.textPrimary },
     chartWrap: { marginTop: 12, backgroundColor: colors.background },
     empty: {
       borderRadius: 16,
@@ -439,11 +439,11 @@ const makeStyles = (colors: ThemeColors) =>
       borderRadius: 12,
       backgroundColor: colors.surfaceElevated,
     },
-    selectionText: { color: colors.textPrimary, fontSize: 15, fontWeight: "600" },
+    selectionText: { color: colors.textPrimary, fontSize: 16, fontWeight: "600" },
     stats: { flexDirection: "row", marginTop: 12 },
     stat: { flex: 1, alignItems: "center" },
     statLabel: { color: colors.textSecondary, fontSize: 12 },
-    statValue: { color: colors.textPrimary, fontSize: 15, fontWeight: "600" },
+    statValue: { color: colors.textPrimary, fontSize: 16, fontWeight: "600" },
     section: {
       color: colors.textPrimary,
       fontWeight: "bold",

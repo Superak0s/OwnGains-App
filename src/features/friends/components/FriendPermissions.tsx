@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { View } from "react-native";
 import { Text } from "@shared/components/Text";
 import { trackingRelayApi } from "@features/trainer/services";
 import { safetyCode } from "@features/trainer/utils/trackingCrypto";
@@ -26,7 +27,6 @@ function getShareProgramDescription(
 
 export const PERMISSION_TYPES: Array<{
   type: PermissionType;
-  icon: string;
   title: string;
   /** Title for the "what they granted you" list, where it reads differently. */
   receivedTitle?: string;
@@ -37,56 +37,48 @@ export const PERMISSION_TYPES: Array<{
 }> = [
   {
     type: "trainer",
-    icon: "🧑‍🏫",
     title: "Trainer Access",
     describe: (username) =>
       `Let ${username} log workouts for you, edit your program, and see your workout history, analytics and notes.`,
   },
   {
     type: "tracking",
-    icon: "🔒",
     title: "Tracking Access",
     describe: (username) =>
       `Send ${username} your tracking data, end to end encrypted. Needs Trainer Access.`,
   },
   {
     type: "history",
-    icon: "📅",
     title: "History Access",
     describe: (username) =>
       `Let ${username} view your workout history calendar and session details.`,
   },
   {
     type: "analytics",
-    icon: "📊",
     title: "Analytics Access",
     describe: (username) =>
       `Let ${username} view your workout analytics and progress charts. Turns on History Access too.`,
   },
   {
     type: "program",
-    icon: "📋",
     title: "Share My Program",
     receivedTitle: "Shared Program",
     describe: getShareProgramDescription,
   },
   {
     type: "joint_session",
-    icon: "🏋️",
     title: "Joint Session",
     describe: (username) =>
       `Let ${username} invite you to lift together when you're both working out.`,
   },
   {
     type: "watch_session",
-    icon: "👀",
     title: "Watch Session",
     describe: (username) =>
       `Let ${username} watch your active workout session live.`,
   },
   {
     type: "machines",
-    icon: "🏷️",
     title: "Share My Machine Names",
     receivedTitle: "Shared Machine Names",
     describe: (username) =>
@@ -210,27 +202,29 @@ export function FriendGrantedPermissions({
       {PERMISSION_GROUPS.map(({ label, types }) => (
         <React.Fragment key={label}>
           <Text style={styles.permissionGroupLabel}>{label}</Text>
-          {PERMISSION_TYPES.filter((p) => types.includes(p.type)).map(
-            ({ type, icon, title, describe }) => (
-              <React.Fragment key={type}>
-              <PermissionRow
-                icon={icon}
-                title={title}
-                description={describe(selectedFriend?.username, workoutData)}
-                friendName={selectedFriend?.username}
-                granted={isGranted(type)}
-                loading={isPermLoading(friendId, type)}
-                onGrant={() => grant(type)}
-                onRevoke={() => {
-                  if (selectedFriend) onRevokePermission(selectedFriend, type);
-                }}
-              />
-              {type === "tracking" && isGranted(type) && (
-                <TrackingSafetyCodes trainerId={friendId} styles={styles} />
-              )}
-              </React.Fragment>
-            ),
-          )}
+          <View style={styles.group}>
+            {PERMISSION_TYPES.filter((p) => types.includes(p.type)).map(
+              ({ type, title, describe }) => (
+                <React.Fragment key={type}>
+                  <PermissionRow
+                    title={title}
+                    description={describe(selectedFriend?.username, workoutData)}
+                    friendName={selectedFriend?.username}
+                    granted={isGranted(type)}
+                    loading={isPermLoading(friendId, type)}
+                    last={type === types.at(-1)}
+                    onGrant={() => grant(type)}
+                    onRevoke={() => {
+                      if (selectedFriend) onRevokePermission(selectedFriend, type);
+                    }}
+                  />
+                  {type === "tracking" && isGranted(type) && (
+                    <TrackingSafetyCodes trainerId={friendId} styles={styles} />
+                  )}
+                </React.Fragment>
+              ),
+            )}
+          </View>
         </React.Fragment>
       ))}
     </>
@@ -256,8 +250,8 @@ export function FriendReceivedPermissions({
   );
   return (
     <>
-      <Text style={[styles.actionsTabSectionTitle, { marginTop: 28 }]}>
-        {selectedFriend?.username}'s Permissions for You
+      <Text style={styles.actionsTabSectionTitle}>
+        {selectedFriend?.username}'s permissions for you
       </Text>
       <Text style={styles.actionsTabSectionHint}>
         {received.length === 0
@@ -265,16 +259,20 @@ export function FriendReceivedPermissions({
           : `What ${selectedFriend?.username} has allowed you to do.`}
       </Text>
 
-      {received.map(({ type, icon, title, receivedTitle }) => (
-        <PermissionRow
-          key={type}
-          icon={icon}
-          title={receivedTitle ?? title}
-          description={`${selectedFriend?.username} has granted you this.`}
-          granted
-          readOnly
-        />
-      ))}
+      {received.length > 0 && (
+        <View style={styles.group}>
+          {received.map(({ type, title, receivedTitle }, i) => (
+            <PermissionRow
+              key={type}
+              title={receivedTitle ?? title}
+              description={`${selectedFriend?.username} has granted you this.`}
+              last={i === received.length - 1}
+              granted
+              readOnly
+            />
+          ))}
+        </View>
+      )}
     </>
   );
 }

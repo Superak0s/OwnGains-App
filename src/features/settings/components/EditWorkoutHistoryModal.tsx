@@ -8,7 +8,9 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
-import { Text, TextInput } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { Figure, Text, TextInput } from "@shared/components/Text";
+import { Chip, radius } from "@shared/components/ui";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { workoutApi } from "@features/workout/services/index";
 import {
@@ -134,7 +136,7 @@ function formatSessionLabel(session: WorkoutSession): string {
       })
     : "Unknown date";
   const title = session.dayTitle ?? `Day ${session.dayNumber}`;
-  return `${dateStr} · ${title}`;
+  return `${dateStr}, ${title}`;
 }
 
 function splitIso(iso: string): { date: string; time: string } {
@@ -191,10 +193,12 @@ const SessionRow = React.memo(function SessionRow({
   session,
   onPress,
   styles,
+  colors,
 }: {
   readonly session: WorkoutSession;
   readonly onPress: (session: WorkoutSession) => void;
   readonly styles: ReturnType<typeof makeStyles>;
+  readonly colors: ThemeColors;
 }): React.JSX.Element {
   return (
     <TouchableOpacity
@@ -216,9 +220,7 @@ const SessionRow = React.memo(function SessionRow({
         </Text>
         <TrainerLoggedBadge {...session} />
       </View>
-      <Text style={styles.chevron} importantForAccessibility="no">
-        ›
-      </Text>
+      <Icon name="chevronRight" color={colors.textMuted} />
     </TouchableOpacity>
   );
 });
@@ -250,9 +252,9 @@ function SessionListView({
 }: SessionListViewProps): React.JSX.Element {
   const renderSession = useCallback(
     (row: { item: WorkoutSession }) => (
-      <SessionRow session={row.item} onPress={openSession} styles={styles} />
+      <SessionRow session={row.item} onPress={openSession} styles={styles} colors={colors} />
     ),
-    [openSession, styles],
+    [openSession, styles, colors],
   );
 
   return (
@@ -261,27 +263,15 @@ function SessionListView({
       data={visibleSessions}
       keyExtractor={(session) => String(session.id)}
       ListHeaderComponent={
-        <TouchableOpacity
-          style={[
-            styles.filterPill,
-            showImportedOnly && styles.filterPillActive,
-          ]}
-          onPress={() => setShowImportedOnly((prev) => !prev)}
-          accessibilityRole="switch"
-          accessibilityLabel="Show imported sessions only"
-          accessibilityState={{ checked: showImportedOnly }}
-        >
-          <Text
-            style={[
-              styles.filterPillText,
-              showImportedOnly && styles.filterPillTextActive,
-            ]}
-          >
-            {showImportedOnly
-              ? "✓ Imported sessions only"
-              : "Show imported sessions only"}
-          </Text>
-        </TouchableOpacity>
+        <View style={styles.filterRow}>
+          <Chip
+            label="Imported sessions only"
+            selected={showImportedOnly}
+            onPress={() => setShowImportedOnly((prev) => !prev)}
+            accessibilityRole="switch"
+            accessibilityLabel="Show imported sessions only"
+          />
+        </View>
       }
       ListEmptyComponent={renderEmptyState({
         loadingSessions,
@@ -435,28 +425,16 @@ function ExerciseListView({
       keyExtractor={(row) => row.group.exerciseName}
       ListHeaderComponent={
         <View style={styles.filterRow}>
-          {EXERCISE_FILTERS.map(({ key, label }) => {
-            const active = filters.has(key);
-            return (
-              <TouchableOpacity
-                key={key}
-                style={[styles.filterPill, active && styles.filterPillActive]}
-                onPress={() => toggleFilter(key)}
-                accessibilityRole="switch"
-                accessibilityLabel={`Show only exercises with ${label.toLowerCase()}`}
-                accessibilityState={{ checked: active }}
-              >
-                <Text
-                  style={[
-                    styles.filterPillText,
-                    active && styles.filterPillTextActive,
-                  ]}
-                >
-                  {active ? `✓ ${label}` : label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+          {EXERCISE_FILTERS.map(({ key, label }) => (
+            <Chip
+              key={key}
+              label={label}
+              selected={filters.has(key)}
+              onPress={() => toggleFilter(key)}
+              accessibilityRole="switch"
+              accessibilityLabel={`Show only exercises with ${label.toLowerCase()}`}
+            />
+          ))}
         </View>
       }
       ListEmptyComponent={empty}
@@ -475,15 +453,8 @@ function ExerciseListView({
                 : "No muscle group set"}
             </Text>
           </View>
-          <Text
-            style={[styles.dbMark, { color: colors.success }]}
-            importantForAccessibility="no"
-          >
-            {inDb ? "✓" : ""}
-          </Text>
-          <Text style={styles.chevron} importantForAccessibility="no">
-            ›
-          </Text>
+          {inDb && <Icon name="check" color={colors.success} />}
+          <Icon name="chevronRight" color={colors.textMuted} />
         </TouchableOpacity>
       )}
     />
@@ -555,11 +526,18 @@ function SessionDetailView({
             }
           >
             <Text style={styles.setLabel}>Set {set.setIndex}</Text>
-            <View style={styles.setDetailColumn}>
-              <Text style={styles.setDetail}>
-                {kgToDisplay(set.weight ?? 0, unitOf(group.exerciseName))}{" "}
-                {unitOf(group.exerciseName)} × {set.reps ?? 0}
-              </Text>
+            <View style={{ flex: 1 }}>
+              <View style={styles.setRowTop}>
+                <Text style={styles.setWeight}>
+                  <Figure style={styles.setFigure}>
+                    {kgToDisplay(set.weight ?? 0, unitOf(group.exerciseName))}
+                  </Figure>{" "}
+                  {unitOf(group.exerciseName)}
+                </Text>
+                <Text style={styles.setReps}>
+                  <Figure style={styles.setFigure}>{set.reps ?? 0}</Figure> reps
+                </Text>
+              </View>
               <DropChips drops={set.drops} unit={unitOf(group.exerciseName)} />
             </View>
             <Text style={styles.setTime}>
@@ -893,7 +871,7 @@ export default function EditWorkoutHistoryModal({
 
     if (!newName) {
       alert(
-        "Missing Name",
+        "Missing name",
         "Exercise name can't be empty.",
         [{ text: "OK" }],
         "error",
@@ -930,7 +908,7 @@ export default function EditWorkoutHistoryModal({
     ) {
       const suggestion = nameTypo.suggestions[0].name;
       alert(
-        "Similar Exercise Exists",
+        "Similar exercise exists",
         `"${canonicalName}" looks similar to your existing "${suggestion}". Merge into "${suggestion}", or keep "${canonicalName}" as a separate exercise?`,
         [
           { text: "Cancel", style: "cancel" },
@@ -954,7 +932,7 @@ export default function EditWorkoutHistoryModal({
       if (groupTypo.isLikelyTypo && groupTypo.suggestions.length > 0) {
         const suggestion = groupTypo.suggestions[0].name;
         alert(
-          "Similar Muscle Group Exists",
+          "Similar muscle group exists",
           `"${canonicalGroup}" looks similar to "${suggestion}". Use "${suggestion}" instead, or keep "${canonicalGroup}"?`,
           [
             { text: "Cancel", style: "cancel" },
@@ -1012,7 +990,7 @@ export default function EditWorkoutHistoryModal({
   const saveSetEdit = async () => {
     if (!editingSet || !selectedSession || editingSet.id == null) {
       alert(
-        "Can't Edit",
+        "Can't edit",
         "This set has no server ID yet, so it can't be edited directly.",
         [{ text: "OK" }],
         "error",
@@ -1023,7 +1001,7 @@ export default function EditWorkoutHistoryModal({
     const newEndIso = combineToIso(setDateInput, setTimeInput);
     if (!newEndIso) {
       alert(
-        "Invalid Time",
+        "Invalid time",
         "Enter the time as HH:MM in 24-hour format, for example 18:30.",
         [{ text: "OK" }],
         "error",
@@ -1047,7 +1025,7 @@ export default function EditWorkoutHistoryModal({
       (weight === null || weight < 0 || weight > 2000)
     ) {
       alert(
-        "Invalid Weight",
+        "Invalid weight",
         `Enter a weight between 0 and ${kgToDisplay(2000, unit)} ${unit}.`,
         [{ text: "OK" }],
         "error",
@@ -1059,7 +1037,7 @@ export default function EditWorkoutHistoryModal({
       (reps === null || !Number.isInteger(reps) || reps < 0 || reps > 1000)
     ) {
       alert(
-        "Invalid Reps",
+        "Invalid reps",
         "Enter a whole number of reps between 0 and 1000.",
         [{ text: "OK" }],
         "error",
@@ -1162,21 +1140,22 @@ export default function EditWorkoutHistoryModal({
           {selectedSession ? (
             <TouchableOpacity
               onPress={() => setSelectedSession(null)}
-              style={styles.headerTouch}
+              style={[styles.headerTouch, styles.headerBack]}
               accessibilityRole="button"
               accessibilityLabel="Back to the session list"
             >
-              <Text style={styles.headerButton}>‹ Sessions</Text>
+              <Icon name="chevronLeft" color={colors.accent} />
+              <Text style={styles.headerButton}>Sessions</Text>
             </TouchableOpacity>
           ) : (
             <View style={{ width: 80 }} />
           )}
           <Text style={styles.headerTitle} accessibilityRole="header">
-            {selectedSession ? "Edit Sets" : "Edit Workout History"}
+            {selectedSession ? "Edit sets" : "Edit workout history"}
           </Text>
           <TouchableOpacity
             onPress={onClose}
-            style={styles.headerTouch}
+            style={[styles.headerTouch, { alignItems: "flex-end" }]}
             accessibilityRole="button"
             accessibilityLabel="Close workout history editor"
           >
@@ -1258,9 +1237,9 @@ export default function EditWorkoutHistoryModal({
           exerciseNameInput,
           muscleGroupInput,
         )}
-        title="Edit Exercise"
+        title="Edit exercise"
         onConfirm={saveExerciseEdit}
-        confirmText={savingExercise ? "Saving…" : "Save Everywhere"}
+        confirmText={savingExercise ? "Saving…" : "Save everywhere"}
       >
         <Text style={styles.modalDescription}>
           Changes apply to every set logged under this exercise name for this
@@ -1268,12 +1247,12 @@ export default function EditWorkoutHistoryModal({
         </Text>
         {nameIndexFailed && (
           <Text style={[styles.modalDescription, { color: colors.error }]}>
-            ⚠️ Your existing exercise names could not be loaded, so OwnGains
+            Your existing exercise names could not be loaded, so OwnGains
             cannot warn you about near-duplicates or offer merges here. Use
             Retry in the Exercises tab to try again.
           </Text>
         )}
-        <Text style={styles.fieldLabel}>Exercise Name</Text>
+        <Text style={styles.fieldLabel}>Exercise name</Text>
         <TextInput
           style={styles.input}
           value={exerciseNameInput}
@@ -1284,7 +1263,7 @@ export default function EditWorkoutHistoryModal({
         />
         {nameSuggestions.length > 0 && (
           <SuggestionsBox
-            title="💡 Did you mean:"
+            title="Did you mean:"
             variant="highlight"
             items={nameSuggestions.map((s) => ({
               label: s.name,
@@ -1324,7 +1303,7 @@ export default function EditWorkoutHistoryModal({
             </Text>
           </TouchableOpacity>
         )}
-        <Text style={styles.fieldLabel}>Muscle Group</Text>
+        <Text style={styles.fieldLabel}>Muscle group</Text>
         <TextInput
           style={styles.input}
           value={muscleGroupInput}
@@ -1335,7 +1314,7 @@ export default function EditWorkoutHistoryModal({
         />
         {muscleGroupSuggestions.length > 0 && (
           <SuggestionsBox
-            title="💡 Did you mean:"
+            title="Did you mean:"
             variant="highlight"
             items={muscleGroupSuggestions.map((s) => ({
               label: s.name,
@@ -1366,7 +1345,7 @@ export default function EditWorkoutHistoryModal({
             setRepsInput !== String(editingSet.reps ?? "") ||
             combineToIso(setDateInput, setTimeInput) !== editingSet.endTime)
         }
-        title="Edit Set"
+        title="Edit set"
         onConfirm={saveSetEdit}
         confirmText={savingSet ? "Saving…" : "Save"}
       >
@@ -1449,10 +1428,7 @@ const makeStyles = (colors: ThemeColors) =>
       justifyContent: "space-between",
       alignItems: "center",
       paddingHorizontal: 16,
-      paddingVertical: 14,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.surfaceBorder,
-      backgroundColor: colors.surface,
+      paddingVertical: 8,
     },
     headerTouch: {
       minHeight: 44,
@@ -1460,21 +1436,12 @@ const makeStyles = (colors: ThemeColors) =>
       paddingHorizontal: 4,
       minWidth: 80,
     },
-    headerButton: { fontSize: 15, fontWeight: "600", color: colors.accent },
+    headerBack: { flexDirection: "row", alignItems: "center", justifyContent: "flex-start" },
+    headerButton: { fontSize: 16, fontWeight: "600", color: colors.accent },
     inputValueText: { fontSize: 16, color: colors.textPrimary },
     inputPlaceholderText: { color: colors.textMuted },
-    errorText: {
-      textAlign: "center",
-      color: colors.error,
-      marginTop: 40,
-      fontSize: 15,
-    },
-    retryButton: {
-      paddingVertical: 12,
-      minHeight: 44,
-      alignItems: "center",
-      justifyContent: "center",
-    },
+    errorText: { color: colors.error, marginTop: 24, fontSize: 14 },
+    retryButton: { minHeight: 44, justifyContent: "center" },
     retryButtonText: { fontSize: 16, fontWeight: "600", color: colors.accent },
     modeRow: {
       flexDirection: "row",
@@ -1482,60 +1449,38 @@ const makeStyles = (colors: ThemeColors) =>
       paddingHorizontal: 16,
       paddingTop: 16,
     },
-    headerTitle: { fontSize: 17, fontWeight: "700", color: colors.textPrimary },
+    headerTitle: { fontSize: 20, fontWeight: "700", color: colors.textPrimary, flexShrink: 1 },
     listContent: { padding: 16, paddingBottom: 60 },
-    emptyText: {
-      textAlign: "center",
-      color: colors.textMuted,
-      marginTop: 40,
-      fontSize: 15,
-    },
+    emptyText: { textAlign: "center", color: colors.textMuted, marginTop: 24, fontSize: 14 },
     filterPill: {
-      alignSelf: "flex-start",
-      paddingHorizontal: 14,
+      paddingHorizontal: 16,
       minHeight: 44,
       justifyContent: "center",
-      borderRadius: 22,
+      borderRadius: radius.pill,
       backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      marginBottom: 14,
     },
-    filterPillActive: {
-      backgroundColor: colors.accent,
-      borderColor: colors.accent,
-    },
-    filterPillText: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.textSecondary,
-    },
+    filterPillActive: { backgroundColor: colors.accent },
+    filterPillText: { fontSize: 14, fontWeight: "600", color: colors.textSecondary },
     filterPillTextActive: {
       color: colors.textOnAccent,
     },
     sessionRow: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
-      marginBottom: 10,
+      gap: 8,
+      minHeight: 56,
+      paddingVertical: 12,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
-    sessionTitle: {
-      fontSize: 15,
-      fontWeight: "600",
-      color: colors.textPrimary,
-      marginBottom: 2,
-    },
-    sessionSubtitle: { fontSize: 13, color: colors.textSecondary },
-    chevron: { fontSize: 22, color: colors.textMuted, marginLeft: 8 },
-    dbMark: { width: 20, fontSize: 16, fontWeight: "700", textAlign: "center" },
-    filterRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    sessionTitle: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
+    sessionSubtitle: { fontSize: 14, color: colors.textSecondary },
+    filterRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
     exerciseCard: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 14,
-      marginBottom: 14,
+      borderRadius: radius.lg,
+      padding: 16,
+      marginBottom: 16,
     },
     exerciseHeaderRow: {
       flexDirection: "row",
@@ -1547,63 +1492,32 @@ const makeStyles = (colors: ThemeColors) =>
       fontWeight: "700",
       color: colors.textPrimary,
     },
-    exerciseMuscleGroup: {
-      fontSize: 13,
-      color: colors.textSecondary,
-      marginTop: 2,
-    },
-    smallEditButton: {
-      paddingHorizontal: 12,
-      minHeight: 44,
-      minWidth: 44,
-      alignItems: "center",
-      justifyContent: "center",
-      borderRadius: 8,
-      backgroundColor: colors.background,
-    },
-    smallEditButtonText: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.accent,
-    },
+    exerciseMuscleGroup: { fontSize: 14, color: colors.textSecondary },
+    smallEditButton: { minHeight: 44, minWidth: 44, alignItems: "flex-end", justifyContent: "center" },
+    smallEditButtonText: { fontSize: 14, fontWeight: "600", color: colors.accent },
     setRow: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
+      gap: 8,
       paddingVertical: 12,
       minHeight: 44,
-      borderTopWidth: 1,
-      borderTopColor: colors.surfaceBorder,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.separator,
     },
-    setLabel: { fontSize: 13, color: colors.textMuted, width: 50 },
-    setDetailColumn: { flex: 1 },
-    setDetail: {
-      fontSize: 14,
-      fontWeight: "600",
-      color: colors.textPrimary,
-    },
+    setRowTop: { flexDirection: "row", alignItems: "baseline", gap: 8 },
+    setWeight: { flex: 3, fontSize: 14, color: colors.textMuted },
+    setReps: { flex: 2, fontSize: 14, color: colors.textMuted },
+    setFigure: { fontSize: 16, color: colors.textPrimary },
+    setLabel: { fontSize: 14, color: colors.textSecondary, width: 48 },
     setTime: { fontSize: 12, color: colors.textSecondary },
-    modalDescription: {
-      fontSize: 13,
-      color: colors.textSecondary,
-      marginBottom: 16,
-      lineHeight: 18,
-    },
-    fieldLabel: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.textSecondary,
-      marginBottom: 6,
-      marginTop: 4,
-    },
+    modalDescription: { fontSize: 14, lineHeight: 20, color: colors.textSecondary, marginBottom: 16 },
+    fieldLabel: { fontSize: 14, fontWeight: "600", color: colors.textSecondary, marginBottom: 4 },
     input: {
-      backgroundColor: colors.background,
-      borderRadius: 12,
-      padding: 14,
+      backgroundColor: colors.inputBackground,
+      borderRadius: radius.md,
+      padding: 12,
       fontSize: 16,
       color: colors.textPrimary,
-      borderWidth: 2,
-      borderColor: colors.surfaceBorder,
       marginBottom: 12,
     },
   });

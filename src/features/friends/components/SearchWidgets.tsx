@@ -1,6 +1,8 @@
 import React from "react";
 import { View, TouchableOpacity, ActivityIndicator, type TextInputInstance } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { Button, IconButton } from "@shared/components/ui";
 import type { ThemeColors } from "@shared/context/ThemeContext";
 import type {
   Friend,
@@ -39,10 +41,11 @@ type SearchUserResultRowProps = Omit<
   | "searchResults"
   | "onScanQr"
   | "inputRef"
-> & { readonly result: UserSearchResult };
+> & { readonly result: UserSearchResult; readonly last: boolean };
 
 function SearchUserResultRow({
   result,
+  last,
   friends,
   sentRequests,
   pendingRequests,
@@ -61,63 +64,54 @@ function SearchUserResultRow({
   let action: React.ReactNode;
   if (result.id === currentUserId) {
     action = (
-      <View style={styles.statusBadge}>
-        <Text style={styles.statusBadgeText}>You</Text>
-      </View>
+      <Text style={styles.friendMeta}>You</Text>
     );
   } else if (isFriend) {
     action = (
-      <View style={[styles.statusBadge, styles.statusBadgeFriend]}>
-        <Text style={styles.statusBadgeText}>✓ Friends</Text>
-      </View>
+      <Text style={styles.friendMeta}>Friends</Text>
     );
   } else if (hasSent) {
     action = (
-      <View style={styles.statusBadge}>
-        <Text style={styles.statusBadgeText}>Pending</Text>
-      </View>
+      <Text style={styles.friendMeta}>Pending</Text>
     );
   } else if (hasPending) {
     action = (
-      <TouchableOpacity style={styles.respondButton} onPress={onGoToRequests}>
-        <Text style={styles.respondButtonText}>Respond</Text>
-      </TouchableOpacity>
+      <Button
+        size='sm'
+        variant='quiet'
+        label='Respond'
+        onPress={onGoToRequests}
+      />
     );
+  } else if (sendingRequestTo === result.username) {
+    action = <ActivityIndicator size='small' color={colors.accent} />;
   } else {
     action = (
-      <TouchableOpacity
-        style={styles.addButton}
+      <Button
+        size='sm'
+        variant='quiet'
+        label='Add friend'
         onPress={() => onAddFriend(result.username)}
-        disabled={sendingRequestTo === result.username}
-      >
-        {sendingRequestTo === result.username ? (
-          <ActivityIndicator size='small' color={colors.textOnAccent} />
-        ) : (
-          <Text style={styles.addButtonText}>+ Add Friend</Text>
-        )}
-      </TouchableOpacity>
+      />
     );
   }
 
   return (
-    <View style={styles.searchResultCard}>
+    <View style={[styles.personRow, !last && styles.rowDivider]}>
       <View style={styles.friendInfo}>
-        <Avatar name={result.username} size={48} />
+        <Avatar name={result.username} size={44} />
         <View style={styles.friendDetails}>
           <Text style={styles.friendName}>{result.username}</Text>
         </View>
       </View>
-      <View style={styles.searchResultActions}>
+      <View style={styles.rowActions}>
         {action}
         {result.id !== currentUserId && (
-          <TouchableOpacity
-            style={[styles.rejectButton, { marginLeft: 8 }]}
+          <IconButton
+            icon='more'
+            label={`Report or block ${result.username}`}
             onPress={() => onMoreActions({ id: result.id, username: result.username })}
-            accessibilityRole="button"
-            accessibilityLabel={`Report or block ${result.username}`}
-          >
-            <Text style={styles.rejectButtonText}>⋯</Text>
-          </TouchableOpacity>
+          />
         )}
       </View>
     </View>
@@ -149,9 +143,7 @@ export function SearchUsersWidget({
   else if (query && !searching && searchResults.length === 0)
     noResultsText = "No users found";
   const noResults = noResultsText && (
-    <View style={styles.emptyStateSmall}>
-      <Text style={styles.emptyTextSmall}>{noResultsText}</Text>
-    </View>
+    <Text style={styles.emptyTextSmall}>{noResultsText}</Text>
   );
   return (
     <View>
@@ -182,15 +174,16 @@ export function SearchUsersWidget({
           accessibilityRole='button'
           accessibilityLabel="Scan a friend's QR code"
         >
-          <Text style={styles.scanButtonIcon}>📷</Text>
+          <Icon name='camera' color={colors.textPrimary} />
         </TouchableOpacity>
       </View>
       {searchResults.length > 0 ? (
-        <View style={styles.listContainer}>
-          {searchResults.map((result) => (
+        <View>
+          {searchResults.map((result, i) => (
             <SearchUserResultRow
               key={String(result.id)}
               result={result}
+              last={i === searchResults.length - 1}
               friends={friends}
               sentRequests={sentRequests}
               pendingRequests={pendingRequests}

@@ -1,13 +1,11 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { AppState, Switch, TouchableOpacity, View } from "react-native";
-import { Text } from "@shared/components/Text";
+import { AppState } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import type { useAlert } from "@shared/components/CustomAlert";
-import { useTheme } from "@shared/context/ThemeContext";
 import { captureException, trackFeature } from "@shared/services/crashReporting";
 import { loadFromStorage, STORAGE_KEYS } from "@shared/services/storage";
 import { formatDateTime } from "@utils/format";
-import type { SettingsStyles } from "@features/settings/SettingsScreen";
+import { SettingsGroup, SettingsRow } from "@features/settings/components/SettingsRow";
 import {
   connect,
   getAvailability,
@@ -27,7 +25,6 @@ const DESCRIPTION: Record<Exclude<Availability, "unsupported">, string> = {
 };
 
 interface Props {
-  readonly styles: SettingsStyles;
   readonly userId: string | null;
   readonly alert: ReturnType<typeof useAlert>["alert"];
 }
@@ -42,7 +39,6 @@ const syncMessage = (imported: number, failed: boolean): string => {
 };
 
 export default function HealthConnectSection({
-  styles,
   userId,
   alert,
 }: Props): React.JSX.Element | null {
@@ -51,7 +47,6 @@ export default function HealthConnectSection({
   const [lastSync, setLastSync] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [keep, setKeep] = useState(true);
-  const { colors } = useTheme();
 
   const refresh = useCallback(async () => {
     try {
@@ -108,7 +103,7 @@ export default function HealthConnectSection({
       return;
     }
     alert(
-      "Delete Saved Health Data?",
+      "Delete saved health data?",
       "OwnGains stops copying new data from Health Connect. Your saved steps, heart rate and sleep can stay on this phone or be deleted now. Imported weight, body fat, hydration and meals stay in your logs.",
       [
         { text: "Keep", style: "cancel" },
@@ -139,82 +134,58 @@ export default function HealthConnectSection({
 
   if (!availability || availability === "unsupported") return null;
 
-  const button = (label: string, accessibilityLabel: string, onPress: () => unknown) => (
-    <TouchableOpacity
-      style={[styles.syncButton, busy && styles.disabledButton]}
-      onPress={() => {
-        onPress();
-      }}
-      disabled={busy}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: busy }}
-    >
-      <Text style={styles.syncButtonText}>{label}</Text>
-    </TouchableOpacity>
-  );
+  if (availability !== "available" || !connected) {
+    const action = {
+      available: ["Connect", "Connect Health Connect", () => void handleConnect()],
+      needs_update: ["Update Health Connect", "Update Health Connect in the Play Store", openInstallPage],
+      needs_install: ["Install Health Connect", "Install Health Connect from the Play Store", openInstallPage],
+    } as const;
+    const [label, accessibilityLabel, onPress] = action[availability];
+    return (
+      <SettingsGroup title="Health Connect">
+        <SettingsRow
+          label={label}
+          description={DESCRIPTION[availability]}
+          disabled={busy}
+          onPress={() => void onPress()}
+          accessibilityLabel={accessibilityLabel}
+        />
+      </SettingsGroup>
+    );
+  }
 
   let lastSyncText = "Never";
   if (busy) lastSyncText = "Syncing…";
   else if (lastSync) lastSyncText = formatDateTime(lastSync);
 
-  const installButton =
-    availability === "needs_update"
-      ? button("Update Health Connect", "Update Health Connect in the Play Store", openInstallPage)
-      : button("Install Health Connect", "Install Health Connect from the Play Store", openInstallPage);
-
   return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle} accessibilityRole="header" accessibilityLabel="Health Connect">
-        Health Connect
-      </Text>
-      <View style={styles.card}>
-        {availability === "available" && connected ? (
-          <>
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Last Sync</Text>
-              <Text style={styles.infoValue}>
-                {lastSyncText}
-              </Text>
-            </View>
-            <View style={styles.divider} />
-            <View style={styles.settingRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.settingLabel}>Keep Health Data</Text>
-                <Text style={styles.settingDescription}>
-                  Health Connect only lets OwnGains read the last 30 days. Keep a copy so older
-                  days remain. Weight, body fat, hydration and nutrition go into your logs. Steps,
-                  heart rate and sleep are stored on this phone only.
-                </Text>
-              </View>
-              <Switch
-                value={keep}
-                onValueChange={toggleKeep}
-                disabled={busy || !userId}
-                accessibilityLabel="Keep a copy of Health Connect data"
-                trackColor={{ false: colors.surfaceBorder, true: colors.accent }}
-                thumbColor={keep ? colors.textOnAccent : colors.textMuted}
-              />
-            </View>
-            {keep && (
-              <>
-                <View style={styles.divider} />
-                {button("Sync Now", "Import new data from Health Connect now", sync)}
-              </>
-            )}
-            <View style={styles.divider} />
-            {button("Manage Permissions", "Open Health Connect permissions", openSettings)}
-          </>
-        ) : (
-          <>
-            <Text style={styles.settingDescription}>{DESCRIPTION[availability]}</Text>
-            <View style={styles.divider} />
-            {availability === "available"
-              ? button("Connect", "Connect Health Connect", handleConnect)
-              : installButton}
-          </>
-        )}
-      </View>
-    </View>
+    <SettingsGroup title="Health Connect">
+      <SettingsRow label="Last sync" value={lastSyncText} />
+      <SettingsRow
+        label="Keep health data"
+        description="Health Connect only lets OwnGains read the last 30 days. Keep a copy so older days remain. Weight, body fat, hydration and nutrition go into your logs. Steps, heart rate and sleep are stored on this phone only."
+        disabled={busy || !userId}
+        toggle={{
+          value: keep,
+          onChange: toggleKeep,
+          label: "Keep a copy of Health Connect data",
+        }}
+      />
+      {keep && (
+        <SettingsRow
+          label="Sync now"
+          busy={busy}
+          disabled={busy}
+          onPress={() => void sync()}
+          accessibilityLabel="Import new data from Health Connect now"
+        />
+      )}
+      <SettingsRow
+        label="Manage permissions"
+        disabled={busy}
+        onPress={() => void openSettings()}
+        accessibilityLabel="Open Health Connect permissions"
+      />
+    </SettingsGroup>
   );
 }

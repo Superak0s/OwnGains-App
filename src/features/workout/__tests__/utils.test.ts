@@ -71,16 +71,16 @@ describe("weight unit conversion", () => {
 
 describe("getEmptyStateInfo", () => {
   it("asks for a plan first", () => {
-    expect(getEmptyStateInfo(null, "A", {}, 1)?.title).toBe("No Workout Plan");
+    expect(getEmptyStateInfo(null, "A", {}, 1)?.title).toBe("No workout plan");
   });
 
   it("asks for a split once a plan exists", () => {
-    expect(getEmptyStateInfo({}, null, {}, 1)?.title).toBe("No Split Selected");
+    expect(getEmptyStateInfo({}, null, {}, 1)?.title).toBe("No split selected");
   });
 
   it("names the split and day when the day is empty", () => {
     const info = getEmptyStateInfo({}, "Push", null, 3);
-    expect(info?.title).toBe("No Workout for This Day");
+    expect(info?.title).toBe("No workout for this day");
     expect(info?.text).toBe("Push has no exercises scheduled for Day 3");
   });
 
@@ -471,7 +471,7 @@ describe("getPartnerStatusText", () => {
   });
 
   it("prefers the ready flag", () => {
-    expect(getPartnerStatusText(true, null)).toBe("✅ Ready for next set");
+    expect(getPartnerStatusText(true, null)).toBe("Ready for next set");
   });
 
   it("waits when no progress has arrived", () => {
@@ -484,14 +484,14 @@ describe("getPartnerStatusText", () => {
         false,
         progress({ exerciseName: "Squat", setIndex: 2 }),
       ),
-    ).toBe("Squat · Set 3");
+    ).toBe("Squat, Set 3");
   });
 
   it("falls back to the exercise index, then to a dash", () => {
     expect(getPartnerStatusText(false, progress({ exerciseIndex: 1 }))).toBe(
-      "Ex 2 · —",
+      "Ex 2, —",
     );
-    expect(getPartnerStatusText(false, progress({}))).toBe("— · —");
+    expect(getPartnerStatusText(false, progress({}))).toBe("—, —");
   });
 });
 
@@ -563,8 +563,8 @@ describe("formatDrops", () => {
         ],
         "kg",
       ),
-    ).toBe("↘ 80kg × 6 ↘ 60kg × 5");
-    expect(formatDrops([{ weight: 10, reps: 3 }], "lbs")).toBe("↘ 22.05lbs × 3");
+    ).toBe("80kg × 6, 60kg × 5");
+    expect(formatDrops([{ weight: 10, reps: 3 }], "lbs")).toBe("22.05lbs × 3");
   });
 
   it("is empty for a straight set", () => {

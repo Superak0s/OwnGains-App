@@ -23,7 +23,7 @@ export const ANALYTICS_WIDGET_REGISTRY: Record<
 > = {
   select_exercise: {
     type: "select_exercise",
-    title: "Select Exercise / Muscle Group",
+    title: "Select exercise or muscle group",
     description:
       "Pick an exercise or a muscle group to analyze, with search and filters",
     availableSizes: ["medium"],
@@ -31,14 +31,14 @@ export const ANALYTICS_WIDGET_REGISTRY: Record<
   },
   workout_history: {
     type: "workout_history",
-    title: "Workout History",
+    title: "Workout history",
     description: "Calendar view of past sets for this exercise",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   weekly_volume: {
     type: "weekly_volume",
-    title: "Weekly Sets",
+    title: "Weekly sets",
     description:
       "Working sets this week and the 4-week average, against the 10 to 20 sets a muscle needs to grow",
     availableSizes: ["medium"],
@@ -62,7 +62,7 @@ export const ANALYTICS_WIDGET_REGISTRY: Record<
   },
   personal_records: {
     type: "personal_records",
-    title: "Personal Records",
+    title: "Personal records",
     description:
       "Heaviest set, most reps, best estimated 1RM and your best weight at each rep count",
     availableSizes: ["medium"],
@@ -70,7 +70,7 @@ export const ANALYTICS_WIDGET_REGISTRY: Record<
   },
   progress_rate: {
     type: "progress_rate",
-    title: "Progress Rate",
+    title: "Progress rate",
     description:
       "How fast your estimated 1RM is moving, in kg per week, with a stall warning",
     availableSizes: ["small", "medium"],
@@ -78,7 +78,7 @@ export const ANALYTICS_WIDGET_REGISTRY: Record<
   },
   rep_distribution: {
     type: "rep_distribution",
-    title: "Rep Range Split",
+    title: "Rep range split",
     description:
       "Share of working sets trained in the strength, hypertrophy and endurance rep ranges",
     availableSizes: ["medium"],
@@ -86,7 +86,7 @@ export const ANALYTICS_WIDGET_REGISTRY: Record<
   },
   training_frequency: {
     type: "training_frequency",
-    title: "Training Frequency",
+    title: "Training frequency",
     description:
       "Sessions per week, typical days between sessions, and days since the last one",
     availableSizes: ["medium"],
@@ -94,7 +94,7 @@ export const ANALYTICS_WIDGET_REGISTRY: Record<
   },
   set_efficiency: {
     type: "set_efficiency",
-    title: "Rest & Fatigue",
+    title: "Rest and fatigue",
     description:
       "Average rest between sets and how far reps fall from the first set to the last",
     availableSizes: ["medium"],
@@ -114,7 +114,7 @@ export const ANALYTICS_WIDGET_REGISTRY: Record<
   },
   set_data: {
     type: "set_data",
-    title: "All Set Data",
+    title: "All set data",
     description:
       "Total sets, workouts, max weight/reps, and averages for the selected exercise",
     availableSizes: ["medium"],
@@ -122,7 +122,7 @@ export const ANALYTICS_WIDGET_REGISTRY: Record<
   },
   last_workout: {
     type: "last_workout",
-    title: "Last Workout",
+    title: "Last workout",
     description: "The most recent date you trained this exercise or muscle group",
     availableSizes: ["small", "medium"],
     defaultSize: "medium",

@@ -70,10 +70,10 @@ it("splits clients into needs attention and on track, and lists sent requests", 
   await renderWithProviders(<ClientsScreen />)
 
   expect(await screen.findByText("Needs attention")).toBeTruthy()
-  expect(screen.getByText("No workouts yet · 0 of 3 this week")).toBeTruthy()
+  expect(screen.getByRole("button", { name: "nikos. No workouts yet, 0 of 3 this week. Open client" })).toBeTruthy()
   expect(screen.getByText("On track")).toBeTruthy()
   expect(screen.queryByText("Inactive")).toBeNull()
-  expect(screen.getByText("Last workout yesterday · 2 of 3 this week")).toBeTruthy()
+  expect(screen.getByRole("button", { name: "maria. Last workout yesterday, 2 of 3 this week. Open client" })).toBeTruthy()
   expect(screen.getByText("alex")).toBeTruthy()
   expect(screen.getByText("Sent 2 days ago")).toBeTruthy()
   expect(trainer.getClients).toHaveBeenCalledWith(new Date(2026, 9, 12))

@@ -59,7 +59,7 @@ export function renderSorenessWidget(
             handleCalendarDatePress(date, "soreness")
           }
           initialView='month'
-          legendText='Soreness logged · tap any day to view or add'
+          legendText='Soreness logged, tap any day to view or add'
           dotColor={tone}
         />
       );
@@ -81,7 +81,7 @@ export function renderSorenessWidget(
             const val = Number(s.intensity ?? 0);
             return (
               <Row
-                title={s.muscleGroup ?? "—"}
+                title={s.muscleGroup ?? "Unknown muscle"}
                 value={`${val}/10`}
                 dot={getSeverityColor(val, 3)}
                 last={isLast}
@@ -95,7 +95,7 @@ export function renderSorenessWidget(
     }
 
     case "soreness_log":
-      return <SorenessLogWidget onLogged={onLogged} />;
+      return <SorenessLogWidget latest={entries[0]} onLogged={onLogged} />;
     case "doms_followup":
       return <DOMSFollowUpWidget />;
     case "doms_heatmap":

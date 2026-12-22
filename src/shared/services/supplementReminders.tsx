@@ -190,7 +190,7 @@ export const scheduleTestAlarm = async (): Promise<boolean> => {
     {
       id: "supplement-test-alarm",
       channelId: ALARM_CHANNEL,
-      title: "💊 Test alarm",
+      title: "Test alarm",
       body: "Supplement alarms are working.",
     },
     new Date(Date.now() + TEST_ALARM_DELAY_SECONDS * 1000),
@@ -245,7 +245,7 @@ export const scheduleTimeReminder = async (
         {
           id: notifId,
           channelId: ALARM_CHANNEL,
-          title: `💊 Time for ${supplementName}!`,
+          title: `Time for ${supplementName}`,
           body: `It's ${reminderTime}. Don't forget your ${defaultAmount}${unit} dose!`,
         },
         nextOccurrence(hours, minutes),
@@ -264,7 +264,7 @@ export const scheduleTimeReminder = async (
     const identifier = await scheduleNotification({
       identifier: notifId,
       content: {
-        title: `💊 Time for ${supplementName}!`,
+        title: `Time for ${supplementName}`,
         body: `It's ${reminderTime}. Don't forget your ${defaultAmount}${unit} dose!`,
         data: { type: "supplement_time_reminder", supplementId, userId },
         priority: Notifications.AndroidNotificationPriority.HIGH,
@@ -352,7 +352,7 @@ export const scheduleNextDoseReminder = async (
         {
           id: nextDoseIdFor(userId, supplementId),
           channelId: ALARM_CHANNEL,
-          title: `💊 Next ${supplementName} dose`,
+          title: `Next ${supplementName} dose`,
           body: `Time for your next ${amount}${unit} dose.`,
         },
         at,
@@ -362,7 +362,7 @@ export const scheduleNextDoseReminder = async (
     return await scheduleNotification({
       identifier: nextDoseIdFor(userId, supplementId),
       content: {
-        title: `💊 Next ${supplementName} dose`,
+        title: `Next ${supplementName} dose`,
         body: `Time for your next ${amount}${unit} dose.`,
         data: { type: "supplement_dose_reminder", supplementId, userId },
         priority: Notifications.AndroidNotificationPriority.HIGH,

@@ -9,13 +9,15 @@ import {
   type AccessibilityState,
   type ViewInstance,
 } from "react-native";
+import { Icon, type IconName } from "@shared/components/Icon";
 import { Text } from "@shared/components/Text";
+import { radius, space } from "@shared/components/ui";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 
 interface SettingsRowProps {
   readonly label: string;
   readonly description?: React.ReactNode;
-  readonly icon?: string;
+  readonly icon?: IconName;
   readonly value?: string;
   readonly busy?: boolean;
   readonly disabled?: boolean;
@@ -52,7 +54,7 @@ export function SettingsRow({
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
 
-  let accessory: React.ReactNode = right;
+  let accessory: React.ReactNode;
   if (busy) accessory = <ActivityIndicator color={colors.accent} />;
   else if (toggle)
     accessory = (
@@ -65,23 +67,25 @@ export function SettingsRow({
         accessibilityLabel={toggle.label}
       />
     );
-  else if (value !== undefined)
-    accessory = <Text style={styles.value}>{value}</Text>;
-  else if (onPress && !right)
+  else {
+    const opens =
+      !!onPress && right === undefined && !destructive && busy === undefined;
     accessory = (
-      <Text style={styles.chevron} importantForAccessibility="no">
-        ›
-      </Text>
+      <>
+        {value !== undefined && <Text style={styles.value}>{value}</Text>}
+        {right}
+        {opens && <Icon name="chevronRight" color={colors.textMuted} />}
+      </>
     );
+  }
 
   const content = (
     <>
       {icon && (
-        <View style={[styles.iconBox, destructive && styles.iconBoxDanger]}>
-          <Text style={styles.icon} importantForAccessibility="no">
-            {icon}
-          </Text>
-        </View>
+        <Icon
+          name={icon}
+          color={destructive ? colors.error : colors.textSecondary}
+        />
       )}
       <View style={styles.text}>
         <Text style={[styles.label, destructive && styles.danger]}>
@@ -143,7 +147,7 @@ export function SettingsGroup({
           {title}
         </Text>
       )}
-      <View style={[styles.card, danger && styles.cardDanger]}>
+      <View style={styles.card}>
         {rows.map((row, index) => (
           <React.Fragment key={index}>
             {index > 0 && <View style={styles.divider} />}
@@ -158,28 +162,23 @@ export function SettingsGroup({
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    group: { marginBottom: 24 },
+    group: { marginBottom: space.xl },
     groupTitle: {
-      fontSize: 13,
-      fontWeight: "700",
-      letterSpacing: 0.6,
-      textTransform: "uppercase",
+      fontSize: 14,
+      fontWeight: "600",
       color: colors.textSecondary,
-      marginBottom: 8,
-      marginLeft: 4,
+      marginBottom: space.sm,
+      marginLeft: space.xs,
     },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 14,
-      paddingHorizontal: 16,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
+      borderRadius: radius.lg,
+      paddingHorizontal: space.lg,
     },
-    cardDanger: { borderColor: colors.error },
-    divider: { height: 1, backgroundColor: colors.surfaceBorder },
+    divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.separator },
     footer: {
-      fontSize: 13,
-      lineHeight: 18,
+      fontSize: 14,
+      lineHeight: 20,
       color: colors.textSecondary,
       marginTop: 8,
       marginHorizontal: 4,
@@ -192,25 +191,14 @@ const makeStyles = (colors: ThemeColors) =>
       gap: 12,
     },
     disabled: { opacity: 0.5 },
-    iconBox: {
-      width: 36,
-      height: 36,
-      borderRadius: 10,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.accentLight,
-    },
-    iconBoxDanger: { backgroundColor: colors.errorLight },
-    icon: { fontSize: 18 },
     text: { flex: 1 },
     label: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
     description: {
-      fontSize: 13,
-      lineHeight: 18,
+      fontSize: 14,
+      lineHeight: 20,
       color: colors.textSecondary,
       marginTop: 2,
     },
-    value: { fontSize: 15, fontWeight: "600", color: colors.accent },
-    chevron: { fontSize: 24, color: colors.textMuted, marginTop: -2 },
+    value: { flexShrink: 1, fontSize: 16, color: colors.textSecondary, textAlign: "right" },
     danger: { color: colors.error },
   });

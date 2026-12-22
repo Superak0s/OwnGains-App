@@ -598,7 +598,7 @@ const EMPTY_STATS: ExerciseStats = {
   totalSets: 0,
   totalWorkouts: 0,
   extremeWeight: 0,
-  extremeWeightLabel: "Max Weight",
+  extremeWeightLabel: "Max weight",
   maxReps: 0,
   avgWeight: 0,
   avgReps: 0,
@@ -620,7 +620,7 @@ export function computeExerciseStats(
     totalWorkouts: new Set(entries.map((e) => toDateString(e.date)))
       .size,
     extremeWeight: isAssisted ? Math.min(...weights) : Math.max(...weights),
-    extremeWeightLabel: isAssisted ? "Least Assistance" : "Max Weight",
+    extremeWeightLabel: isAssisted ? "Least assistance" : "Max weight",
     maxReps: Math.max(...reps),
     avgWeight: round(average(weights)),
     avgReps: round(average(reps)),

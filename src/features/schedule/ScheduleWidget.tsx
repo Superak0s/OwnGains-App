@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Switch, TouchableOpacity, View } from "react-native";
-import { Text, TextInput } from "@shared/components/Text";
+import { Figure, Text, TextInput } from "@shared/components/Text";
 import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import ModalSheet from "@shared/components/ModalSheet";
-import { Chip } from "@shared/components/ui";
+import { Button, Chip, SectionLabel, radius, space } from "@shared/components/ui";
 import TimeWheel from "@shared/components/TimeWheel";
 import UniversalCalendar from "@shared/components/UniversalCalendar";
 import { TrainerLoggedBadge } from "@shared/components/TrainerLoggedBadge";
@@ -48,8 +48,8 @@ const REMINDERS: { label: string; minutes: number | null }[] = [
   { label: "1 day", minutes: 1440 },
 ];
 const ALERT_TYPES = [
-  { alarm: false, icon: "🔔", label: "Notification", desc: "Standard alert" },
-  { alarm: true, icon: "⏰", label: "Alarm", desc: "Rings until dismissed" },
+  { alarm: false, label: "Notification", desc: "Standard alert" },
+  { alarm: true, label: "Alarm", desc: "Rings until dismissed" },
 ];
 
 interface Source {
@@ -205,52 +205,50 @@ export default function ScheduleWidget({ client: clientProp, trainerUuid }: Sche
         accessibilityState={{ disabled: cancelled }}
         accessibilityLabel={`${entry.title}, ${formatWhen(entry.startAt)}${pending ? ", pending" : ""}${cancelled ? ", cancelled" : ". Edit"}`}
       >
-        <View style={styles.entryHeader}>
-          <Text style={styles.entryWhen}>{formatWhen(entry.startAt)}</Text>
-          {pending && <Text style={styles.pendingTag}>Pending</Text>}
-          {cancelled && <Text style={styles.cancelledTag}>Cancelled</Text>}
+        <View style={styles.entryWhen}>
+          <Figure style={styles.entryTime}>{toTimeString(new Date(entry.startAt))}</Figure>
+          <Text style={styles.entryMeta}>{formatDay(new Date(entry.startAt))}</Text>
         </View>
-        <Text style={styles.entryTitle}>
-          {entry.title}
-          {entry.programDay != null ? `  ·  Day ${entry.programDay}` : ""}
-        </Text>
-        {!source.asTrainer && (
-          <TrainerLoggedBadge
-            loggedByTrainerId={entry.scheduledBy?.uuid}
-            loggedByTrainerUsername={entry.scheduledBy?.username}
-            verb='Scheduled'
-          />
-        )}
-        {pending && !source.asTrainer && (
-          <View style={styles.actions}>
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={() => void run(() => source.accept(entry.id), "Could not accept the workout.")}
-              accessibilityRole='button'
-              accessibilityLabel={`Accept ${entry.title}`}
-            >
-              <Text style={styles.primaryButtonText}>Accept</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.secondaryButton}
-              onPress={() => void run(() => source.remove(entry.id), "Could not decline the workout.")}
-              accessibilityRole='button'
-              accessibilityLabel={`Decline ${entry.title}`}
-            >
-              <Text style={styles.secondaryButtonText}>Decline</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-        {!pending && !cancelled && !source.asTrainer && isToday && entry.programDay != null && (mine || entry.scheduledBy) && (
-          <TouchableOpacity
-            style={[styles.primaryButton, styles.startButton]}
-            onPress={() => start(entry)}
-            accessibilityRole='button'
-            accessibilityLabel={`Start Day ${entry.programDay}`}
-          >
-            <Text style={styles.primaryButtonText}>Start</Text>
-          </TouchableOpacity>
-        )}
+        <View style={styles.entryMain}>
+          <Text style={styles.entryTitle}>{entry.title}</Text>
+          {entry.programDay != null && <Text style={styles.entryMeta}>{`Day ${entry.programDay}`}</Text>}
+          {pending && <Text style={styles.pendingText}>Pending</Text>}
+          {cancelled && <Text style={styles.cancelledText}>Cancelled</Text>}
+          {!source.asTrainer && (
+            <TrainerLoggedBadge
+              loggedByTrainerId={entry.scheduledBy?.uuid}
+              loggedByTrainerUsername={entry.scheduledBy?.username}
+              verb='Scheduled'
+            />
+          )}
+          {pending && !source.asTrainer && (
+            <View style={styles.actions}>
+              <Button
+                label='Accept'
+                variant='quiet'
+                size='sm'
+                onPress={() => void run(() => source.accept(entry.id), "Could not accept the workout.")}
+                accessibilityLabel={`Accept ${entry.title}`}
+              />
+              <Button
+                label='Decline'
+                variant='danger'
+                size='sm'
+                onPress={() => void run(() => source.remove(entry.id), "Could not decline the workout.")}
+                accessibilityLabel={`Decline ${entry.title}`}
+              />
+            </View>
+          )}
+          {!pending && !cancelled && !source.asTrainer && isToday && entry.programDay != null && (mine || entry.scheduledBy) && (
+            <Button
+              label='Start'
+              size='sm'
+              style={styles.startButton}
+              onPress={() => start(entry)}
+              accessibilityLabel={`Start Day ${entry.programDay}`}
+            />
+          )}
+        </View>
       </TouchableOpacity>
     );
   };
@@ -275,17 +273,13 @@ export default function ScheduleWidget({ client: clientProp, trainerUuid }: Sche
       )}
       <View style={styles.actions}>
         {canAdd && (
-          <TouchableOpacity
-            style={styles.primaryButton}
+          <Button
+            label={source.asTrainer ? "Suggest workout" : "Schedule"}
+            variant='quiet'
             onPress={() => setForm({ editing: null, date: nextHour() })}
-            accessibilityRole='button'
-          >
-            <Text style={styles.primaryButtonText}>{source.asTrainer ? "Suggest workout" : "Schedule"}</Text>
-          </TouchableOpacity>
+          />
         )}
-        <TouchableOpacity style={styles.secondaryButton} onPress={() => setCalendarOpen(true)} accessibilityRole='button'>
-          <Text style={styles.secondaryButtonText}>Calendar</Text>
-        </TouchableOpacity>
+        <Button label='Calendar' variant='quiet' onPress={() => setCalendarOpen(true)} />
       </View>
 
       <ModalSheet
@@ -309,13 +303,12 @@ export default function ScheduleWidget({ client: clientProp, trainerUuid }: Sche
         <Text style={styles.dayHeading}>{formatDay(selectedDay)}</Text>
         {dayEntries.length === 0 ? <Text style={styles.muted}>Nothing planned.</Text> : dayEntries.map(renderEntry)}
         {canAdd && !selectedIsPast && (
-          <TouchableOpacity
-            style={[styles.primaryButton, styles.startButton]}
+          <Button
+            label={source.asTrainer ? "Suggest on this day" : "Schedule on this day"}
+            full
+            style={styles.dayAction}
             onPress={() => setForm({ editing: null, date: notInPast(atHourOf(selectedDay), Date.now()) })}
-            accessibilityRole='button'
-          >
-            <Text style={styles.primaryButtonText}>{source.asTrainer ? "Suggest on this day" : "Schedule on this day"}</Text>
-          </TouchableOpacity>
+          />
         )}
       </ModalSheet>
 
@@ -503,7 +496,9 @@ function ScheduleForm({
       scrollable
       fullHeight
     >
-      <Text style={styles.label}>Name</Text>
+      <View style={styles.label}>
+        <SectionLabel>Name</SectionLabel>
+      </View>
       <TextInput
         style={styles.input}
         value={title}
@@ -515,7 +510,9 @@ function ScheduleForm({
         accessibilityLabel='Workout name'
       />
 
-      <Text style={styles.label}>When</Text>
+      <View style={styles.label}>
+        <SectionLabel>When</SectionLabel>
+      </View>
       <TouchableOpacity
           style={[styles.whenButton, inPast && styles.whenButtonError]}
           onPress={openDate}
@@ -523,7 +520,7 @@ function ScheduleForm({
           accessibilityRole="button"
           accessibilityLabel={`Date, ${formatDay(when)}. Change`}
         >
-          <Text style={styles.whenCaption}>📅 Date</Text>
+          <Text style={styles.whenCaption}>Date</Text>
           <Text style={styles.whenValue}>{formatDay(when)}</Text>
         </TouchableOpacity>
       <View style={styles.whenWheel}>
@@ -537,7 +534,9 @@ function ScheduleForm({
 
       {days.length > 0 && (
         <>
-          <Text style={styles.label}>Program day</Text>
+          <View style={styles.label}>
+            <SectionLabel>Program day</SectionLabel>
+          </View>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -546,7 +545,7 @@ function ScheduleForm({
             {chip("None", programDay == null, () => setProgramDay(null), "No program day")}
             {days.map((d) =>
               chip(
-                d.dayTitle ? `Day ${d.dayNumber} · ${d.dayTitle}` : `Day ${d.dayNumber}`,
+                d.dayTitle ? `Day ${d.dayNumber}, ${d.dayTitle}` : `Day ${d.dayNumber}`,
                 programDay === d.dayNumber,
                 () => setProgramDay(d.dayNumber),
               ),
@@ -555,7 +554,9 @@ function ScheduleForm({
         </>
       )}
 
-      <Text style={styles.label}>Duration</Text>
+      <View style={styles.label}>
+        <SectionLabel>Duration</SectionLabel>
+      </View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -564,7 +565,9 @@ function ScheduleForm({
         {DURATIONS.map((m) => chip(`${m} min`, durationMin === m, () => setDurationMin(m)))}
       </ScrollView>
 
-      <Text style={styles.label}>Reminder</Text>
+      <View style={styles.label}>
+        <SectionLabel>Reminder</SectionLabel>
+      </View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -614,7 +617,9 @@ function ScheduleForm({
 
       {alarmsAvailable && reminderMinutes != null && (
         <>
-          <Text style={styles.label}>Notification type</Text>
+          <View style={styles.label}>
+            <SectionLabel>Notification type</SectionLabel>
+          </View>
           <View style={styles.typeRow}>
             {ALERT_TYPES.map((t) => {
               const selected = alarm === t.alarm;
@@ -631,7 +636,6 @@ function ScheduleForm({
                   accessibilityState={{ selected }}
                   accessibilityLabel={`${t.label}, ${t.desc}`}
                 >
-                  <Text style={styles.typeIcon}>{t.icon}</Text>
                   <Text
                     style={[
                       styles.typeLabel,
@@ -660,7 +664,7 @@ function ScheduleForm({
 
       {editing && !readOnly && (
         <TouchableOpacity
-          style={[styles.secondaryButton, styles.removeButton]}
+          style={styles.removeButton}
           onPress={() =>
             alert(
               removeLabel === "Cancel" ? "Cancel this workout?" : `${removeLabel}?`,
@@ -684,132 +688,79 @@ function ScheduleForm({
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    muted: { fontSize: 12, color: colors.textMuted, marginTop: 6, lineHeight: 17 },
+    muted: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
     entry: {
-      marginTop: 8,
-      padding: 12,
-      borderRadius: 12,
-      backgroundColor: colors.background,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
+      flexDirection: "row",
+      gap: space.lg,
+      paddingVertical: space.md,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
-    entryHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-    entryWhen: { fontSize: 13, fontWeight: "700", color: colors.accent },
-    entryTitle: { fontSize: 15, fontWeight: "600", color: colors.textPrimary, marginTop: 2 },
-    pendingTag: {
-      fontSize: 12,
-      fontWeight: "700",
-      color: colors.warning,
-      backgroundColor: colors.warningLight,
-      paddingHorizontal: 8,
-      paddingVertical: 2,
-      borderRadius: 10,
-      overflow: "hidden",
-    },
-    cancelledTag: {
-      fontSize: 12,
-      fontWeight: "700",
-      color: colors.error,
-      backgroundColor: colors.errorLight,
-      paddingHorizontal: 8,
-      paddingVertical: 2,
-      borderRadius: 10,
-      overflow: "hidden",
-    },
-    actions: { flexDirection: "row", gap: 8, marginTop: 10 },
-    primaryButton: {
-      flex: 1,
-      alignItems: "center",
-      paddingVertical: 10,
-      borderRadius: 10,
-      backgroundColor: colors.accent,
-    },
-    primaryButtonText: { color: colors.textOnAccent, fontWeight: "700", fontSize: 14 },
-    secondaryButton: {
-      flex: 1,
-      alignItems: "center",
-      paddingVertical: 10,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-    },
-    secondaryButtonText: { color: colors.textPrimary, fontWeight: "600", fontSize: 14 },
-    startButton: { marginTop: 10, flex: 0 },
-    dayHeading: { fontSize: 15, fontWeight: "700", color: colors.textPrimary, marginTop: 16 },
-    label: {
-      fontSize: 12,
-      fontWeight: "700",
-      color: colors.textSecondary,
-      textTransform: "uppercase",
-      letterSpacing: 0.6,
-      marginTop: 20,
-      marginBottom: 8,
-    },
-    whenWheel: { marginTop: 10 },
+    entryWhen: { width: 88 },
+    entryMain: { flex: 1 },
+    entryTime: { fontSize: 20, color: colors.textPrimary },
+    entryMeta: { fontSize: 14, color: colors.textMuted },
+    entryTitle: { fontSize: 16, fontWeight: "600", lineHeight: 24, color: colors.textPrimary },
+    pendingText: { fontSize: 14, fontWeight: "600", color: colors.warning },
+    cancelledText: { fontSize: 14, fontWeight: "600", color: colors.error },
+    actions: { flexDirection: "row", flexWrap: "wrap", gap: space.md, marginTop: space.md },
+    startButton: { marginTop: space.md },
+    dayAction: { marginTop: space.lg },
+    dayHeading: { fontSize: 16, fontWeight: "700", color: colors.textPrimary, marginTop: space.lg },
+    label: { marginTop: space.xl },
+    whenWheel: { marginTop: space.md },
     whenButton: {
-      paddingVertical: 12,
-      paddingHorizontal: 14,
-      borderRadius: 14,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      minHeight: 48,
+      paddingHorizontal: space.md,
+      borderRadius: radius.md,
       backgroundColor: colors.inputBackground,
       borderWidth: 1,
       borderColor: colors.inputBorder,
     },
     whenButtonError: { borderColor: colors.error },
-    whenCaption: { fontSize: 12, fontWeight: "600", color: colors.textMuted },
-    whenValue: {
-      fontSize: 20,
-      fontWeight: "700",
-      color: colors.textPrimary,
-      marginTop: 4,
-      fontVariant: ["tabular-nums"],
-    },
-    whenMeta: { fontSize: 12, color: colors.textMuted, marginTop: 6 },
+    whenCaption: { fontSize: 16, color: colors.textMuted },
+    whenValue: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
+    whenMeta: { fontSize: 14, color: colors.textMuted, marginTop: space.sm },
     whenMetaError: { color: colors.error, fontWeight: "600" },
     customRow: {
       flexDirection: "row",
+      flexWrap: "wrap",
       alignItems: "center",
-      gap: 8,
-      marginTop: 10,
+      gap: space.sm,
+      marginTop: space.md,
     },
     customInput: { width: 64, textAlign: "center" },
     inputError: { borderColor: colors.error },
-    customSuffix: { fontSize: 13, color: colors.textSecondary },
-    typeRow: { flexDirection: "row", gap: 12 },
+    customSuffix: { fontSize: 14, color: colors.textSecondary },
+    typeRow: { flexDirection: "row", gap: space.sm },
     typeOption: {
       flex: 1,
-      backgroundColor: colors.inputBackground,
-      borderRadius: 12,
-      padding: 14,
-      alignItems: "center",
-      borderWidth: 2,
+      borderRadius: radius.md,
+      padding: space.md,
+      borderWidth: 1,
       borderColor: colors.inputBorder,
     },
-    typeOptionActive: {
-      backgroundColor: colors.infoLight,
-      borderColor: colors.accent,
-    },
-    typeIcon: { fontSize: 28, marginBottom: 6 },
-    typeLabel: {
-      fontSize: 14,
-      fontWeight: "700",
-      color: colors.textSecondary,
-      marginBottom: 3,
-    },
+    typeOptionActive: { backgroundColor: colors.accentLight, borderColor: "transparent" },
+    typeLabel: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
     typeLabelActive: { color: colors.accent },
-    typeDesc: { fontSize: 11, color: colors.textMuted, textAlign: "center" },
+    typeDesc: { fontSize: 14, color: colors.textMuted },
     input: {
+      minHeight: 44,
       borderWidth: 1,
       borderColor: colors.inputBorder,
       backgroundColor: colors.inputBackground,
       color: colors.textPrimary,
-      borderRadius: 10,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-      fontSize: 15,
+      borderRadius: radius.md,
+      paddingHorizontal: space.md,
+      paddingVertical: space.sm,
+      fontSize: 16,
     },
-    chips: { flexDirection: "row", gap: 8 },
-    switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 16 },
-    switchLabel: { fontSize: 15, color: colors.textPrimary },
-    removeButton: { marginTop: 20, borderColor: colors.error, flex: 0 },
-    removeText: { color: colors.error, fontWeight: "700", fontSize: 14 },
+    chips: { flexDirection: "row", gap: space.sm },
+    switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: space.lg },
+    switchLabel: { fontSize: 16, color: colors.textPrimary },
+    removeButton: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: space.lg },
+    removeText: { color: colors.error, fontWeight: "600", fontSize: 16 },
   });

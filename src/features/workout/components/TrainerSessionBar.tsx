@@ -8,6 +8,7 @@ import { visibleDaysForSplit } from "@utils/programDays";
 import { dayLabel } from "@utils/dayCarryOver";
 import ModalSheet from "@shared/components/ModalSheet";
 import { useAlert } from "@shared/components/CustomAlert";
+import { Icon } from "@shared/components/Icon";
 import { makeTrainerBannerStyles } from "./TrainerBanner";
 
 interface TrainerSessionBarProps {
@@ -92,7 +93,7 @@ export function TrainerSessionBar({
         numberOfLines={1}
         accessibilityLabel={`Logging for ${username}`}
       >
-        🧑‍🏫 Logging for <Text style={banner.name}>{username}</Text>
+        Logging for <Text style={banner.name}>{username}</Text>
       </Text>
       {days.length > 0 && (
         <TouchableOpacity
@@ -106,23 +107,24 @@ export function TrainerSessionBar({
           }
           accessibilityState={{ disabled: dayLocked }}
         >
-          <Text style={styles.dayBtnText}>{dayLabel(displayDay)} ▾</Text>
+          <Text style={styles.dayBtnText}>{dayLabel(displayDay)}</Text>
+          <Icon name="chevronDown" size={16} color={colors.textMuted} />
         </TouchableOpacity>
       )}
       <TouchableOpacity
-        style={styles.stopBtn}
+        style={banner.stopButton}
         onPress={stop}
         accessibilityRole='button'
         accessibilityLabel='Stop trainer session'
       >
-        <Text style={styles.stopBtnText}>Stop</Text>
+        <Text style={[banner.name, { color: colors.error }]}>Stop</Text>
       </TouchableOpacity>
       {AlertComponent}
 
       <ModalSheet
         visible={showDays}
         onClose={() => setShowDays(false)}
-        title={`${username}'s Workout Day`}
+        title={`${username}'s workout day`}
         showCancelButton={false}
         showConfirmButton={false}
         scrollable
@@ -133,7 +135,7 @@ export function TrainerSessionBar({
           return (
             <TouchableOpacity
               key={day.dayNumber}
-              style={[styles.dayRow, current && styles.dayRowCurrent]}
+              style={styles.dayRow}
               accessibilityRole='button'
               accessibilityLabel={`Day ${displayNumber}${locked ? ", already done this week" : ""}`}
               accessibilityState={{ selected: current }}
@@ -142,8 +144,8 @@ export function TrainerSessionBar({
                 setShowDays(false);
               }}
             >
-              <Text style={styles.dayRowTitle}>
-                {`Day ${displayNumber}${locked ? " ✓ done" : ""}`}
+              <Text style={[styles.dayRowTitle, current && styles.dayRowCurrent]}>
+                {`Day ${displayNumber}${locked ? ", done" : ""}`}
               </Text>
               <Text style={styles.dayRowMuscles} numberOfLines={1}>
                 {(day.primaryMuscles ?? []).join(", ")}
@@ -158,45 +160,31 @@ export function TrainerSessionBar({
 
 const makeStopStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    stopBtn: {
-      backgroundColor: colors.errorLight,
-      paddingHorizontal: 12,
-      paddingVertical: 7,
-      minHeight: 48,
-      justifyContent: "center",
-      borderRadius: 10,
-    },
-    stopBtnText: { color: colors.error, fontSize: 13, fontWeight: "600" },
     dayBtn: {
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      paddingHorizontal: 12,
-      paddingVertical: 7,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
       minHeight: 48,
-      justifyContent: "center",
-      borderRadius: 10,
+      paddingHorizontal: 8,
     },
     dayBtnDisabled: { opacity: 0.45 },
     dayBtnText: {
       color: colors.textPrimary,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: "600",
     },
     dayRow: {
-      paddingVertical: 14,
-      paddingHorizontal: 16,
-      borderRadius: 12,
-      marginBottom: 8,
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
+      minHeight: 48,
+      justifyContent: "center",
+      paddingVertical: 12,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
-    dayRowCurrent: { borderColor: colors.accent },
     dayRowTitle: {
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: "600",
       color: colors.textPrimary,
     },
-    dayRowMuscles: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
+    dayRowCurrent: { color: colors.accent },
+    dayRowMuscles: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
   });

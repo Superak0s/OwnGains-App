@@ -8,6 +8,8 @@ import {
   type ScrollViewInstance,
 } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { space, type } from "@shared/components/ui";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import { useAlert } from "@shared/components/CustomAlert";
@@ -68,13 +70,14 @@ export default function LegalScreen({
           accessibilityRole='button'
           accessibilityLabel='Go back'
         >
-          <Text style={styles.backButtonText}>← Back</Text>
+          <Icon name='chevronLeft' color={colors.accent} />
+          <Text style={styles.backButtonText}>Back</Text>
         </TouchableOpacity>
+      </View>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
         <Text style={styles.title} accessibilityRole='header'>
           {title}
         </Text>
-      </View>
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.content}>
         <Text style={styles.updated}>Last updated: {updated}</Text>
         <View style={styles.index}>
           <Text style={styles.indexTitle}>Contents</Text>
@@ -129,50 +132,31 @@ export default function LegalScreen({
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-    header: {
-      flexDirection: "row",
-      alignItems: "center",
-      paddingHorizontal: 24,
-      paddingVertical: 8,
-    },
+    header: { paddingHorizontal: space.lg },
     backButton: {
       minHeight: 44,
-      justifyContent: "center",
-      paddingRight: 12,
+      flexDirection: "row",
+      alignItems: "center",
+      alignSelf: "flex-start",
+      gap: space.xs,
+      paddingRight: space.md,
     },
-    backButtonText: { color: colors.accent, fontSize: 16, fontWeight: "600" },
-    title: { flex: 1, fontSize: 20, fontWeight: "700", color: colors.textPrimary },
-    content: { paddingHorizontal: 24, paddingBottom: 40 },
-    updated: { fontSize: 12, color: colors.textMuted, marginBottom: 20 },
-    index: { marginBottom: 24 },
-    indexTitle: {
-      fontSize: 14,
-      fontWeight: "700",
-      color: colors.textPrimary,
-      marginBottom: 4,
-    },
+    backButtonText: { ...type.body, color: colors.accent, fontWeight: "600" },
+    content: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.xl * 2 },
+    title: { ...type.title, color: colors.textPrimary },
+    updated: { ...type.small, color: colors.textMuted, marginTop: space.xs, marginBottom: space.xl },
+    index: { marginBottom: space.xl },
+    indexTitle: { ...type.label, color: colors.textSecondary },
     indexLink: { minHeight: 44, justifyContent: "center" },
-    indexLinkText: { fontSize: 14, color: colors.accent, fontWeight: "600" },
-    section: { marginBottom: 20 },
-    sectionTitle: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.textPrimary,
-      marginBottom: 6,
-    },
+    indexLinkText: { ...type.body, color: colors.accent },
+    section: { marginBottom: space.xl },
+    sectionTitle: { ...type.heading, color: colors.textPrimary, marginBottom: space.sm },
     sectionBody: {
-      fontSize: 15,
-      color: colors.textSecondary,
-      lineHeight: 22,
-      marginBottom: 10,
+      ...type.body,
+      color: colors.textPrimary,
+      lineHeight: 24,
+      marginBottom: space.md,
     },
-    emailButton: {
-      minHeight: 44,
-      justifyContent: "center",
-    },
-    emailText: {
-      fontSize: 14,
-      color: colors.accent,
-      fontWeight: "600",
-    },
+    emailButton: { minHeight: 44, justifyContent: "center" },
+    emailText: { ...type.body, color: colors.accent, fontWeight: "600" },
   });

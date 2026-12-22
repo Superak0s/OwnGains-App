@@ -6,6 +6,7 @@ import {
   AppState,
 } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
 import { useTheme } from "../context/ThemeContext";
 import { startOfToday, toDateString } from "@utils/format";
 import type { ThemeColors } from "@shared/context/ThemeContext"
@@ -259,7 +260,7 @@ export default function UniversalCalendar({
           accessibilityRole='button'
           accessibilityLabel={`Previous ${view}`}
         >
-          <Text style={styles.navBtnText}>‹</Text>
+          <Icon name="chevronLeft" size={18} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -281,7 +282,7 @@ export default function UniversalCalendar({
           accessibilityRole='button'
           accessibilityLabel={`Next ${view}`}
         >
-          <Text style={styles.navBtnText}>›</Text>
+          <Icon name="chevronRight" size={18} />
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -339,7 +340,7 @@ const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: 14,
       padding: 12,
       marginBottom: 15,
     },
@@ -348,19 +349,15 @@ const makeStyles = (colors: ThemeColors) =>
       width: 32,
       height: 32,
       borderRadius: 16,
-      backgroundColor: colors.separator,
       alignItems: "center",
       justifyContent: "center",
     },
-    navBtnText: { fontSize: 22, color: colors.textSecondary, lineHeight: 26 },
     headerLabelBtn: { flex: 1, alignItems: "center" },
-    headerLabel: { fontSize: 15, fontWeight: "700", color: colors.textPrimary },
-    todayLink: { fontSize: 11, color: colors.accent, marginTop: 1 },
+    headerLabel: { fontSize: 16, fontWeight: "700", color: colors.textPrimary },
+    todayLink: { fontSize: 12, color: colors.accent, marginTop: 1 },
     viewToggle: {
       paddingHorizontal: 10,
       paddingVertical: 5,
-      borderRadius: 8,
-      backgroundColor: colors.accentLight,
       marginLeft: 6,
     },
     viewToggleText: { fontSize: 12, color: colors.accent, fontWeight: "600" },
@@ -372,13 +369,13 @@ const makeStyles = (colors: ThemeColors) =>
       borderRadius: 10,
       marginHorizontal: 1,
     },
-    dayName: { fontSize: 11, color: colors.textMuted, marginBottom: 3 },
+    dayName: { fontSize: 12, color: colors.textMuted, marginBottom: 3 },
     dayNumber: { fontSize: 16, fontWeight: "700", color: colors.textPrimary },
     monthHeader: { flexDirection: "row", marginBottom: 2 },
     monthHeaderCell: {
       flex: 1,
       textAlign: "center",
-      fontSize: 11,
+      fontSize: 12,
       color: colors.textMuted,
       fontWeight: "600",
       paddingVertical: 2,
@@ -394,7 +391,7 @@ const makeStyles = (colors: ThemeColors) =>
       marginHorizontal: 0.5,
     },
     monthDayNumber: {
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: "600",
       color: colors.textPrimary,
     },
@@ -412,5 +409,5 @@ const makeStyles = (colors: ThemeColors) =>
     },
     legend: { flexDirection: "row", alignItems: "center", gap: 6 },
     legendDot: { width: 8, height: 8, borderRadius: 4 },
-    legendText: { fontSize: 11, color: colors.textMuted },
+    legendText: { fontSize: 12, color: colors.textMuted },
   });

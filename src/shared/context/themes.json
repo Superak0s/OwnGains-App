@@ -1,75 +1,75 @@
 [
   {
     "id": "light",
-    "name": "☀️ Light",
+    "name": "Light",
     "description": "Clean white theme",
     "colors": {
-      "background": "#f8fafc",
+      "background": "#e9edec",
       "surface": "#ffffff",
       "surfaceElevated": "#ffffff",
-      "surfaceBorder": "#c3cedc",
-      "textPrimary": "#0f172a",
-      "textSecondary": "#475569",
-      "textMuted": "#64748b",
+      "surfaceBorder": "#c5cecc",
+      "textPrimary": "#14201f",
+      "textSecondary": "#41504e",
+      "textMuted": "#586664",
       "textOnAccent": "#ffffff",
-      "accent": "#1d4ed8",
-      "accentLight": "#1d4ed81f",
-      "accentDark": "#1e40af",
-      "success": "#047857",
-      "successLight": "#d1fae5",
-      "error": "#b91c1c",
-      "errorLight": "#fee2e2",
-      "warning": "#b45309",
-      "warningLight": "#fef3c7",
-      "info": "#1d4ed8",
-      "infoLight": "#dbeafe",
-      "separator": "#e2e8f0",
+      "accent": "#12525b",
+      "accentLight": "#12525b1a",
+      "accentDark": "#0b3b42",
+      "success": "#35691a",
+      "successLight": "#e3efd8",
+      "error": "#b3261e",
+      "errorLight": "#fbe3e0",
+      "warning": "#8f5600",
+      "warningLight": "#fbeccb",
+      "info": "#2a5c9a",
+      "infoLight": "#dee9f6",
+      "separator": "#d3dbd9",
       "shadow": "#000000",
-      "overlay": "rgba(15,23,42,0.5)",
+      "overlay": "rgba(16,22,21,0.55)",
       "inputBackground": "#ffffff",
-      "inputBorder": "#c3cedc",
-      "badgeBackground": "#f1f5f9",
-      "chartColor": "#1d4ed8",
-      "chartColorDark": "#1e40af"
+      "inputBorder": "#c5cecc",
+      "badgeBackground": "#dfe6e4",
+      "chartColor": "#12525b",
+      "chartColorDark": "#12525b"
     }
   },
   {
     "id": "dark",
-    "name": "🌙 Dark",
+    "name": "Dark",
     "description": "Easy on the eyes at night",
     "colors": {
-      "background": "#020617",
-      "surface": "#0b1020",
-      "surfaceElevated": "#1e1b4b",
-      "surfaceBorder": "#312e81",
-      "textPrimary": "#ede9fe",
-      "textSecondary": "#c4b5fd",
-      "textMuted": "#9f94d6",
-      "textOnAccent": "#020617",
-      "accent": "#a78bfa",
-      "accentLight": "#a78bfa26",
-      "accentDark": "#7c5ce0",
-      "success": "#9ece6a",
-      "successLight": "#0b1f17",
-      "error": "#f7768e",
-      "errorLight": "#260d18",
-      "warning": "#e0af68",
-      "warningLight": "#1f1a0e",
-      "info": "#7dcfff",
-      "infoLight": "#0a1b2a",
-      "separator": "#1a1f38",
+      "background": "#101615",
+      "surface": "#1a2221",
+      "surfaceElevated": "#232d2c",
+      "surfaceBorder": "#3f4d4b",
+      "textPrimary": "#eef3f1",
+      "textSecondary": "#b9c6c3",
+      "textMuted": "#8fa09d",
+      "textOnAccent": "#08201f",
+      "accent": "#7ac7c4",
+      "accentLight": "#7ac7c426",
+      "accentDark": "#4fa3a1",
+      "success": "#9ccc6c",
+      "successLight": "#1f2d17",
+      "error": "#ff8a7a",
+      "errorLight": "#3a1c19",
+      "warning": "#e8b44c",
+      "warningLight": "#332811",
+      "info": "#8fbcf0",
+      "infoLight": "#182838",
+      "separator": "#2a3533",
       "shadow": "#000000",
-      "overlay": "rgba(2,6,23,0.7)",
-      "inputBackground": "#111633",
-      "inputBorder": "#312e81",
-      "badgeBackground": "#312e81",
-      "chartColor": "#312e81",
-      "chartColorDark": "#1e1b4b"
+      "overlay": "rgba(0,0,0,0.65)",
+      "inputBackground": "#141b1a",
+      "inputBorder": "#3f4d4b",
+      "badgeBackground": "#2a3533",
+      "chartColor": "#1d4447",
+      "chartColorDark": "#1d4447"
     }
   },
   {
     "id": "yellow",
-    "name": "🟡 Yellow",
+    "name": "Yellow",
     "description": "Bright and cheerful",
     "colors": {
       "background": "#fbf0cb",
@@ -98,12 +98,12 @@
       "inputBorder": "#d6c187",
       "badgeBackground": "#f1e2b4",
       "chartColor": "#a16207",
-      "chartColorDark": "#713f12"
+      "chartColorDark": "#a16207"
     }
   },
   {
     "id": "red",
-    "name": "🔴 Red",
+    "name": "Red",
     "description": "Bold and energetic",
     "colors": {
       "background": "#fbe9e9",
@@ -132,12 +132,12 @@
       "inputBorder": "#e2b4b4",
       "badgeBackground": "#f5d9d9",
       "chartColor": "#b91c1c",
-      "chartColorDark": "#7f1d1d"
+      "chartColorDark": "#b91c1c"
     }
   },
   {
     "id": "green",
-    "name": "🟢 Green",
+    "name": "Green",
     "description": "Natural and calming",
     "colors": {
       "background": "#e6f4e9",
@@ -166,12 +166,12 @@
       "inputBorder": "#a5cdae",
       "badgeBackground": "#d8ecdd",
       "chartColor": "#15803d",
-      "chartColorDark": "#14532d"
+      "chartColorDark": "#15803d"
     }
   },
   {
     "id": "blue",
-    "name": "🔵 Blue",
+    "name": "Blue",
     "description": "Calm and trustworthy",
     "colors": {
       "background": "#e6eefa",
@@ -200,12 +200,12 @@
       "inputBorder": "#a5c0e4",
       "badgeBackground": "#d7e5f8",
       "chartColor": "#1d4ed8",
-      "chartColorDark": "#1e3a8a"
+      "chartColorDark": "#1d4ed8"
     }
   },
   {
     "id": "pink",
-    "name": "🎀 Pink",
+    "name": "Pink",
     "description": "Playful",
     "colors": {
       "background": "#fbeaf3",
@@ -234,7 +234,7 @@
       "inputBorder": "#e9b2d0",
       "badgeBackground": "#f6dbeb",
       "chartColor": "#be185d",
-      "chartColorDark": "#831843"
+      "chartColorDark": "#be185d"
     }
   }
 ]

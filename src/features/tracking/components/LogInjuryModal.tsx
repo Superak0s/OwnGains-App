@@ -156,14 +156,14 @@ export const LogInjuryModal: React.FC<LogInjuryModalProps> = ({
             styles={{
               container: local.grid,
               button: {
-                width: 36,
-                height: 36,
+                width: 44,
+                height: 44,
                 borderRadius: radius.sm,
                 borderWidth: 1,
                 justifyContent: "center",
                 alignItems: "center",
               },
-              buttonText: { fontSize: 13, fontWeight: "600" },
+              buttonText: { fontSize: 16, fontWeight: "600" },
             }}
           />
         </View>

@@ -6,7 +6,6 @@ import React, {
   useMemo,
 } from "react";
 import ScreenTitle from "@shared/components/ScreenTitle";
-import { LinearGradient } from "expo-linear-gradient";
 import {
   View,
   StyleSheet,
@@ -17,7 +16,9 @@ import {
   Linking,
   BackHandler,
 } from "react-native";
-import { Text, TextInput } from "@shared/components/Text";
+import { Icon, type IconName } from "@shared/components/Icon";
+import { Figure, Text, TextInput } from "@shared/components/Text";
+import { IconButton, radius, space } from "@shared/components/ui";
 import { Image } from "expo-image";
 import Constants from "expo-constants";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -246,7 +247,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { userFacingError } from "@shared/services/apiError";
 import { SCREEN_PADDING } from "@shared/layout";
 
-export type SettingsStyles = ReturnType<typeof makeStyles>;
+type SettingsStyles = ReturnType<typeof makeStyles>;
 
 const NO_LOCAL_PROGRESS_HINT = "No local progress on this device";
 
@@ -285,22 +286,18 @@ function UndertrainedExample({
         </Text>
       )}
       {(mode === "banner" || mode === "both") && (
-        <View style={styles.exampleCard}>
+        <View>
           <Text style={styles.exampleCardTitle}>
-            💪 Chest is behind this week. Try:
+            Chest is behind this week. Try:
           </Text>
-          <View style={styles.exampleChip}>
-            <Text style={styles.exampleChipText}>Incline Dumbbell Press</Text>
-          </View>
+          <Text style={styles.exampleChipText}>Incline Dumbbell Press</Text>
         </View>
       )}
       {(mode === "per_exercise" || mode === "both") && (
-        <View style={styles.exampleCard}>
-          <View style={styles.exampleBadge}>
-            <Text style={styles.exampleBadgeText}>
-              💪 Priority: Chest is behind this week
-            </Text>
-          </View>
+        <View>
+          <Text style={styles.exampleBadgeText}>
+            Priority: Chest is behind this week
+          </Text>
           <Text style={styles.exampleCardTitle}>Bench Press</Text>
           <Text style={styles.exampleCardSubtitle}>
             Moved to the top of today’s list
@@ -312,13 +309,13 @@ function UndertrainedExample({
 }
 
 const SUPPORT_COPY = KOFI_URL
-  ? { role: "link", label: "Support development on Ko-fi", cta: "Ko-fi ↗" } as const
+  ? { role: "link", label: "Support development on Ko-fi", cta: "Ko-fi" } as const
   : { role: "button", label: "Support development with a tip", cta: "Tip" } as const;
 
 const PROFILE_COPY = {
   section: "Profile",
   editLabel: "Edit this device profile",
-  row: "This Device Profile",
+  row: "This device profile",
 };
 const plural = (n: number, word: string): string =>
   `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -346,7 +343,7 @@ const ACCOUNT_COPY = {
 };
 
 export default function SettingsScreen(): React.JSX.Element {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { user, logout, updateProfile, refreshUser, unlinkGoogle } = useAuth();
   // Server-granted, so offline profiles are never admin.
@@ -628,7 +625,7 @@ export default function SettingsScreen(): React.JSX.Element {
           : "");
       const hasErrors = result.errors.length > 0;
       alert(
-        hasErrors ? "Import Completed with Issues" : "Import Successful",
+        hasErrors ? "Import completed with issues" : "Import successful",
         hasErrors
           ? `${summary}\n\n${result.errors.slice(0, 3).join("\n")}`
           : summary,
@@ -644,7 +641,7 @@ export default function SettingsScreen(): React.JSX.Element {
       console.error("Error importing CSV:", error);
       if (!isMountedRef.current) return;
       alert(
-        "Import Failed",
+        "Import failed",
         userFacingError(error, "Failed to import the CSV file."),
         [{ text: "OK" }],
         "error",
@@ -657,7 +654,7 @@ export default function SettingsScreen(): React.JSX.Element {
     async (csvText: string): Promise<void> => {
       if (!selectedSplit) {
         alert(
-          "No Split Selected",
+          "No split selected",
           "Select a split before importing workout history.",
           [{ text: "OK" }],
           "error",
@@ -741,7 +738,7 @@ export default function SettingsScreen(): React.JSX.Element {
       ].filter(Boolean);
       const extrasNote = extras.length ? `, plus ${extras.join(" and ")}` : "";
       alert(
-        "Demo Data Added",
+        "Demo data added",
         `${sessions} sessions and ${sets} sets spread over the last five weeks${extrasNote}. Pull to refresh a screen to see them.`,
         [{ text: "OK" }],
         "success",
@@ -749,7 +746,7 @@ export default function SettingsScreen(): React.JSX.Element {
     } catch (error) {
       console.error("Demo fill failed:", error);
       alert(
-        "Couldn't Add Demo Data",
+        "Couldn't add demo data",
         userFacingError(error, "The demo data could not be added. Try again."),
         [{ text: "OK" }],
         "error",
@@ -761,7 +758,7 @@ export default function SettingsScreen(): React.JSX.Element {
 
   const handleFillDemoData = () => {
     alert(
-      "Fill Demo Data?",
+      "Fill demo data?",
       workoutData?.days?.length
         ? "Adds about five weeks of generated sessions to your current program, plus demo friends and messages, scheduled workouts, tracking and supplement entries, so every screen has something to show. Earlier demo data is replaced."
         : "Creates a sample program and adds about five weeks of generated sessions to it, plus demo friends and messages, scheduled workouts, tracking and supplement entries.",
@@ -796,7 +793,7 @@ export default function SettingsScreen(): React.JSX.Element {
         lines.push("", "The event was queued but did not reach GlitchTip. Check connectivity.");
       }
       alert(
-        "Crash Reporting Test",
+        "Crash reporting test",
         lines.join("\n"),
         [{ text: "OK" }],
         result.flushed ? "success" : "warning",
@@ -824,7 +821,7 @@ export default function SettingsScreen(): React.JSX.Element {
         ? `The alarm rings in ${TEST_ALARM_DELAY_SECONDS} seconds. Lock the phone to check the lock screen too.`
         : "Could not schedule it: notifications are off or this build has no native alarm module.",
     ];
-    alert("Test Alarm", lines.join("\n"), [{ text: "OK" }], scheduled ? "success" : "warning");
+    alert("Test alarm", lines.join("\n"), [{ text: "OK" }], scheduled ? "success" : "warning");
   };
 
   const handleShareDiagnostics = async () => {
@@ -845,8 +842,8 @@ export default function SettingsScreen(): React.JSX.Element {
 
   const handleRemoveDemoData = () => {
     alert(
-      "Remove Demo Data?",
-      "Deletes every demo session, demo friend, tracking entry and supplement created by Fill Demo Data. Your own data is kept.",
+      "Remove demo data?",
+      "Deletes every demo session, demo friend, tracking entry and supplement created by Fill demo data. Your own data is kept.",
       [
         { text: "Cancel", style: "cancel" },
         {
@@ -874,7 +871,7 @@ export default function SettingsScreen(): React.JSX.Element {
               );
             } catch (error) {
               alert(
-                "Couldn't Remove Demo Data",
+                "Couldn't remove demo data",
                 userFacingError(error, "The demo data could not be removed. Try again."),
                 [{ text: "OK" }],
                 "error",
@@ -934,7 +931,7 @@ export default function SettingsScreen(): React.JSX.Element {
       if (error instanceof GoogleSignInCancelledError) return;
       console.error("Error clearing data:", error);
       alert(
-        "Couldn't Clear Data",
+        "Couldn't clear data",
         userFacingError(error, "Your data could not be cleared. Try again."),
         [{ text: "OK" }],
         "error",
@@ -946,7 +943,7 @@ export default function SettingsScreen(): React.JSX.Element {
 
   const handleClearData = () => {
     alert(
-      "Clear All Data?",
+      "Clear all data?",
       `This will delete your workout plan, selected profile, and all progress. ${bothStores}`,
       [
         { text: "Cancel", style: "cancel" },
@@ -968,9 +965,9 @@ export default function SettingsScreen(): React.JSX.Element {
     const hasActiveSession = !!workoutStartTime;
 
     alert(
-      "Reset All Progress?",
+      "Reset all progress?",
       hasActiveSession
-        ? `⚠️ You have an active workout session. This will end the session and clear all completed sets and unlock all days. ${bothStores}`
+        ? `You have an active workout session. This will end the session and clear all completed sets and unlock all days. ${bothStores}`
         : `This will clear all completed sets and unlock all days. ${bothStores}`,
       [
         { text: "Cancel", style: "cancel" },
@@ -1012,7 +1009,7 @@ export default function SettingsScreen(): React.JSX.Element {
               }[serverOutcome];
 
               alert(
-                serverOutcome === "cleared" ? "Success" : "Partly Reset",
+                serverOutcome === "cleared" ? "Success" : "Partly reset",
                 resetMessage,
                 [{ text: "OK" }],
                 serverOutcome === "cleared" ? "success" : "warning",
@@ -1020,7 +1017,7 @@ export default function SettingsScreen(): React.JSX.Element {
             } catch (error) {
               console.error("Error resetting progress:", error);
               alert(
-                "Couldn't Reset Progress",
+                "Couldn't reset progress",
                 userFacingError(error, "Your progress was not reset. Try again."),
                 [{ text: "OK" }],
                 "error",
@@ -1062,7 +1059,7 @@ export default function SettingsScreen(): React.JSX.Element {
   }: PasswordChangeInput) => {
     if (!currentPassword || !newPassword) {
       alert(
-        "Missing Fields",
+        "Missing fields",
         "Enter your current password and a new one.",
         [{ text: "OK" }],
         "error",
@@ -1071,7 +1068,7 @@ export default function SettingsScreen(): React.JSX.Element {
     }
     if (newPassword !== confirmNewPassword) {
       alert(
-        "Passwords Don't Match",
+        "Passwords don't match",
         "The new password and its confirmation are different.",
         [{ text: "OK" }],
         "error",
@@ -1081,13 +1078,13 @@ export default function SettingsScreen(): React.JSX.Element {
     // The rule the modal states, enforced here rather than only by the server.
     const policyError = passwordPolicyError(newPassword);
     if (policyError) {
-      alert("Password Too Weak", `${policyError}.`, [{ text: "OK" }], "error");
+      alert("Password too weak", `${policyError}.`, [{ text: "OK" }], "error");
       return;
     }
     if (newPassword === currentPassword) {
       // A no-op change still signs every other device out.
       alert(
-        "Same Password",
+        "Same password",
         "The new password is the same as your current one.",
         [{ text: "OK" }],
         "error",
@@ -1100,14 +1097,14 @@ export default function SettingsScreen(): React.JSX.Element {
       await authService.changePassword(currentPassword, newPassword);
       setShowChangePasswordModal(false);
       alert(
-        "Password Changed",
+        "Password changed",
         "Your password has been updated. Any other device signed in to this account has been signed out.",
         [{ text: "OK" }],
         "success",
       );
     } catch (error) {
       alert(
-        "Couldn't Change Password",
+        "Couldn't change password",
         userFacingError(error, "Your password was not changed. Try again."),
         [{ text: "OK" }],
         "error",
@@ -1123,10 +1120,10 @@ export default function SettingsScreen(): React.JSX.Element {
     setUnlinkingGoogle(false);
     if (result.success) {
       setShowUnlinkGoogleModal(false);
-      alert("Google Unlinked", "Sign in with your password from now on.", [{ text: "OK" }], "success");
+      alert("Google unlinked", "Sign in with your password from now on.", [{ text: "OK" }], "success");
     } else {
       alert(
-        "Couldn't Unlink Google",
+        "Couldn't unlink Google",
         result.error ?? "Google is still linked. Try again.",
         [{ text: "OK" }],
         "error",
@@ -1154,7 +1151,7 @@ export default function SettingsScreen(): React.JSX.Element {
         ? "The file is encrypted. Without the passphrase it cannot be restored, and there is no way to recover it."
         : "Keep this file safe. Restoring it puts everything back.";
       alert(
-        "Data Exported",
+        "Data exported",
         `${saved.fileName}\n${DESTINATION_TEXT[saved.destination]}
 
 ${photoNote} ${safetyNote}`,
@@ -1163,7 +1160,7 @@ ${photoNote} ${safetyNote}`,
       );
     } catch (error) {
       alert(
-        "Export Failed",
+        "Export failed",
         userFacingError(error, "Could not export your data"),
         [{ text: "OK" }],
         "error",
@@ -1179,7 +1176,7 @@ ${photoNote} ${safetyNote}`,
   ) => {
     if (exportPassphrase !== confirmExportPassphrase) {
       alert(
-        "Passphrases Don't Match",
+        "Passphrases don't match",
         "The passphrase and its confirmation are different.",
         [{ text: "OK" }],
         "error",
@@ -1188,7 +1185,7 @@ ${photoNote} ${safetyNote}`,
     }
     if (exportPassphrase && exportPassphrase.length < MIN_EXPORT_PASSPHRASE) {
       alert(
-        "Passphrase Too Short",
+        "Passphrase too short",
         `The file's protection is only as strong as this passphrase. Use at least ${MIN_EXPORT_PASSPHRASE} characters, or a few unrelated words.`,
         [{ text: "OK" }],
         "error",
@@ -1197,12 +1194,12 @@ ${photoNote} ${safetyNote}`,
     }
     if (!exportPassphrase) {
       alert(
-        "Export Without Encryption?",
+        "Export without encryption?",
         "The file will contain your email, full workout history, body measurements and every progress photo in readable form. Anything that can read your storage can read all of it.",
         [
-          { text: "Set a Passphrase", style: "cancel" },
+          { text: "Set a passphrase", style: "cancel" },
           {
-            text: "Export Unencrypted",
+            text: "Export unencrypted",
             style: "destructive",
             onPress: () => void runExport(""),
           },
@@ -1236,7 +1233,7 @@ ${photoNote} ${safetyNote}`,
 ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could not be restored. Those entries will show as missing images.`
           : "";
       alert(
-        "Backup Restored",
+        "Backup restored",
         (mode === "merge"
           ? "The backup has been merged into your data. OwnGains returns to setup so every screen picks it up."
           : "Your data has been restored. OwnGains returns to setup so every screen picks up the restored data.") +
@@ -1246,7 +1243,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       );
     } catch (error) {
       alert(
-        "Restore Failed",
+        "Restore failed",
         userFacingError(error, "Could not restore the backup"),
         [{ text: "OK" }],
         "error",
@@ -1259,8 +1256,8 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
   const promptReplaceData = (parsed: unknown) => {
     if (!isDeviceBackup(parsed)) {
       alert(
-        "Unrecognized File",
-        "Pick an OwnGains backup (the JSON from Export My Data) or a Strength Level CSV export.",
+        "Unrecognized file",
+        "Pick an OwnGains backup (the JSON from Export my data) or a Strength Level CSV export.",
         [{ text: "OK" }],
         "error",
       );
@@ -1268,7 +1265,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
     }
 
     alert(
-      "Restore Backup",
+      "Restore backup",
       `From the backup taken on ${new Date(parsed.exportedAt).toLocaleString()}.\n\nMerge keeps what is on this device and adds the backup on top, so anything you deleted since then comes back. Replace wipes this device first, so anything logged since then is lost.`,
       [
         { text: "Cancel", style: "cancel" },
@@ -1298,7 +1295,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       promptReplaceData(backup);
     } catch (error) {
       alert(
-        "Restore Failed",
+        "Restore failed",
         userFacingError(error, "Could not decrypt that backup"),
         [{ text: "OK" }],
         "error",
@@ -1331,8 +1328,8 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       // octet-stream, so the picker filter can't be trusted. Check the file name extension instead.
       if (!/\.(json|csv)$/i.test(asset.name ?? fileUri)) {
         alert(
-          "Unsupported File",
-          "Pick an OwnGains backup (.json from Export My Data) or a Strength Level export (.csv).",
+          "Unsupported file",
+          "Pick an OwnGains backup (.json from Export my data) or a Strength Level export (.csv).",
           [{ text: "OK" }],
           "error",
         );
@@ -1347,7 +1344,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       } catch {
         if (looksLikeJson) {
           alert(
-            "Damaged Backup",
+            "Damaged backup",
             "That file starts like an OwnGains backup but is incomplete or corrupted, so it can't be restored. Try another copy of the export.",
             [{ text: "OK" }],
             "error",
@@ -1366,7 +1363,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       promptReplaceData(parsed);
     } catch (error) {
       alert(
-        "Restore Failed",
+        "Restore failed",
         userFacingError(error, "Could not read that file"),
         [{ text: "OK" }],
         "error",
@@ -1447,7 +1444,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
   }: DeleteAccountInput) => {
     if (isOffline && !isDeleteConfirmed(confirmText)) {
       alert(
-        "Confirmation Required",
+        "Confirmation required",
         'Type DELETE to confirm that you want to erase everything on this device.',
         [{ text: "OK" }],
         "warning",
@@ -1456,7 +1453,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
     }
     if (!isOffline && !googleOnly && !deleteAccountPassword) {
       alert(
-        "Password Required",
+        "Password required",
         "Enter your password to confirm account deletion.",
         [{ text: "OK" }],
         "warning",
@@ -1486,7 +1483,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       }
       console.error("Error deleting account:", error);
       alert(
-        "Couldn't Delete Account",
+        "Couldn't delete account",
         userFacingError(error, "Your account was not deleted. Try again."),
         [{ text: "OK" }],
         "error",
@@ -1532,14 +1529,14 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
     const hasActiveSession = !!workoutStartTime;
 
     alert(
-      "Unlock All Days?",
+      "Unlock all days?",
       hasActiveSession
-        ? `⚠️ You have an active workout session. Unlocking will end this session and clear its data.\n\n${historyKept}`
+        ? `You have an active workout session. Unlocking will end this session and clear its data.\n\n${historyKept}`
         : `This will unlock all days for editing. ${historyKept}`,
       [
         { text: "Cancel", style: "cancel" },
         {
-          text: hasActiveSession ? "End Session & Unlock" : "Unlock All",
+          text: hasActiveSession ? "End session & unlock" : "Unlock all",
           style: hasActiveSession ? "destructive" : "default",
           onPress: async () => {
             setBusyAction("unlockAll");
@@ -1566,7 +1563,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
             } catch (error) {
               console.error("Error unlocking days:", error);
               alert(
-                "Couldn't Unlock Days",
+                "Couldn't unlock days",
                 userFacingError(error, "Your days are still locked. Try again."),
                 [{ text: "OK" }],
                 "error",
@@ -1593,14 +1590,14 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
     const willAffectActiveSession = hasActiveSession && isCurrentDay;
 
     alert(
-      "Reset Day?",
+      "Reset day?",
       willAffectActiveSession
-        ? `⚠️ You have an active workout session on ${dayTitle}. Unlocking will end this session and clear its data.\n\n${historyKept}`
+        ? `You have an active workout session on ${dayTitle}. Unlocking will end this session and clear its data.\n\n${historyKept}`
         : `This will unlock ${dayTitle} for editing and clear its completed sets locally. ${historyKept}`,
       [
         { text: "Cancel", style: "cancel" },
         {
-          text: willAffectActiveSession ? "End Session & Reset" : "Reset Day",
+          text: willAffectActiveSession ? "End session & reset" : "Reset day",
           style: willAffectActiveSession ? "destructive" : "default",
           onPress: async () => {
             setBusyAction(`resetDay:${dayNumber}`);
@@ -1616,7 +1613,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
             } catch (error) {
               console.error("Error resetting day:", error);
               alert(
-                "Couldn't Unlock Day",
+                "Couldn't unlock day",
                 userFacingError(error, `${dayTitle} is still locked. Try again.`),
                 [{ text: "OK" }],
                 "error",
@@ -1639,12 +1636,12 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
 
   const confirmEnableManualTime = () => {
     alert(
-      "Use Manual Time?",
+      "Use manual time?",
       "This will use your manually set time instead of the average calculated from your workout sessions.",
       [
         { text: "Cancel", style: "cancel" },
         {
-          text: "Use Manual",
+          text: "Use manual",
           onPress: () => toggleUseManualTime(true),
         },
       ],
@@ -1767,7 +1764,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       if (uri) setProfileAvatarUri(await persistAvatar(uri));
     } catch (err) {
       console.error("Image pick error:", err);
-      alert("Image Error", "Unable to pick image", [{ text: "OK" }], "error");
+      alert("Image error", "Unable to pick image", [{ text: "OK" }], "error");
     }
   };
 
@@ -1778,7 +1775,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
     // The same rules the signup screen states for the same field.
     if (email && (email.length > 254 || !PROFILE_EMAIL_PATTERN.test(email))) {
       alert(
-        "Invalid Email",
+        "Invalid email",
         "Enter a valid email address, like you@example.com.",
         [{ text: "OK" }],
         "error",
@@ -1790,7 +1787,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       !isOffline && email.toLowerCase() !== (user?.email ?? "").toLowerCase();
     if (emailChanged && !googleOnly && !profileEmailPassword) {
       alert(
-        "Password Required",
+        "Password required",
         "Enter your current password to change your email.",
         [{ text: "OK" }],
         "error",
@@ -1808,7 +1805,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       const result = await updateProfile({ name, email, ...proof });
       if (!result.success) {
         alert(
-          "Update Failed",
+          "Update failed",
           result.error ?? "Could not update profile",
           [{ text: "OK" }],
           "error",
@@ -1839,7 +1836,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       if (error instanceof GoogleSignInCancelledError) return false;
       console.error("Save profile error:", error);
       alert(
-        "Couldn't Save Profile",
+        "Couldn't save profile",
         userFacingError(error, "Your profile was not saved. Try again."),
         [{ text: "OK" }],
         "error",
@@ -1892,14 +1889,14 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       const ok = await doMigrateOffline().finally(() => setBusyAction(null));
       if (ok) {
         alert(
-          "Moved to This Device",
+          "Moved to this device",
           "Your data has been copied to an offline profile and you can continue where you left off.",
           [{ text: "OK" }],
           "success",
         );
       } else {
         alert(
-          "Couldn't Move to This Device",
+          "Couldn't move to this device",
           "Nothing was changed and you are still signed in. Check your connection and try again.",
           [
             { text: "Cancel", style: "cancel" },
@@ -1910,7 +1907,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       }
     };
     alert(
-      "Migrate to Offline",
+      "Migrate to offline",
       "This will create a local offline account using your current profile data and switch the app to offline mode. All local app state (workout plan, progress, and session history) will be copied to the offline profile so you can continue where you left off. Continue?",
       [
         { text: "Cancel", style: "cancel" },
@@ -1925,7 +1922,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
 
   const migrateToOnline = () => {
     alert(
-      "Change Storage Mode",
+      "Change storage mode",
       "This takes you back to the setup screen to choose how OwnGains stores your data. Picking a server will log you out and require you to sign in. Continue?",
       [
         { text: "Cancel", style: "cancel" },
@@ -1935,7 +1932,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
             restartOnboarding().catch((error: unknown) => {
               console.error("Restarting onboarding failed:", error);
               alert(
-                "Couldn't Open Setup",
+                "Couldn't open setup",
                 userFacingError(error, "The setup screen could not be opened. Try again."),
                 [{ text: "OK" }],
                 "error",
@@ -1971,7 +1968,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         />
         {!isOffline && !googleOnly && (
           <SettingsRow
-            label="Change Password"
+            label="Change password"
             description="Signs out every other device"
             onPress={() => setShowChangePasswordModal(true)}
             accessibilityLabel="Change your password"
@@ -1979,7 +1976,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         )}
         {!isOffline && !googleOnly && user?.googleLinked && (
           <SettingsRow
-            label="Google Account"
+            label="Google account"
             description="Linked. You can also sign in with Google"
             value="Unlink"
             onPress={() => setShowUnlinkGoogleModal(true)}
@@ -1988,7 +1985,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         )}
         {!isOffline && (
           <SettingsRow
-            label="Sign Out"
+            label="Sign out"
             description="Your data stays on the server"
             destructive
             onPress={handleLogout}
@@ -2003,7 +2000,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         footer="Deleting your account cannot be undone. Export your data under Privacy and Data first if you might want it back."
       >
         <SettingsRow
-          label="Delete Account"
+          label="Delete account"
           description="Permanently remove your account and all of its data"
           destructive
           disabled={busyAction !== null}
@@ -2018,8 +2015,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
     <>
       <SettingsGroup title="During a workout">
         <SettingsRow
-          icon="⏱️"
-          label="Time Between Sets"
+          label="Time between sets"
           description={
             useManualTime
               ? "Used for rest reminders and workout estimates"
@@ -2030,8 +2026,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
           accessibilityLabel="Change the time between sets"
         />
         <SettingsRow
-          icon="🕐"
-          label="Use Manual Time"
+          label="Use manual time"
           description="Always use your own time instead of server timing"
           toggle={{
             value: useManualTime,
@@ -2044,8 +2039,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
           }}
         />
         <SettingsRow
-          icon="🏆"
-          label="PR Celebration"
+          label="PR celebration"
           description="Celebrate a set that beats your best estimated 1RM"
           toggle={{
             value: prCelebration,
@@ -2055,8 +2049,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
           }}
         />
         <SettingsRow
-          icon="📈"
-          label="Auto-Progression Prompt"
+          label="Auto-progression prompt"
           description="Suggest the next weight from your reps and reps in reserve"
           toggle={{
             value: autoProgression,
@@ -2069,7 +2062,6 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
 
       <SettingsGroup title="Undertrained muscles">
         <SettingsRow
-          icon="🎯"
           label="Suggestions"
           description="Exercises for muscles that are behind this week"
           value={
@@ -2093,12 +2085,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
               accessibilityState={{ checked: isSelected }}
               onPress={() => handleSetUndertrainedCalculationMode(option.key)}
               right={
-                <Text
-                  style={[styles.radioMark, isSelected && styles.radioMarkActive]}
-                  importantForAccessibility="no"
-                >
-                  {isSelected ? "✓" : ""}
-                </Text>
+                isSelected ? <Icon name="check" color={colors.accent} /> : null
               }
             />
           );
@@ -2107,13 +2094,12 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
 
       <SettingsGroup title="History">
         <SettingsRow
-          icon="✏️"
-          label="Edit Workout History"
+          label="Edit workout history"
           description="Fix the name, muscles or time of logged and imported sets"
           onPress={() => {
             if (!selectedSplit) {
               alert(
-                "No Split Selected",
+                "No split selected",
                 "Select a split before editing workout history.",
                 [{ text: "OK" }],
                 "error",
@@ -2125,8 +2111,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
           accessibilityLabel="Edit workout history"
         />
         <SettingsRow
-          icon="📅"
-          label="Unlock Single Day"
+          label="Unlock single day"
           description={
             noLocalProgress ? NO_LOCAL_PROGRESS_HINT : "Clear this device's sets for one day"
           }
@@ -2135,8 +2120,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
           accessibilityLabel="Unlock one day"
         />
         <SettingsRow
-          icon="🔓"
-          label="Unlock All Days"
+          label="Unlock all days"
           description={
             noLocalProgress ? NO_LOCAL_PROGRESS_HINT : "Clear this device's sets for every day"
           }
@@ -2149,12 +2133,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       </SettingsGroup>
 
       {selectedSplit && workoutData && (
-        <View style={styles.progressGroup}>
-          <Text style={styles.sectionTitle} accessibilityRole="header">
-            Progress
-          </Text>
-          {renderProgressCard()}
-        </View>
+        <SettingsGroup title="Progress">{renderProgressCard()}</SettingsGroup>
       )}
     </>
   );
@@ -2168,7 +2147,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         accessibilityLabel="Edit the app theme"
       />
       <SettingsRow
-        label="Tab Order"
+        label="Tab order"
         description="Rearrange the screens in the bottom bar"
         onPress={() => void openTabOrder()}
         accessibilityLabel="Reorder the bottom tabs"
@@ -2195,19 +2174,19 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       >
         {pendingSyncs.length > 0 && (
           <SettingsRow
-            label="Pending Syncs"
+            label="Pending syncs"
             description={`${countChanges(pendingSyncs.length)} waiting to sync`}
-            right={<Text style={styles.warningValue}>{pendingSyncs.length}</Text>}
+            right={<Figure style={styles.warningValue}>{pendingSyncs.length}</Figure>}
           />
         )}
         {droppedSyncCount > 0 && (
           <View style={styles.infoRow}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.settingLabel}>Discarded Syncs</Text>
+              <Text style={styles.settingLabel}>Discarded syncs</Text>
               <Text style={styles.settingDescription}>
                 {countChanges(droppedSyncCount)} could not be synced and were
                 discarded. They are listed below so you can log them again from
-                the Workout screen. Edit Workout History can only correct sets
+                the Workout screen. Edit workout history can only correct sets
                 that were saved.
               </Text>
               {droppedSyncs.slice(-5).map((drop, index) => (
@@ -2227,12 +2206,12 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
                 <Text style={styles.retryButtonText}>Dismiss</Text>
               </TouchableOpacity>
             </View>
-            <Text style={styles.warningValue}>{droppedSyncCount}</Text>
+            <Figure style={styles.warningValue}>{droppedSyncCount}</Figure>
           </View>
         )}
         {pendingSyncs.length > 0 && (
           <SettingsRow
-            label="Sync Now"
+            label="Sync now"
             busy={isSyncing}
             disabled={isSyncing}
             onPress={handleManualSync}
@@ -2264,7 +2243,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         footer="Changing the server signs you out and takes you back to the setup screen, where the server address is set."
       >
         <SettingsRow
-          label="Connected To"
+          label="Connected to"
           description={serverUrl}
           value="Change"
           onPress={migrateToOnline}
@@ -2273,25 +2252,23 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         {localOnlyFeatures.length > 0 && (
           <View style={styles.infoRow}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.settingLabel}>Kept On This Device</Text>
-              <View style={styles.warningBox}>
-                <Text style={styles.warningBoxTitle}>
-                  {describeLocalOnlyFeatures(localOnlyFeatures)} are not stored
-                  on this server.
-                </Text>
-                <Text style={styles.settingDescription}>
-                  They are kept on this phone only. They will not sync to your
-                  other devices, they are not uploaded later if you move to a
-                  server that stores them, and they are gone if you uninstall
-                  OwnGains or lose the phone. Use Export My Data under Privacy
-                  and Data to keep a copy.
-                </Text>
-              </View>
+              <Text style={styles.settingLabel}>Kept on this device</Text>
+              <Text style={styles.warningBoxTitle}>
+                {describeLocalOnlyFeatures(localOnlyFeatures)} are not stored
+                on this server.
+              </Text>
+              <Text style={styles.settingDescription}>
+                They are kept on this phone only. They will not sync to your
+                other devices, they are not uploaded later if you move to a
+                server that stores them, and they are gone if you uninstall
+                OwnGains or lose the phone. Use Export my data under Privacy
+                and Data to keep a copy.
+              </Text>
             </View>
           </View>
         )}
         <SettingsRow
-          label="Server Version"
+          label="Server version"
           description={
             serverInfo?.outdated
               ? `This server runs ${serverInfo.version}. Version ${MIN_SERVER_VERSION} or newer is needed for blocking, reporting, data export, undoing program changes and changing day mid-workout. Ask its operator to update.`
@@ -2307,18 +2284,18 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
     <>
       {renderSyncGroup()}
       {renderServerGroup()}
-      <HealthConnectSection styles={styles} userId={user?.id ?? null} alert={alert} />
+      <HealthConnectSection userId={user?.id ?? null} alert={alert} />
       <SettingsGroup title="Storage mode">
         {isOffline ? (
           <SettingsRow
-            label="Change Storage Mode"
+            label="Change storage mode"
             description="Go back to setup to switch between this device and a server"
             onPress={migrateToOnline}
             accessibilityLabel="Change storage mode"
           />
         ) : (
           <SettingsRow
-            label="Migrate to Offline Account"
+            label="Migrate to offline account"
             description="Create a local profile and switch the app to offline mode"
             busy={busyAction === "migrateOffline"}
             disabled={busyAction !== null}
@@ -2334,7 +2311,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
     <>
       <SettingsGroup title="Your data">
         <SettingsRow
-          label="Export My Data"
+          label="Export my data"
           description="Save everything this app holds about you as a JSON file, encrypted with a passphrase if you set one"
           busy={exportingData}
           disabled={exportingData}
@@ -2343,7 +2320,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
           anchorRef={tutorialAnchor("settings.exportData")}
         />
         <SettingsRow
-          label="Restore Data"
+          label="Restore data"
           description="Pick an OwnGains backup to replace everything on this device, or a Strength Level CSV to import its history"
           busy={restoreBusy}
           disabled={restoreBusy}
@@ -2386,7 +2363,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       {!isOffline && (
         <SettingsGroup title="Friends">
           <SettingsRow
-            label="Blocked Users"
+            label="Blocked users"
             description="Review and unblock people you have blocked"
             onPress={openBlockedUsers}
             accessibilityLabel="Manage blocked users"
@@ -2415,7 +2392,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         footer="None of these can be undone, and there is no automatic backup. Export your data first if you might want it back."
       >
         <SettingsRow
-          label="Reset Progress"
+          label="Reset progress"
           description={
             noLocalProgress
               ? NO_LOCAL_PROGRESS_HINT
@@ -2428,7 +2405,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
           accessibilityLabel="Reset all progress"
         />
         <SettingsRow
-          label="Clear All Data"
+          label="Clear all data"
           description="Delete everything"
           destructive
           busy={busyAction === "clearData"}
@@ -2480,7 +2457,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
               ]
             : []),
           {
-            label: "Open-Source Licences",
+            label: "Open-source licences",
             description: "The libraries and data OwnGains is built on",
             url: "https://raw.githubusercontent.com/Superak0s/OwnGains-App/main/docs/third-party-notices.md",
           },
@@ -2489,7 +2466,6 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
             key={url}
             label={label}
             description={description}
-            value="↗"
             accessibilityRole="link"
             onPress={() => void Linking.openURL(url)}
           />
@@ -2508,18 +2484,15 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
     >
       {isAdmin && !isOffline && (
         <SettingsRow
-          icon="📈"
-          label="Server Metrics"
+          label="Server metrics"
           description="Requests, errors and database health on the server's admin dashboard. Sign in there with this account."
-          value="↗"
           accessibilityRole="link"
           onPress={() => void Linking.openURL(`${serverUrl}/admin/metrics`)}
           accessibilityLabel="Open the server metrics dashboard in the browser"
         />
       )}
       <SettingsRow
-        icon="✨"
-        label="Fill Demo Data"
+        label="Fill demo data"
         description="Generate ~5 weeks of workout sessions (and a sample program if you have none) to check every screen"
         busy={fillingDemoData}
         disabled={fillingDemoData}
@@ -2527,8 +2500,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         accessibilityLabel="Fill the app with demo workout data"
       />
       <SettingsRow
-        icon="🧹"
-        label="Remove Demo Data"
+        label="Remove demo data"
         description="Delete the generated sessions, keeping real ones"
         destructive
         busy={busyAction === "removeDemo"}
@@ -2537,8 +2509,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         accessibilityLabel="Remove demo workout data"
       />
       <SettingsRow
-        icon="🔔"
-        label="Preview Alert Style"
+        label="Preview alert style"
         description="Tap repeatedly to cycle through every alert variant"
         onPress={() => {
           const preview =
@@ -2549,8 +2520,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         accessibilityLabel="Preview the next alert style"
       />
       <SettingsRow
-        icon="📡"
-        label="Test Crash Reporting"
+        label="Test crash reporting"
         description="Send an error, a log and a metric, then report whether they reached GlitchTip and which consent gate stopped them"
         busy={busyAction === "sentryTest"}
         disabled={busyAction === "sentryTest"}
@@ -2558,8 +2528,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         accessibilityLabel="Send a test event to GlitchTip"
       />
       <SettingsRow
-        icon="⏰"
-        label="Test Alarm"
+        label="Test alarm"
         description={`Ring a supplement alarm in ${TEST_ALARM_DELAY_SECONDS} seconds and show which alarm permissions are missing`}
         busy={busyAction === "testAlarm"}
         disabled={busyAction === "testAlarm"}
@@ -2567,27 +2536,20 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         accessibilityLabel="Schedule a test supplement alarm"
       />
       <SettingsRow
-        icon="📋"
-        label="Share Diagnostics"
+        label="Share diagnostics"
         description="App version, mode, server, consent flags and pending sync count, the details to attach to a bug report"
         onPress={handleShareDiagnostics}
         accessibilityLabel="Share diagnostics"
       />
     </SettingsGroup>
   );
-  const renderProgressCard = (): React.JSX.Element => {
+
+  const renderProgressCard = (): React.ReactNode => {
     if (loadingProgress)
-      return (
-        <View style={styles.card}>
-          <ActivityIndicator
-            color={colors.accent}
-            style={{ paddingVertical: 20 }}
-          />
-        </View>
-      );
+      return <ActivityIndicator color={colors.accent} style={{ paddingVertical: space.xl }} />;
     if (progressError)
       return (
-        <View style={[styles.card, styles.progressErrorCard]}>
+        <View style={{ paddingVertical: space.md }}>
           <Text style={styles.errorText}>
             Progress could not be loaded from the server. Your progress on
             this device is unaffected.
@@ -2608,21 +2570,17 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       ["Locked days", serverProgress?.lockedCount ?? getLockedDaysCount()],
       ["Current day", `Day ${currentDay}`],
     ];
-    return (
-      <View style={styles.statGrid}>
-        {stats.map(([label, value]) => (
-          <View
-            key={label}
-            style={styles.statTile}
-            accessible
-            accessibilityLabel={`${label}: ${value}`}
-          >
-            <Text style={styles.statValue}>{value}</Text>
-            <Text style={styles.statLabel}>{label}</Text>
-          </View>
-        ))}
+    return stats.map(([label, value]) => (
+      <View
+        key={label}
+        style={styles.infoRow}
+        accessible
+        accessibilityLabel={`${label}: ${value}`}
+      >
+        <Text style={styles.statLabel}>{label}</Text>
+        <Figure style={styles.statValue}>{value}</Figure>
       </View>
-    );
+    ));
   };
 
   const renderModals = (): React.JSX.Element => (
@@ -2635,97 +2593,95 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
           profileEmail !== (user?.email ?? "") ||
           profileAvatarUri !== savedAvatarUri
         }
-        title={isOffline ? "This Device Profile" : "Account"}
+        title={isOffline ? "This device profile" : "Account"}
         showCancelButton={false}
         onConfirm={async () => {
           if (await handleSaveProfile()) setShowAccountModal(false);
         }}
-        confirmText={savingProfile ? "Saving..." : "Save Profile"}
+        confirmText={savingProfile ? "Saving..." : "Save profile"}
         confirmDisabled={savingProfile}
         scrollable={true}
       >
-        <View style={styles.fullModalContent}>
-          <View style={styles.avatarRow}>
-            <TouchableOpacity
-              onPress={pickAvatar}
-              style={styles.avatarButton}
-              accessibilityRole="button"
-              accessibilityLabel={
-                profileAvatarUri
-                  ? "Change profile picture"
-                  : "Add a profile picture"
-              }
-            >
-              {profileAvatarUri ? (
-                <Image
-                  source={{ uri: profileAvatarUri }}
-                  style={styles.avatarImage}
-                  contentFit="cover"
-                />
-              ) : (
-                <Text style={styles.avatarPlaceholder}>Add photo</Text>
+        <View style={styles.avatarRow}>
+          <TouchableOpacity
+            onPress={pickAvatar}
+            style={styles.avatarButton}
+            accessibilityRole="button"
+            accessibilityLabel={
+              profileAvatarUri
+                ? "Change profile picture"
+                : "Add a profile picture"
+            }
+          >
+            {profileAvatarUri ? (
+              <Image
+                source={{ uri: profileAvatarUri }}
+                style={styles.avatarImage}
+                contentFit="cover"
+              />
+            ) : (
+              <Text style={styles.avatarPlaceholder}>Add photo</Text>
+            )}
+          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.fieldLabel}>Full name</Text>
+            <TextInput
+              value={profileName}
+              onChangeText={setProfileName}
+              placeholder="Jane Doe"
+              placeholderTextColor={colors.textMuted}
+              style={styles.input}
+              accessibilityLabel="Full name"
+            />
+            <Text style={styles.fieldLabel}>Email</Text>
+            <TextInput
+              value={profileEmail}
+              onChangeText={setProfileEmail}
+              placeholder="you@example.com"
+              placeholderTextColor={colors.textMuted}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              style={styles.input}
+              accessibilityLabel="Email address"
+            />
+            {!isOffline &&
+              !googleOnly &&
+              profileEmail.trim().toLowerCase() !==
+                (user?.email ?? "").toLowerCase() && (
+                <>
+                  <Text style={styles.fieldLabel}>Current password</Text>
+                  <TextInput
+                    value={profileEmailPassword}
+                    onChangeText={setProfileEmailPassword}
+                    placeholder="Required to change your email"
+                    placeholderTextColor={colors.textMuted}
+                    secureTextEntry
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    style={styles.input}
+                    accessibilityLabel="Current password"
+                  />
+                </>
               )}
-            </TouchableOpacity>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.fieldLabel}>Full name</Text>
-              <TextInput
-                value={profileName}
-                onChangeText={setProfileName}
-                placeholder="Jane Doe"
-                placeholderTextColor={colors.textMuted}
-                style={styles.input}
-                accessibilityLabel="Full name"
-              />
-              <Text style={styles.fieldLabel}>Email</Text>
-              <TextInput
-                value={profileEmail}
-                onChangeText={setProfileEmail}
-                placeholder="you@example.com"
-                placeholderTextColor={colors.textMuted}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                style={styles.input}
-                accessibilityLabel="Email address"
-              />
-              {!isOffline &&
-                !googleOnly &&
-                profileEmail.trim().toLowerCase() !==
-                  (user?.email ?? "").toLowerCase() && (
-                  <>
-                    <Text style={styles.fieldLabel}>Current password</Text>
-                    <TextInput
-                      value={profileEmailPassword}
-                      onChangeText={setProfileEmailPassword}
-                      placeholder="Required to change your email"
-                      placeholderTextColor={colors.textMuted}
-                      secureTextEntry
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      style={styles.input}
-                      accessibilityLabel="Current password"
-                    />
-                  </>
-                )}
-            </View>
           </View>
-          {profileAvatarUri && (
-            <TouchableOpacity
-              onPress={() => setProfileAvatarUri(null)}
-              style={styles.removePhotoButton}
-              accessibilityRole="button"
-              accessibilityLabel="Remove profile picture"
-            >
-              <Text style={styles.removePhotoText}>Remove photo</Text>
-            </TouchableOpacity>
-          )}
         </View>
+        {profileAvatarUri && (
+          <TouchableOpacity
+            onPress={() => setProfileAvatarUri(null)}
+            style={styles.removePhotoButton}
+            accessibilityRole="button"
+            accessibilityLabel="Remove profile picture"
+          >
+            <Text style={styles.removePhotoText}>Remove photo</Text>
+          </TouchableOpacity>
+        )}
       </ModalSheet>
 
       <ModalSheet
         visible={showTabOrderModal}
         onClose={() => setShowTabOrderModal(false)}
-        title="Tab Order"
+        title="Tab order"
         showCancelButton={false}
         confirmText="Done"
         onConfirm={() => setShowTabOrderModal(false)}
@@ -2737,33 +2693,23 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
           const isLast = index === tabOrder.length - 1;
           return (
             <View key={name} style={styles.tabOrderRow}>
-              <Text style={styles.tabOrderIcon} importantForAccessibility="no">
-                {icon}
-              </Text>
+              <Icon name={icon} color={colors.textSecondary} />
               <Text style={styles.tabOrderLabel}>
                 {label}
                 {name === "Friends" && isOffline ? " (online only)" : ""}
               </Text>
-              <TouchableOpacity
-                style={[styles.tabOrderButton, isFirst && styles.disabledButton]}
+              <IconButton
+                icon="arrowUp"
+                label={`Move ${label} earlier`}
                 onPress={() => handleMoveTab(index, -1)}
                 disabled={isFirst}
-                accessibilityRole="button"
-                accessibilityLabel={`Move ${label} earlier`}
-                accessibilityState={{ disabled: isFirst }}
-              >
-                <Text style={styles.tabOrderArrow}>▲</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.tabOrderButton, isLast && styles.disabledButton]}
+              />
+              <IconButton
+                icon="arrowDown"
+                label={`Move ${label} later`}
                 onPress={() => handleMoveTab(index, 1)}
                 disabled={isLast}
-                accessibilityRole="button"
-                accessibilityLabel={`Move ${label} later`}
-                accessibilityState={{ disabled: isLast }}
-              >
-                <Text style={styles.tabOrderArrow}>▼</Text>
-              </TouchableOpacity>
+              />
             </View>
           );
         })}
@@ -2772,7 +2718,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       <ModalSheet
         visible={showDisplayModeMenu}
         onClose={() => setShowDisplayModeMenu(false)}
-        title="Show Undertrained Suggestions"
+        title="Show undertrained suggestions"
         showCancelButton={false}
         showConfirmButton
         confirmText="Done"
@@ -2788,28 +2734,11 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
               accessibilityRole="radio"
               accessibilityState={{ checked: isSelected }}
               accessibilityLabel={option.label}
-              style={[
-                styles.dropdownItem,
-                isSelected && styles.dropdownItemSelected,
-              ]}
+              style={styles.dropdownItem}
               onPress={() => handleSetUndertrainedDisplayMode(option.key)}
             >
-              <Text
-                style={[
-                  styles.dropdownItemText,
-                  isSelected && styles.dropdownItemTextSelected,
-                ]}
-              >
-                {option.label}
-              </Text>
-              {isSelected && (
-                <Text
-                  style={styles.dropdownItemCheck}
-                  importantForAccessibility="no"
-                >
-                  ✓
-                </Text>
-              )}
+              <Text style={styles.dropdownItemText}>{option.label}</Text>
+              {isSelected && <Icon name="check" color={colors.accent} />}
             </TouchableOpacity>
           );
         })}
@@ -2821,9 +2750,9 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         onSubmit={clearData}
         busy={busyAction === "clearData"}
         styles={styles}
-        title="Clear All Data"
+        title="Clear all data"
         description="Enter your password to delete your data on this device and on the server. Your account stays."
-        confirmText="Clear Everything"
+        confirmText="Clear everything"
         busyText="Clearing…"
         inputLabel="Current password to confirm clearing all data"
       />
@@ -2862,7 +2791,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       <ModalSheet
         visible={showBlockedModal}
         onClose={() => setShowBlockedModal(false)}
-        title="Blocked Users"
+        title="Blocked users"
         showCancelButton={false}
         showConfirmButton={false}
         scrollable={true}
@@ -2924,17 +2853,15 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
       <ModalSheet
         visible={showResetDayModal}
         onClose={() => setShowResetDayModal(false)}
-        title="Unlock Single Day"
+        title="Unlock single day"
         showCancelButton={false}
         showConfirmButton={false}
         scrollable={true}
       >
         {getDaysWithActivity().length === 0 ? (
-          <View style={styles.emptyDayList}>
-            <Text style={styles.emptyDayListText}>
-              No days with activity yet
-            </Text>
-          </View>
+          <Text style={styles.emptyDayListText}>
+            No days with activity yet
+          </Text>
         ) : (
           getDaysWithActivity().map((day) => (
             <TouchableOpacity
@@ -2960,17 +2887,12 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
               </View>
               <View style={styles.dayListItemBadges}>
                 {completedDays[day.dayNumber] && (
-                  <View style={styles.completedBadge}>
-                    <Text style={styles.badgeText}>
-                      {Object.keys(completedDays[day.dayNumber]).length}{" "}
-                      exercises
-                    </Text>
-                  </View>
+                  <Text style={styles.dayListItemSubtitle}>
+                    {Object.keys(completedDays[day.dayNumber]).length} exercises
+                  </Text>
                 )}
                 {lockedDays[day.dayNumber] && (
-                  <View style={styles.lockedBadge}>
-                    <Text style={styles.badgeText}>🔒 Locked</Text>
-                  </View>
+                  <Text style={styles.lockedText}>Locked</Text>
                 )}
               </View>
             </TouchableOpacity>
@@ -3019,47 +2941,47 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
     storageSummary = `${countChanges(pendingSyncs.length)} waiting to sync`;
   const pages: Record<
     SettingsPage,
-    { title: string; icon: string; summary: string; render: () => React.JSX.Element }
+    { title: string; icon: IconName; summary: string; render: () => React.JSX.Element }
   > = {
     account: {
       title: accountCopy.section,
-      icon: "👤",
+      icon: "person",
       summary: isOffline ? "This device profile" : (user?.email ?? user?.username ?? "Sign-in and security"),
       render: renderAccountPage,
     },
     workout: {
       title: "Workout",
-      icon: "🏋️",
+      icon: "dumbbell",
       summary: `${useManualTime ? "Manual" : "Auto"} rest time, ${formatDuration(timeBetweenSets)}`,
       render: renderWorkoutPage,
     },
     appearance: {
       title: "Appearance",
-      icon: "🎨",
+      icon: "palette",
       summary: "Theme, tab order and skins",
       render: renderAppearancePage,
     },
     storage: {
-      title: "Storage and Sync",
-      icon: "☁️",
+      title: "Storage and sync",
+      icon: "server",
       summary: storageSummary,
       render: renderStoragePage,
     },
     privacy: {
       title: "Privacy and Data",
-      icon: "🔒",
+      icon: "lock",
       summary: "Export, restore and diagnostics",
       render: renderPrivacyPage,
     },
     about: {
       title: "About",
-      icon: "ℹ️",
+      icon: "info",
       summary: `Version ${Constants.expoConfig?.version ?? "-"}`,
       render: renderAboutPage,
     },
     developer: {
       title: "Developer",
-      icon: "🧪",
+      icon: "settings",
       summary: "Demo data and diagnostics",
       render: renderDeveloperPage,
     },
@@ -3080,105 +3002,21 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
   const renderIndex = (): React.JSX.Element => (
     <>
       <ScreenTitle title="Settings" />
-      <View style={styles.section}>
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() => {
-            trackFeature("tip", KOFI_URL ? "kofi_open" : "jar_open");
-            if (KOFI_URL) void Linking.openURL(KOFI_URL);
-            else setShowTipJar(true);
-          }}
-          accessibilityRole={SUPPORT_COPY.role}
-          accessibilityLabel={SUPPORT_COPY.label}
-        >
-          <LinearGradient
-            colors={isDark ? ["#9d174d", "#9f1239", "#9a3412"] : ["#db2777", "#e11d48", "#ea580c"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.supportButton}
-          >
-            <Text style={styles.supportEmoji} importantForAccessibility="no">❤️</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.supportTitle}>Support Development</Text>
-              <Text style={styles.supportSubtitle}>
-                Help keep OwnGains and its official server running
-              </Text>
-            </View>
-            <Text style={[styles.supportCta, isDark && { color: "#9f1239" }]}>
-              {SUPPORT_COPY.cta}
-            </Text>
-          </LinearGradient>
-        </TouchableOpacity>
-        <TouchableOpacity
-          activeOpacity={0.85}
-          style={{ marginTop: 12 }}
-          onPress={() => navigation.navigate("Skins")}
-          accessibilityRole="button"
-          accessibilityLabel="Open the skin marketplace"
-        >
-          <LinearGradient
-            colors={isDark ? ["#047857", "#0f766e", "#155e75"] : ["#10b981", "#14b8a6", "#06b6d4"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.supportButton}
-          >
-            <Text style={styles.supportEmoji} importantForAccessibility="no">🎨</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.supportTitle}>Skin Marketplace</Text>
-              <Text style={styles.supportSubtitle}>
-                Restyle the app in one tap with themes and layouts from other lifters
-              </Text>
-            </View>
-            <Text style={[styles.supportCta, { color: isDark ? "#0f766e" : "#0d9488" }]}>
-              Browse
-            </Text>
-          </LinearGradient>
-        </TouchableOpacity>
-        <TouchableOpacity
-          activeOpacity={0.85}
-          style={{ marginTop: 12 }}
-          onPress={() => setShowFeedback(true)}
-          accessibilityRole="button"
-          accessibilityLabel="Give feedback"
-        >
-          <LinearGradient
-            colors={isDark ? ["#1e40af", "#5b21b6", "#6b21a8"] : ["#2563eb", "#7c3aed", "#9333ea"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.supportButton}
-          >
-            <Text style={styles.supportEmoji} importantForAccessibility="no">💬</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.supportTitle}>Give Feedback</Text>
-              <Text style={styles.supportSubtitle}>Report a bug or suggest an idea</Text>
-            </View>
-            <Text style={[styles.supportCta, { color: isDark ? "#5b21b6" : "#7c3aed" }]}>
-              Write
-            </Text>
-          </LinearGradient>
-        </TouchableOpacity>
-      </View>
       <TouchableOpacity
         activeOpacity={0.7}
-        style={styles.profileCard}
+        style={styles.profileRow}
         onPress={() => setPage("account")}
         accessibilityRole="button"
         accessibilityLabel={`${displayName}. ${modeLine}. Open account settings`}
       >
-        <Avatar
-          name={displayName}
-          size={56}
-          photo={savedAvatarUri}
-          style={styles.profileAvatar}
-          textStyle={styles.profileInitial}
-        />
+        <Avatar name={displayName} size={48} photo={savedAvatarUri} />
         <View style={{ flex: 1 }}>
           <Text style={styles.profileName} numberOfLines={1}>
             {displayName}
           </Text>
           <Text
             style={[
-              styles.profileMode,
+              styles.settingDescription,
               pendingSyncs.length > 0 && { color: colors.warning },
             ]}
             numberOfLines={2}
@@ -3186,13 +3024,39 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
             {modeLine}
           </Text>
         </View>
-        <Text style={styles.profileChevron} importantForAccessibility="no">
-          ›
-        </Text>
+        <Icon name="chevronRight" color={colors.textMuted} />
       </TouchableOpacity>
       <SettingsGroup>
         <SettingsRow
-          icon="👥"
+          icon="star"
+          label="Support development"
+          description="Help keep OwnGains and its official server running"
+          value={SUPPORT_COPY.cta}
+          onPress={() => {
+            trackFeature("tip", KOFI_URL ? "kofi_open" : "jar_open");
+            if (KOFI_URL) void Linking.openURL(KOFI_URL);
+            else setShowTipJar(true);
+          }}
+          accessibilityRole={SUPPORT_COPY.role}
+          accessibilityLabel={SUPPORT_COPY.label}
+        />
+        <SettingsRow
+          icon="palette"
+          label="Skin marketplace"
+          description="Restyle the app in one tap with themes and layouts from other lifters"
+          onPress={() => navigation.navigate("Skins")}
+          accessibilityLabel="Open the skin marketplace"
+        />
+        <SettingsRow
+          icon="message"
+          label="Give feedback"
+          description="Report a bug or suggest an idea"
+          onPress={() => setShowFeedback(true)}
+        />
+      </SettingsGroup>
+      <SettingsGroup>
+        <SettingsRow
+          icon="people"
           label="Trainer Mode"
           description={
             isOffline
@@ -3243,7 +3107,8 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
               accessibilityRole="button"
               accessibilityLabel="Back to settings"
             >
-              <Text style={styles.backText}>‹ Settings</Text>
+              <Icon name="chevronLeft" color={colors.accent} />
+              <Text style={styles.retryButtonText}>Settings</Text>
             </TouchableOpacity>
             <ScreenTitle title={pages[activePage].title} />
             {pages[activePage].render()}
@@ -3273,104 +3138,43 @@ const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     contentContainer: SCREEN_PADDING,
-    section: { marginBottom: 24 },
-    supportButton: {
+    statValue: { fontSize: 16, color: colors.textPrimary },
+    statLabel: { fontSize: 16, color: colors.textPrimary },
+    profileRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 14,
-      paddingVertical: 20,
-      paddingHorizontal: 18,
-      borderRadius: 18,
+      gap: space.md,
+      minHeight: 56,
+      marginBottom: space.xl,
     },
-    supportEmoji: { fontSize: 32 },
-    supportTitle: { fontSize: 19, fontWeight: "800", color: "#fff" },
-    supportSubtitle: { fontSize: 13, color: "#fff", opacity: 0.92, marginTop: 2 },
-    supportCta: {
-      fontSize: 15,
-      fontWeight: "700",
-      color: "#e11d48",
-      backgroundColor: "#fff",
-      paddingVertical: 8,
-      paddingHorizontal: 14,
-      borderRadius: 999,
-      overflow: "hidden",
-    },
-    progressGroup: { marginBottom: 24 },
-    progressErrorCard: { paddingVertical: 16 },
-    statGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-    statTile: {
-      flexGrow: 1,
-      flexBasis: "45%",
-      backgroundColor: colors.surface,
-      borderRadius: 14,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      paddingVertical: 14,
-      paddingHorizontal: 16,
-    },
-    statValue: { fontSize: 24, fontWeight: "800", color: colors.textPrimary },
-    statLabel: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
-    radioMark: { width: 24, fontSize: 18, fontWeight: "800", textAlign: "center" },
-    radioMarkActive: { color: colors.accent },
-    sectionTitle: {
-      fontSize: 13,
-      fontWeight: "700",
-      letterSpacing: 0.6,
-      textTransform: "uppercase",
-      color: colors.textSecondary,
-      marginBottom: 8,
-      marginLeft: 4,
-    },
-    card: {
-      backgroundColor: colors.surface,
-      borderRadius: 14,
-      paddingHorizontal: 16,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-    },
-    profileCard: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 14,
-      backgroundColor: colors.surface,
-      borderRadius: 16,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      padding: 16,
-      marginBottom: 24,
-    },
-    profileAvatar: { backgroundColor: colors.accentLight },
-    profileInitial: { fontSize: 22, color: colors.accent },
-    profileName: { fontSize: 18, fontWeight: "700", color: colors.textPrimary },
-    profileMode: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
-    profileChevron: { fontSize: 24, color: colors.textMuted },
+    profileName: { fontSize: 20, fontWeight: "700", color: colors.textPrimary },
     backButton: {
+      flexDirection: "row",
       alignSelf: "flex-start",
+      alignItems: "center",
+      gap: space.xs,
       minHeight: 44,
-      justifyContent: "center",
-      paddingRight: 12,
+      paddingRight: space.md,
     },
-    backText: { fontSize: 16, fontWeight: "600", color: colors.accent },
     infoRow: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
       paddingVertical: 12,
     },
-    infoLabel: { fontSize: 16, color: colors.textSecondary },
     infoValue: {
       fontSize: 16,
-      fontWeight: "600",
-      color: colors.textPrimary,
+      color: colors.textSecondary,
       maxWidth: "50%",
     },
-
-    warningValue: { fontSize: 16, fontWeight: "600", color: colors.warning },
+    warningValue: { fontSize: 16, color: colors.warning },
     settingRow: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      paddingVertical: 12,
+      paddingVertical: space.md,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
     settingLabel: {
       fontSize: 16,
@@ -3378,108 +3182,44 @@ const makeStyles = (colors: ThemeColors) =>
       color: colors.textPrimary,
       marginBottom: 4,
     },
-    settingDescription: { fontSize: 13, color: colors.textSecondary },
-    
-    
-    
-    
-    
+    settingDescription: { fontSize: 14, lineHeight: 20, color: colors.textSecondary },
     settingValue: { fontSize: 16, fontWeight: "600", color: colors.accent },
-    divider: { height: 1, backgroundColor: colors.surfaceBorder },
     tabOrderRow: {
       flexDirection: "row",
       alignItems: "center",
-      paddingVertical: 10,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.surfaceBorder,
+      gap: space.lg,
+      paddingVertical: space.md,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
-    tabOrderIcon: { fontSize: 22, width: 36 },
     tabOrderLabel: {
       flex: 1,
       fontSize: 16,
       fontWeight: "600",
       color: colors.textPrimary,
     },
-    tabOrderButton: {
-      width: 44,
-      height: 44,
-      marginLeft: 8,
-      borderRadius: 10,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.background,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-    },
-    tabOrderArrow: { fontSize: 16, color: colors.accent },
     dropdownItem: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      paddingVertical: 14,
-      paddingHorizontal: 4,
-      borderBottomWidth: 1,
+      minHeight: 48,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.separator,
     },
-    dropdownItemSelected: { backgroundColor: colors.accentLight },
-    dropdownItemText: {
-      fontSize: 16,
-      fontWeight: "500",
-      color: colors.textPrimary,
-    },
-    dropdownItemTextSelected: { color: colors.accent, fontWeight: "600" },
-    dropdownItemCheck: { fontSize: 18, color: colors.accent, marginLeft: 12 },
+    dropdownItemText: { fontSize: 16, color: colors.textPrimary },
     exampleBox: {
       backgroundColor: colors.background,
-      borderRadius: 12,
-      padding: 12,
-      marginBottom: 12,
-      gap: 8,
+      borderRadius: radius.md,
+      padding: space.md,
+      marginBottom: space.md,
+      gap: space.sm,
     },
-    exampleLabel: {
-      fontSize: 11,
-      fontWeight: "700",
-      color: colors.textMuted,
-      letterSpacing: 0.5,
-    },
-    exampleEmpty: { fontSize: 13, color: colors.textSecondary },
-    exampleCard: {
-      backgroundColor: colors.surface,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      padding: 10,
-      gap: 6,
-    },
-    exampleCardTitle: {
-      fontSize: 13,
-      fontWeight: "700",
-      color: colors.textPrimary,
-    },
+    exampleLabel: { fontSize: 12, color: colors.textMuted },
+    exampleEmpty: { fontSize: 14, color: colors.textSecondary },
+    exampleCardTitle: { fontSize: 14, fontWeight: "600", color: colors.textPrimary },
     exampleCardSubtitle: { fontSize: 12, color: colors.textSecondary },
-    exampleChip: {
-      alignSelf: "flex-start",
-      backgroundColor: colors.accentLight,
-      borderRadius: 8,
-      paddingVertical: 6,
-      paddingHorizontal: 10,
-    },
-    exampleChipText: { fontSize: 12, fontWeight: "600", color: colors.accent },
-    exampleBadge: {
-      alignSelf: "flex-start",
-      backgroundColor: colors.warningLight,
-      borderWidth: 1,
-      borderColor: colors.warning,
-      borderRadius: 10,
-      paddingVertical: 4,
-      paddingHorizontal: 10,
-    },
-    exampleBadgeText: {
-      fontSize: 11,
-      fontWeight: "700",
-      color: colors.warning,
-    },
-    
+    exampleChipText: { fontSize: 14, fontWeight: "600", color: colors.accent },
+    exampleBadgeText: { fontSize: 12, fontWeight: "600", color: colors.warning },
     errorText: { fontSize: 14, color: colors.error, marginTop: 4 },
     retryButton: {
       paddingVertical: 12,
@@ -3487,50 +3227,32 @@ const makeStyles = (colors: ThemeColors) =>
       justifyContent: "center",
     },
     retryButtonText: { fontSize: 16, fontWeight: "600", color: colors.accent },
-    droppedItem: {
-      fontSize: 13,
-      color: colors.textSecondary,
-      marginTop: 4,
-    },
-    syncButton: {
-      paddingVertical: 12,
-      alignItems: "center",
-      justifyContent: "center",
-      minHeight: 44,
-    },
-    syncButtonText: { fontSize: 16, fontWeight: "600", color: colors.accent },
-    
+    droppedItem: { fontSize: 14, color: colors.textSecondary, marginTop: space.xs },
     disabledButton: { opacity: 0.5 },
-    
-    
-    
     dangerText: { color: colors.error },
     modalDescription: {
-      fontSize: 15,
+      fontSize: 14,
       color: colors.textSecondary,
-      marginBottom: 20,
-      lineHeight: 22,
+      marginBottom: space.lg,
+      lineHeight: 20,
     },
     input: {
-      backgroundColor: colors.background,
-      borderRadius: 12,
-      padding: 16,
-      fontSize: 18,
+      backgroundColor: colors.inputBackground,
+      borderRadius: radius.md,
+      padding: space.md,
+      fontSize: 16,
       color: colors.textPrimary,
-      borderWidth: 2,
-      borderColor: colors.surfaceBorder,
-      marginBottom: 16,
+      marginBottom: space.lg,
     },
     dayListItem: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      padding: 16,
-      borderBottomWidth: 1,
+      gap: space.md,
+      minHeight: 56,
+      paddingVertical: space.md,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.separator,
-      backgroundColor: colors.surface,
-      borderRadius: 8,
-      marginBottom: 8,
     },
     dayListItemContent: { flex: 1 },
     dayListItemTitle: {
@@ -3540,20 +3262,8 @@ const makeStyles = (colors: ThemeColors) =>
       marginBottom: 4,
     },
     dayListItemSubtitle: { fontSize: 14, color: colors.textSecondary },
-    dayListItemBadges: { flexDirection: "row", gap: 8 },
-    completedBadge: {
-      backgroundColor: colors.successLight,
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      borderRadius: 12,
-    },
-    lockedBadge: {
-      backgroundColor: colors.warningLight,
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      borderRadius: 12,
-    },
-    badgeText: { fontSize: 13, fontWeight: "600", color: colors.textPrimary },
+    lockedText: { fontSize: 14, fontWeight: "600", color: colors.warning },
+    dayListItemBadges: { alignItems: "flex-end" },
     unblockButton: {
       minHeight: 48,
       minWidth: 48,
@@ -3561,14 +3271,7 @@ const makeStyles = (colors: ThemeColors) =>
       justifyContent: "center",
       alignItems: "center",
     },
-    emptyDayList: { padding: 40, alignItems: "center" },
-    emptyDayListText: {
-      fontSize: 15,
-      color: colors.textMuted,
-      textAlign: "center",
-    },
-    fullModalContent: { padding: 20, paddingBottom: 20 },
-
+    emptyDayListText: { fontSize: 14, color: colors.textMuted, textAlign: "center", padding: space.xl },
     avatarButton: {
       width: 72,
       height: 72,
@@ -3577,24 +3280,15 @@ const makeStyles = (colors: ThemeColors) =>
       backgroundColor: colors.inputBackground,
       alignItems: "center",
       justifyContent: "center",
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
     },
     avatarImage: { width: 72, height: 72 },
-    avatarPlaceholder: { color: colors.textMuted, fontWeight: "600" },
+    avatarPlaceholder: { fontSize: 12, fontWeight: "600", color: colors.textMuted },
     avatarRow: { flexDirection: "row", alignItems: "center", gap: 12 },
     fieldLabel: {
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: "600",
       color: colors.textSecondary,
-      marginBottom: 6,
-    },
-    warningBox: {
-      backgroundColor: colors.warningLight,
-      borderRadius: 10,
-      padding: 12,
-      marginTop: 6,
-      gap: 4,
+      marginBottom: space.xs,
     },
     warningBoxTitle: { color: colors.warning, fontSize: 14, fontWeight: "700" },
     removePhotoButton: {
@@ -3603,5 +3297,5 @@ const makeStyles = (colors: ThemeColors) =>
       justifyContent: "center",
       paddingHorizontal: 4,
     },
-    removePhotoText: { color: colors.error, fontSize: 15, fontWeight: "600" },
+    removePhotoText: { color: colors.error, fontSize: 16, fontWeight: "600" },
   });

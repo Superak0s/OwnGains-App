@@ -263,7 +263,7 @@ export const toSuggestions = (query: string, limit = 8): ExerciseSuggestion[] =>
       exercise.equipment,
     ]
       .filter(Boolean)
-      .join(" · "),
+      .join(", "),
   }));
 
 export const muscleGroups = once<string[]>(() =>

@@ -87,7 +87,7 @@ it("reloads the list when the day changes while the screen stays open", async ()
   jest.useFakeTimers({ now: new Date(2026, 9, 14, 23, 59, 45) })
   listReturns([supp({ takenToday: true, dosesToday: 1 })], [supp()])
   await renderWithProviders(<SupplementsScreen />)
-  expect(await screen.findByText("✓ Done")).toBeTruthy()
+  expect(await screen.findByText("Done")).toBeTruthy()
 
   await act(async () => {
     jest.advanceTimersByTime(30_000)
@@ -186,16 +186,16 @@ it("makes the user enter the dose for a template instead of suggesting one", asy
   api.create.mockResolvedValue({ success: true, supplement: supp() })
   await renderWithProviders(<SupplementsScreen />)
 
-  await fireEvent.press(await screen.findByText("+ Add"))
+  await fireEvent.press(await screen.findByText("Add"))
   await fireEvent.press(screen.getByText("Magnesium"))
   expect(screen.getByLabelText("Supplement name").props.value).toBe("Magnesium")
   expect(screen.getByLabelText("Dose amount").props.value).toBe("")
 
-  await fireEvent.press(screen.getByText("Add Supplement"))
+  await fireEvent.press(screen.getByText("Add supplement"))
   expect(api.create).not.toHaveBeenCalled()
 
   await fireEvent.changeText(screen.getByLabelText("Dose amount"), "200")
-  await fireEvent.press(screen.getByText("Add Supplement"))
+  await fireEvent.press(screen.getByText("Add supplement"))
   expect(api.create).toHaveBeenCalledWith(
     expect.objectContaining({ name: "Magnesium", unit: "mg", defaultAmount: 200, color: "#059669" }),
   )
@@ -206,10 +206,10 @@ it("adds a supplement once when save is tapped twice in a row", async () => {
   api.create.mockReturnValue(pending.promise)
   await renderWithProviders(<SupplementsScreen />)
 
-  await fireEvent.press(await screen.findByText("+ Add"))
+  await fireEvent.press(await screen.findByText("Add"))
   await fireEvent.press(screen.getByText("Magnesium"))
   await fireEvent.changeText(screen.getByLabelText("Dose amount"), "200")
-  const save = screen.getByText("Add Supplement")
+  const save = screen.getByText("Add supplement")
   // One outer act: renders flush only when it ends, so the second tap runs before the re-render.
   await act(async () => {
     const taps = [fireEvent.press(save), fireEvent.press(save)]

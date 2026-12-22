@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
 } from "react-native"
 import { FONTS, TEXT_SCALES, Text, TextInput, type FontId } from "@shared/components/Text"
+import { Icon } from "@shared/components/Icon";
 import { Chip } from "./ui"
 import {
   useTheme,
@@ -286,7 +287,7 @@ function ThemeCard({
               accessibilityRole='button'
               accessibilityLabel='Delete theme'
             >
-              <Text style={cardStyles.iconBtnText}>🗑️</Text>
+              <Icon name="trash" size={18} color={ui.error} />
             </TouchableOpacity>
           )}
         </View>
@@ -297,8 +298,8 @@ function ThemeCard({
 
 const cardStyles = StyleSheet.create({
   container: {
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: 14,
+    borderWidth: 1,
     marginBottom: 14,
     overflow: "hidden",
     flexDirection: "row",
@@ -325,7 +326,7 @@ const cardStyles = StyleSheet.create({
   },
   previewBtn: {
     height: 14,
-    borderRadius: 7,
+    borderRadius: 6,
   },
   info: { flex: 1, padding: 12 },
   titleRow: {
@@ -334,26 +335,25 @@ const cardStyles = StyleSheet.create({
     gap: 8,
     marginBottom: 4,
   },
-  name: { fontSize: 15, fontWeight: "700", flex: 1 },
+  name: { fontSize: 16, fontWeight: "700", flex: 1 },
   activeBadge: { borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
-  activeBadgeText: { fontSize: 10, fontWeight: "700" },
+  activeBadgeText: { fontSize: 12, fontWeight: "700" },
   desc: { fontSize: 12, marginBottom: 4, lineHeight: 16 },
-  author: { fontSize: 11, marginBottom: 8, fontStyle: "italic" },
+  author: { fontSize: 12, marginBottom: 8, fontStyle: "italic" },
   actions: { flexDirection: "row", gap: 8, alignItems: "center" },
   btn: {
-    borderRadius: 8,
+    borderRadius: 6,
     paddingHorizontal: 14,
     paddingVertical: 7,
   },
-  btnText: { fontSize: 13, fontWeight: "700" },
+  btnText: { fontSize: 14, fontWeight: "700" },
   iconBtn: {
     width: 34,
     height: 34,
-    borderRadius: 8,
+    borderRadius: 6,
     alignItems: "center",
     justifyContent: "center",
   },
-  iconBtnText: { fontSize: 16 },
 })
 
 function ColorPickerRow({
@@ -440,23 +440,23 @@ const pickerStyles = StyleSheet.create({
   swatch: {
     width: 30,
     height: 30,
-    borderRadius: 8,
+    borderRadius: 6,
     marginRight: 10,
     borderWidth: 1,
   },
   labelCol: { flex: 1 },
-  label: { fontSize: 13, fontWeight: "600" },
-  desc: { fontSize: 11 },
+  label: { fontSize: 14, fontWeight: "600" },
+  desc: { fontSize: 12 },
   input: {
     width: 90,
-    borderRadius: 8,
+    borderRadius: 6,
     borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
   },
-  errorText: { fontSize: 11, fontWeight: "600", marginTop: 4 },
+  errorText: { fontSize: 12, fontWeight: "600", marginTop: 4 },
 })
 
 export default function ThemeEditorModal({
@@ -522,19 +522,19 @@ export default function ThemeEditorModal({
     multiline?: boolean
   }> = [
     {
-      label: "THEME NAME *",
+      label: "Theme name (required)",
       value: themeName,
       set: setThemeName,
       placeholder: "My Awesome Theme",
     },
     {
-      label: "AUTHOR (optional)",
+      label: "Author (optional)",
       value: themeAuthor,
       set: setThemeAuthor,
       placeholder: "@yourusername",
     },
     {
-      label: "DESCRIPTION (optional)",
+      label: "Description (optional)",
       value: themeDesc,
       set: setThemeDesc,
       placeholder: "A brief description of your theme…",
@@ -612,7 +612,7 @@ export default function ThemeEditorModal({
       alert(
         "Theme saved!",
         `"${newTheme.name}" is now active.`,
-        [{ text: "🎉 Awesome" }],
+        [{ text: "OK" }],
         "success",
       )
     } catch (error) {
@@ -660,7 +660,7 @@ export default function ThemeEditorModal({
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title='🎨 Themes'
+      title='Themes'
       showCancelButton={false}
       showConfirmButton={false}
       fullHeight
@@ -719,7 +719,7 @@ export default function ThemeEditorModal({
               ))}
             </View>
             <Text style={[s.sectionHeader, { color: colors.textSecondary }]}>
-              TEXT SIZE
+              Text size
             </Text>
             <View style={s.chipRow}>
               {TEXT_SCALES.map((k) => (
@@ -777,7 +777,7 @@ export default function ThemeEditorModal({
               onPress={() => setTab("create")}
             >
               <Text style={[s.createCtaText, { color: colors.accent }]}>
-                ✨ Create a custom theme
+                Create a custom theme
               </Text>
             </TouchableOpacity>
           </View>
@@ -835,7 +835,7 @@ export default function ThemeEditorModal({
                     { color: previewColors.textSecondary },
                   ]}
                 >
-                  3 exercises · 45 min
+                  3 exercises, 45 min
                 </Text>
                 <View
                   style={[
@@ -858,7 +858,7 @@ export default function ThemeEditorModal({
 
             {bodyContrast < MIN_BODY_CONTRAST && (
               <Text style={[s.contrastWarning, { color: colors.warning }]}>
-                {`⚠ Text on background is ${bodyContrast.toFixed(
+                {`Text on background is ${bodyContrast.toFixed(
                   1,
                 )}:1, under the ${MIN_BODY_CONTRAST}:1 minimum. This theme will be hard to read.`}
               </Text>
@@ -882,7 +882,7 @@ export default function ThemeEditorModal({
             ))}
 
             <Text style={[s.fieldLabel, { color: colors.textSecondary }]}>
-              START FROM
+              Start from
             </Text>
             <View style={s.presetRow}>
               {(["light", "dark"] as const).map((p) => (
@@ -902,9 +902,6 @@ export default function ThemeEditorModal({
                   ]}
                   onPress={() => applyPreset(p)}
                 >
-                  <Text style={{ fontSize: 18 }}>
-                    {p === "light" ? "☀️" : "🌙"}
-                  </Text>
                   <Text
                     style={[
                       s.presetChipLabel,
@@ -923,7 +920,7 @@ export default function ThemeEditorModal({
             {!showAdvanced && (
               <>
             <Text style={[s.fieldLabel, { color: colors.textSecondary }]}>
-              QUICK COLORS
+              Quick colors
             </Text>
             <Text style={[s.hint, { color: colors.textMuted }]}>
               These four values auto-generate the rest of the palette.
@@ -998,7 +995,7 @@ export default function ThemeEditorModal({
               }}
             >
               <Text style={[s.advancedToggleText, { color: colors.accent }]}>
-                {showAdvanced ? "⬆ Hide" : "⬇ Show"} Advanced Color Editor
+                {showAdvanced ? "Hide all colors" : "Edit all colors"}
               </Text>
             </TouchableOpacity>
 
@@ -1018,7 +1015,7 @@ export default function ThemeEditorModal({
                     { color: colors.textSecondary, marginBottom: 12 },
                   ]}
                 >
-                  ALL COLOR TOKENS
+                  All colors
                 </Text>
                 {COLOR_ROWS.map((row) => (
                   <ColorPickerRow
@@ -1045,7 +1042,7 @@ export default function ThemeEditorModal({
                 <ActivityIndicator color={colors.textOnAccent} />
               ) : (
                 <Text style={[s.saveBtnText, { color: colors.textOnAccent }]}>
-                  ✓ Save & Apply Theme
+                  Save and apply
                 </Text>
               )}
             </TouchableOpacity>
@@ -1071,27 +1068,25 @@ const s = StyleSheet.create({
     borderBottomColor: "transparent",
   },
   tabText: { fontSize: 14, fontWeight: "600" },
-  tabTextActive: { fontWeight: "800" },
+  tabTextActive: { fontWeight: "700" },
   content: { paddingTop: 8, paddingBottom: 32 },
   sectionHeader: {
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 0.8,
+    fontSize: 14,
+    fontWeight: "600",
     marginBottom: 10,
     marginTop: 4,
   },
   createCta: {
-    borderWidth: 2,
-    borderStyle: "dashed",
-    borderRadius: 14,
+    borderWidth: 1,
+    borderRadius: 10,
     padding: 18,
     alignItems: "center",
     marginTop: 8,
   },
-  createCtaText: { fontSize: 15, fontWeight: "700" },
+  createCtaText: { fontSize: 16, fontWeight: "700" },
 
   previewStrip: {
-    borderRadius: 16,
+    borderRadius: 14,
     padding: 12,
     marginBottom: 20,
   },
@@ -1106,31 +1101,30 @@ const s = StyleSheet.create({
   previewStripDot: { width: 10, height: 10, borderRadius: 5 },
   previewStripTitle: { fontSize: 14, fontWeight: "700" },
   previewStripCard: {
-    borderRadius: 12,
+    borderRadius: 10,
     padding: 14,
     borderWidth: 1,
   },
-  previewStripHeading: { fontSize: 15, fontWeight: "700", marginBottom: 4 },
+  previewStripHeading: { fontSize: 16, fontWeight: "700", marginBottom: 4 },
   previewStripSub: { fontSize: 12, marginBottom: 12 },
   previewStripBtn: {
-    borderRadius: 8,
+    borderRadius: 6,
     paddingVertical: 8,
     alignItems: "center",
   },
 
   fieldLabel: {
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 0.7,
+    fontSize: 14,
+    fontWeight: "600",
     marginBottom: 6,
     marginTop: 16,
   },
   hint: { fontSize: 12, marginBottom: 10, lineHeight: 17 },
   textInput: {
-    borderRadius: 12,
-    borderWidth: 1.5,
+    borderRadius: 10,
+    borderWidth: 1,
     padding: 14,
-    fontSize: 15,
+    fontSize: 16,
   },
   textArea: { minHeight: 60, textAlignVertical: "top" },
 
@@ -1138,8 +1132,8 @@ const s = StyleSheet.create({
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 },
   presetChip: {
     flex: 1,
-    borderWidth: 2,
-    borderRadius: 12,
+    borderWidth: 1,
+    borderRadius: 10,
     paddingVertical: 14,
     alignItems: "center",
     gap: 6,
@@ -1148,7 +1142,7 @@ const s = StyleSheet.create({
 
   quickColorsCard: {
     borderRadius: 14,
-    borderWidth: 1.5,
+    borderWidth: 1,
     padding: 14,
     gap: 10,
   },
@@ -1156,23 +1150,23 @@ const s = StyleSheet.create({
   quickSwatch: {
     width: 28,
     height: 28,
-    borderRadius: 7,
+    borderRadius: 6,
     borderWidth: 1,
   },
-  quickColorLabel: { flex: 1, fontSize: 13, fontWeight: "600" },
+  quickColorLabel: { flex: 1, fontSize: 14, fontWeight: "600" },
   quickColorInput: {
     width: 100,
-    borderRadius: 8,
+    borderRadius: 6,
     borderWidth: 1,
     padding: 8,
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
   },
 
   advancedToggle: {
     marginTop: 14,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 10,
     padding: 14,
     alignItems: "center",
   },
@@ -1180,7 +1174,7 @@ const s = StyleSheet.create({
 
   advancedCard: {
     borderRadius: 14,
-    borderWidth: 1.5,
+    borderWidth: 1,
     padding: 14,
     marginTop: 12,
   },
@@ -1191,8 +1185,8 @@ const s = StyleSheet.create({
     paddingVertical: 16,
     alignItems: "center",
   },
-  saveBtnText: { fontSize: 16, fontWeight: "800" },
-  errorText: { fontSize: 11, fontWeight: "600", marginTop: 4 },
+  saveBtnText: { fontSize: 16, fontWeight: "700" },
+  errorText: { fontSize: 12, fontWeight: "600", marginTop: 4 },
   contrastWarning: {
     fontSize: 12,
     fontWeight: "600",

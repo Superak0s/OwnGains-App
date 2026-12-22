@@ -17,7 +17,6 @@ import {
   RefreshControl,
   ActivityIndicator,
 } from "react-native";
-import { Text } from "@shared/components/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@shared/context/AuthContext";
 import { onLocalOnlyFeaturesChange } from "@shared/services/localOnlyFeatures";
@@ -275,34 +274,30 @@ function useTrackingBoards(userId: string | null, activeTab: string) {
 }
 
 interface DayTabMeta {
-  icon: string;
   title: string;
   actionLabel: string;
 }
 
 const DAY_TAB_META: Record<string, DayTabMeta> = {
-  weight: { icon: "⚖️", title: "Weight", actionLabel: "Log Weight" },
-  macros: { icon: "🥗", title: "Macros", actionLabel: "Log Macros" },
-  photos: { icon: "📸", title: "Photos", actionLabel: "Add Photo" },
+  weight: { title: "Weight", actionLabel: "Log weight" },
+  macros: { title: "Macros", actionLabel: "Log macros" },
+  photos: { title: "Photos", actionLabel: "Add photo" },
   bodyfat: {
-    icon: "📐",
-    title: "Body Fat",
-    actionLabel: "Calculate Body Fat",
+    title: "Body fat",
+    actionLabel: "Calculate body fat",
   },
   measurements: {
-    icon: "📏",
     title: "Measurements",
-    actionLabel: "Log Measurements",
+    actionLabel: "Log measurements",
   },
-  hydration: { icon: "💧", title: "Hydration", actionLabel: "Log Water" },
-  soreness: { icon: "💪", title: "Soreness", actionLabel: "Log Soreness" },
-  menstrual: { icon: "🌸", title: "Cycle", actionLabel: "Log Cycle" },
+  hydration: { title: "Hydration", actionLabel: "Log water" },
+  soreness: { title: "Soreness", actionLabel: "Log soreness" },
+  menstrual: { title: "Cycle", actionLabel: "Log cycle" },
 };
 const VIEW_ONLY_TABS = TRACKING_TABS.filter((t) => t.key !== "health");
 const DAY_TAB_FALLBACK: DayTabMeta = {
-  icon: "📐",
   title: "Entry",
-  actionLabel: "Add Entry",
+  actionLabel: "Add entry",
 };
 
 export default function TrackingScreen({
@@ -796,7 +791,7 @@ export default function TrackingScreen({
           entry.fat == null ? null : `F ${Number(entry.fat).toFixed(0)}g`,
         ]
           .filter(Boolean)
-          .join(" · "),
+          .join(", "),
         deleteLabel: "Delete meal entry",
         onDelete: () => macros.deleteMacroEntry(entry),
       }));
@@ -809,14 +804,14 @@ export default function TrackingScreen({
           title: `${Number(entry.percentage).toFixed(1)}%`,
           meta: hasTapeMeasurements(entry)
             ? [
-                `Waist ${m?.waist == null ? "—" : Number(m.waist).toFixed(1)} cm`,
-                `Neck ${m?.neck == null ? "—" : Number(m.neck).toFixed(1)} cm`,
+                m?.waist == null ? null : `Waist ${Number(m.waist).toFixed(1)} cm`,
+                m?.neck == null ? null : `Neck ${Number(m.neck).toFixed(1)} cm`,
                 m?.hip != null && m.hip !== 0
                   ? `Hip ${Number(m.hip).toFixed(1)} cm`
                   : null,
               ]
                 .filter(Boolean)
-                .join(" · ")
+                .join(", ")
             : "Health Connect",
           deleteLabel: "Delete body fat entry",
           onDelete: () => bodyFat.deleteBodyFatEntry(entry),
@@ -834,7 +829,7 @@ export default function TrackingScreen({
             entry.armRightCm == null ? null : `R arm ${entry.armRightCm} cm`,
           ]
             .filter(Boolean)
-            .join(" · ") || "Measurement",
+            .join(", ") || "Measurement",
         meta: timeOf(entry.measuredAt),
         deleteLabel: "Delete measurement entry",
         onDelete: () => measurements.deleteMeasurementEntry(entry),
@@ -850,7 +845,7 @@ export default function TrackingScreen({
     } else if (tab === "soreness") {
       rows = (existingEntries as SorenessEntry[]).map((entry, i) => ({
         key: entry.id ?? i,
-        title: entry.muscleGroup ?? "—",
+        title: entry.muscleGroup ?? "Unknown muscle",
         meta: `Intensity ${entry.intensity ?? 0}/10`,
         deleteLabel: "Delete soreness entry",
         onDelete: () => soreness.deleteSorenessEntry(entry),
@@ -884,7 +879,7 @@ export default function TrackingScreen({
             right={
               row.onDelete ? (
                 <IconButton
-                  glyph='🗑'
+                  icon="trash"
                   label={row.deleteLabel}
                   tone='danger'
                   onPress={row.onDelete}
@@ -1134,7 +1129,6 @@ export default function TrackingScreen({
           setDayModal(null);
           setSelectedLogDate(null);
         }}
-        styles={styles}
       />
       {AlertComponent}
     </>
@@ -1195,7 +1189,6 @@ export default function TrackingScreen({
 
           {tabLoadError === activeTab && (
             <Placeholder
-              icon='⚠️'
               text="Couldn't load this tab's data."
               action={{
                 label: "Try again",
@@ -1226,7 +1219,6 @@ export default function TrackingScreen({
             activeBoard.isLoaded &&
             activeBoard.widgets.length === 0 && (
               <Placeholder
-                icon='🧩'
                 text='This tab is empty. Pick the widgets you want to see.'
                 action={{
                   label: "Add a widget",
@@ -1273,50 +1265,37 @@ function DayModal({
   openLogModalForTab,
   existingEntriesContent,
   onClose,
-  styles,
 }: {
   readonly dayModal: DayModalState | null;
   readonly activeTab: string;
   readonly openLogModalForTab: ((tab: string) => void) | null;
   readonly existingEntriesContent: React.ReactNode;
   readonly onClose: () => void;
-  readonly styles: ReturnType<typeof makeStyles>;
 }) {
   const meta = DAY_TAB_META[dayModal?.tab ?? ""] ?? DAY_TAB_FALLBACK;
   return (
     <ModalSheet
       visible={!!dayModal}
       onClose={onClose}
+      title={meta.title}
+      subtitle={
+        dayModal?.isToday
+          ? "Today"
+          : dayModal?.date &&
+            formatDate(dayModal.date, {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+            })
+      }
       showCancelButton={false}
       showConfirmButton={false}
       scrollable={true}
     >
-      <View style={styles.dayModalHeader}>
-        <View style={styles.dayModalIconCircle}>
-          <Text style={styles.dayModalIcon}>{meta.icon}</Text>
-        </View>
-        <View style={styles.dayModalHeaderText}>
-          <Text style={styles.dayModalTitle}>{meta.title}</Text>
-          <Text style={styles.dayModalSubtitle}>
-            {dayModal?.isToday
-              ? "Today"
-              : dayModal?.date &&
-                formatDate(dayModal.date, {
-                  weekday: "long",
-                  month: "long",
-                  day: "numeric",
-                })}
-          </Text>
-        </View>
-      </View>
-      <View style={styles.dayModalDivider} />
       {existingEntriesContent}
       {(!dayModal?.existingEntries ||
         dayModal.existingEntries.length === 0) && (
-        <View style={styles.dayModalEmptyState}>
-          <Text style={styles.dayModalEmptyIcon}>{meta.icon}</Text>
-          <Text style={styles.dayModalEmptyText}>No entries for this day</Text>
-        </View>
+        <Placeholder text="No entries for this day" />
       )}
       {openLogModalForTab && (
         <Button

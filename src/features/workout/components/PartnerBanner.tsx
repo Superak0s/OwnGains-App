@@ -4,11 +4,9 @@ import {
   View,
   TouchableOpacity,
   Animated,
-  StyleSheet,
 } from "react-native";
 import { Text } from "@shared/components/Text";
 import { useTheme } from "@shared/context/ThemeContext";
-import type { ThemeColors } from "@shared/context/ThemeContext";
 import type { PartnerProgress } from "@shared/context/hooks/useJointSession";
 import { getPartnerStatusText } from "../utils";
 import { makeTrainerBannerStyles } from "./TrainerBanner";
@@ -32,7 +30,7 @@ export function PartnerBanner({
   onLeave,
 }: Readonly<PartnerBannerProps>): React.JSX.Element {
   const { colors } = useTheme();
-  const bannerStyles = makeBannerStyles(colors);
+  const bannerStyles = makeTrainerBannerStyles(colors);
   const pulse = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -73,32 +71,13 @@ export function PartnerBanner({
         <Text style={bannerStyles.status}>{statusText}</Text>
       </Text>
       <TouchableOpacity
-        style={bannerStyles.leaveBtn}
+        style={bannerStyles.stopButton}
         accessibilityRole='button'
         accessibilityLabel='Leave joint session'
-        hitSlop={12}
         onPress={onLeave}
       >
-        <Text style={bannerStyles.leaveBtnText}>Leave</Text>
+        <Text style={bannerStyles.name}>Leave</Text>
       </TouchableOpacity>
     </Animated.View>
   );
 }
-
-const makeBannerStyles = (colors: ThemeColors) =>
-  StyleSheet.create({
-    ...makeTrainerBannerStyles(colors),
-    leaveBtn: {
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      borderRadius: 6,
-      backgroundColor: colors.surfaceElevated,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-    },
-    leaveBtnText: {
-      color: colors.textSecondary,
-      fontSize: 14,
-      fontWeight: "600",
-    },
-  });

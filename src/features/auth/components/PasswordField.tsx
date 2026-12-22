@@ -8,7 +8,9 @@ import {
   type ViewStyle,
   type TextInputInstance,
 } from "react-native";
-import { Text, TextInput } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { TextInput } from "@shared/components/Text";
+import { radius } from "@shared/components/ui";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 
 type Props = Omit<TextInputProps, "style" | "secureTextEntry"> & {
@@ -46,7 +48,7 @@ export default function PasswordField({
         accessibilityRole='button'
         accessibilityLabel={`${shown ? "Hide" : "Show"} ${toggleLabel}`}
       >
-        <Text style={styles.eyeIcon}>{shown ? "🙈" : "👁️"}</Text>
+        <Icon name={shown ? "eyeOff" : "eye"} />
       </TouchableOpacity>
     </View>
   );
@@ -57,17 +59,21 @@ const makeStyles = (colors: ThemeColors) =>
     container: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: colors.surface,
-      borderRadius: 12,
+      backgroundColor: colors.inputBackground,
+      borderRadius: radius.md,
       borderWidth: 1,
-      borderColor: colors.surfaceBorder,
+      borderColor: colors.inputBorder,
     },
     input: {
       flex: 1,
-      padding: 16,
+      padding: 12,
       fontSize: 16,
       color: colors.textPrimary,
     },
-    eyeButton: { padding: 16 },
-    eyeIcon: { fontSize: 20 },
+    eyeButton: {
+      width: 48,
+      minHeight: 44,
+      alignItems: "center",
+      justifyContent: "center",
+    },
   });

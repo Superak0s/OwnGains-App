@@ -76,7 +76,7 @@ const READERS: Record<HealthWidgetType, Reader> = {
       return metric({
         value: String(Math.round(result.BPM_AVG)),
         unit: "bpm",
-        meta: `Today · ${result.BPM_MIN} to ${result.BPM_MAX} bpm`,
+        meta: `Today, ${result.BPM_MIN} to ${result.BPM_MAX} bpm`,
       });
     },
   },

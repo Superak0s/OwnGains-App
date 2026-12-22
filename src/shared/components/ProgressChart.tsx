@@ -7,6 +7,7 @@ import {
 } from "react-native";
 import { Text } from "@shared/components/Text";
 import { useTheme, type ThemeColors } from "../context/ThemeContext";
+import { radius, type } from "./ui";
 import { useWidgetSize } from "./widgets/widgetSize";
 import ChartView from "./chart/ChartView";
 import ExpandedChart from "./chart/ExpandedChart";
@@ -31,7 +32,6 @@ export interface ChartMetric {
 
 interface ProgressChartProps {
   readonly title?: string;
-  readonly icon?: string;
   readonly points?: ChartPoint[];
   /** Alternative series the expanded view can switch between. The first is the default. */
   readonly metrics?: ChartMetric[];
@@ -52,7 +52,6 @@ const MAX_SMALL_POINTS = 60;
 
 export default function ProgressChart({
   title,
-  icon,
   points = [],
   metrics,
   chartId,
@@ -124,7 +123,6 @@ export default function ProgressChart({
     <View style={styles.chartSection}>
       {title && (
         <Text style={styles.chartTitle} accessibilityElementsHidden importantForAccessibility='no-hide-descendants'>
-          {icon ? `${icon} ` : ""}
           {label}
         </Text>
       )}
@@ -201,19 +199,16 @@ const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     chartSection: { marginBottom: 25 },
     chartTitle: {
-      fontSize: 18,
-      fontWeight: "bold",
+      ...type.heading,
       color: colors.textPrimary,
-      marginBottom: 15,
+      marginBottom: 12,
     },
     empty: {
       marginVertical: 8,
-      borderRadius: 16,
+      borderRadius: radius.md,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: colors.surfaceElevated,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
     },
     emptyText: { fontSize: 14, color: colors.textSecondary },
     goalButton: {
@@ -221,11 +216,6 @@ const makeStyles = (colors: ThemeColors) =>
       marginTop: 8,
       minHeight: 44,
       justifyContent: "center",
-      paddingHorizontal: 14,
-      borderRadius: 16,
-      backgroundColor: colors.surfaceElevated,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
     },
     projectionChip: {
       position: "absolute",
@@ -233,13 +223,13 @@ const makeStyles = (colors: ThemeColors) =>
       right: 8,
       paddingHorizontal: 10,
       paddingVertical: 4,
-      borderRadius: 12,
+      borderRadius: radius.sm,
       backgroundColor: colors.surfaceElevated,
       borderWidth: 1,
       borderColor: colors.surfaceBorder,
     },
     projectionChipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
     projectionText: { fontSize: 12, fontWeight: "600", color: colors.textPrimary },
-    goalText: { fontSize: 14, color: colors.textPrimary },
+    goalText: { fontSize: 14, fontWeight: "600", color: colors.accent },
     goalTextActive: { color: colors.textOnAccent },
   });

@@ -14,7 +14,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import ScreenTitle from "@shared/components/ScreenTitle";
 import InboxButton from "@features/messages/InboxButton";
 import { useAlert } from "@shared/components/CustomAlert";
-import { Button, EmptyState } from "@shared/components/ui";
+import { Button, EmptyState, Row, space } from "@shared/components/ui";
 import { useAuth } from "@shared/context/AuthContext";
 import { useWorkoutPick } from "@shared/context/WorkoutContext";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
@@ -214,7 +214,7 @@ export default function ClientsScreen(): React.JSX.Element {
 
   const sendProgram = (client: ClientSummary, splits: string[]) => {
     if (!workoutData) {
-      alert("No Program Loaded", "Load a workout program first before sending it.", [{ text: "OK" }], "info");
+      alert("No program loaded", "Load a workout program first before sending it.", [{ text: "OK" }], "info");
       return;
     }
     const send = async () => {
@@ -243,8 +243,8 @@ export default function ClientsScreen(): React.JSX.Element {
 
   const now = new Date();
   const { attention, onTrack } = groupRoster(clients ?? [], now);
-  const renderRow = (c: ClientSummary) => (
-    <ClientRow key={c.userId} client={c} now={now} onPress={setSelected} />
+  const renderRow = (c: ClientSummary, i: number, list: ClientSummary[]) => (
+    <ClientRow key={c.userId} client={c} now={now} last={i === list.length - 1} onPress={setSelected} />
   );
 
   const takenIds = new Set([...(clients ?? []).map((c) => c.userId), ...sent.map((r) => r.toUserId)]);
@@ -252,9 +252,7 @@ export default function ClientsScreen(): React.JSX.Element {
   const errorBox = error && (
     <View style={styles.errorBox}>
       <Text style={styles.message}>{error}</Text>
-      <TouchableOpacity style={styles.retry} onPress={() => void refresh()} accessibilityRole="button">
-        <Text style={styles.addText}>Retry</Text>
-      </TouchableOpacity>
+      <Button label="Retry" variant="quiet" onPress={() => void refresh()} />
     </View>
   );
 
@@ -307,22 +305,24 @@ export default function ClientsScreen(): React.JSX.Element {
     );
   }
 
-  function renderSent(r: TrainerRequest) {
+  function renderSent(r: TrainerRequest, i: number) {
     return (
-          <View key={r.id} style={styles.sentRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.sentName}>{r.toUsername}</Text>
-              <Text style={styles.sentStatus}>{`Sent ${daysAgoText(r.createdAt, now)}`}</Text>
-            </View>
-            <TouchableOpacity
-              style={styles.retry}
-              onPress={() => cancelRequest(r)}
-              accessibilityRole="button"
-              accessibilityLabel={`Cancel request to ${r.toUsername}`}
-            >
-              <Text style={styles.cancelText}>Cancel</Text>
-            </TouchableOpacity>
-          </View>
+      <Row
+        key={r.id}
+        title={r.toUsername}
+        meta={`Sent ${daysAgoText(r.createdAt, now)}`}
+        last={i === sent.length - 1}
+        right={
+          <TouchableOpacity
+            style={styles.cancel}
+            onPress={() => cancelRequest(r)}
+            accessibilityRole="button"
+            accessibilityLabel={`Cancel request to ${r.toUsername}`}
+          >
+            <Text style={styles.cancelText}>Cancel</Text>
+          </TouchableOpacity>
+        }
+      />
     );
   }
 
@@ -335,16 +335,9 @@ export default function ClientsScreen(): React.JSX.Element {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}
       >
         <View style={styles.titleRow}>
-          <ScreenTitle title="Clients" style={{ flex: 1 }} />
+          <ScreenTitle title="Clients" style={styles.title} />
           <InboxButton />
-          <TouchableOpacity
-            style={styles.addButton}
-            onPress={() => setAdding(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Add client"
-          >
-            <Text style={styles.addText}>+ Add client</Text>
-          </TouchableOpacity>
+          <Button label="Add client" variant="quiet" onPress={() => setAdding(true)} />
         </View>
         {body}
       </ScrollView>
@@ -385,24 +378,11 @@ export default function ClientsScreen(): React.JSX.Element {
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-    titleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-    addButton: { minHeight: 48, paddingHorizontal: 12, justifyContent: "center" },
-    addText: { color: colors.accent, fontWeight: "600", fontSize: 15 },
-    emptyLine: { color: colors.textMuted, fontSize: 13 },
-    message: { color: colors.textSecondary, fontSize: 14, textAlign: "center", marginTop: 8 },
-    errorBox: { alignItems: "center", marginBottom: 8 },
-    retry: { minHeight: 48, paddingHorizontal: 12, justifyContent: "center" },
-    cancelText: { color: colors.error, fontWeight: "600" },
-    sentRow: {
-      minHeight: 48,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      padding: 12,
-      borderRadius: 12,
-      marginBottom: 8,
-      backgroundColor: colors.surface,
-    },
-    sentName: { color: colors.textPrimary, fontSize: 16 },
-    sentStatus: { color: colors.textSecondary, fontSize: 13, marginTop: 2 },
+    titleRow: { flexDirection: "row", alignItems: "center", gap: space.sm, marginBottom: space.lg },
+    title: { flex: 1, marginBottom: 0 },
+    emptyLine: { color: colors.textMuted, fontSize: 14 },
+    message: { color: colors.textSecondary, fontSize: 14 },
+    errorBox: { gap: space.sm, marginBottom: space.lg },
+    cancel: { minHeight: 44, paddingLeft: space.md, justifyContent: "center" },
+    cancelText: { color: colors.error, fontSize: 14, fontWeight: "600" },
   });

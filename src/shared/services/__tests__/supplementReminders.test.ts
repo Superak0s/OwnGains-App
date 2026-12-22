@@ -230,7 +230,7 @@ describe("scheduleTimeReminder", () => {
     expect(arg.identifier).toBe("supplement-time-42-1");
     expect(arg.trigger).toEqual({ type: "daily", hour: 8, minute: 30 });
     expect(arg.content.channelId).toBe("supplement-reminders");
-    expect(arg.content.title).toBe("💊 Time for Creatine!");
+    expect(arg.content.title).toBe("Time for Creatine");
   });
 
   it("arms an alarm as a daily alarm clock at the next 08:30 on the alarm channel", async () => {

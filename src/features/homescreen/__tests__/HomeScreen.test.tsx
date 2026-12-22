@@ -132,7 +132,7 @@ it("tells the user when changing day fails", async () => {
   await fireEvent.press(await screen.findByLabelText("Change day"))
   await fireEvent.press(await screen.findByLabelText("Day 2, Back"))
 
-  expect(await screen.findByText("Couldn't Change Day")).toBeTruthy()
+  expect(await screen.findByText("Couldn't change day")).toBeTruthy()
 })
 
 it("syncs before reloading history on pull to refresh", async () => {

@@ -7,6 +7,8 @@ import {
 } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
+import { Icon } from "@shared/components/Icon";
+import { Button, Row, radius, space } from "@shared/components/ui";
 import ModalSheet from "@shared/components/ModalSheet";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import { captureException } from "@shared/services/crashReporting";
@@ -100,20 +102,11 @@ export default function AddClientSheet({
             barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
             onBarcodeScanned={scanError ? undefined : onScanned}
           />
-          <Text style={styles.scannerHint}>
-            {scanError ?? "Point your camera at the QR code under My QR Code in their Friends tab"}
-          </Text>
         </View>
-        {scanError && (
-          <TouchableOpacity
-            style={styles.searchButton}
-            onPress={() => setScanError(null)}
-            accessibilityRole="button"
-            accessibilityLabel="Scan again"
-          >
-            <Text style={styles.searchButtonText}>Scan again</Text>
-          </TouchableOpacity>
-        )}
+        <Text style={styles.hint}>
+          {scanError ?? "Point your camera at the QR code under My QR Code in their Friends tab"}
+        </Text>
+        {scanError && <Button label="Scan again" full onPress={() => setScanError(null)} />}
       </ModalSheet>
     );
 
@@ -141,22 +134,20 @@ export default function AddClientSheet({
           returnKeyType="search"
           accessibilityLabel="Client username"
         />
-        <TouchableOpacity
-          style={[styles.searchButton, !canSearch && styles.disabled]}
+        <Button
+          label="Search"
+          style={styles.searchButton}
           disabled={!canSearch}
           onPress={() => void search()}
-          accessibilityRole="button"
           accessibilityLabel="Search users"
-        >
-          <Text style={styles.searchButtonText}>Search</Text>
-        </TouchableOpacity>
+        />
         <TouchableOpacity
           style={styles.scanButton}
           onPress={() => void startScan()}
           accessibilityRole="button"
           accessibilityLabel="Scan a client's QR code"
         >
-          <Text style={styles.scanIcon}>📷</Text>
+          <Icon name="camera" color={colors.accent} />
         </TouchableOpacity>
       </View>
       {scanError && <Text style={styles.hint}>{scanError}</Text>}
@@ -165,12 +156,11 @@ export default function AddClientSheet({
       {searched && !searching && results.length === 0 && (
         <Text style={styles.hint}>No users found.</Text>
       )}
-      {results.map((user) => {
+      {results.map((user, i) => {
         const taken = takenIds.has(String(user.id));
         return (
           <TouchableOpacity
             key={String(user.id)}
-            style={styles.result}
             onPress={() => onPick(user)}
             disabled={taken}
             accessibilityRole="button"
@@ -179,10 +169,15 @@ export default function AddClientSheet({
               taken ? `${user.username}, already added` : `Send ${user.username} a trainer request`
             }
           >
-            <Text style={styles.resultName}>{user.username}</Text>
-            <Text style={taken ? styles.resultTaken : styles.resultAction}>
-              {taken ? "Already added" : "Send request"}
-            </Text>
+            <Row
+              title={user.username}
+              last={i === results.length - 1}
+              right={
+                <Text style={taken ? styles.resultTaken : styles.resultAction}>
+                  {taken ? "Already added" : "Send request"}
+                </Text>
+              }
+            />
           </TouchableOpacity>
         );
       })}
@@ -192,57 +187,36 @@ export default function AddClientSheet({
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    searchRow: { flexDirection: "row", gap: 8, marginBottom: 12 },
+    searchRow: { flexDirection: "row", gap: space.sm, marginBottom: space.md },
     input: {
       flex: 1,
       minHeight: 48,
-      paddingHorizontal: 12,
-      borderRadius: 10,
+      paddingHorizontal: space.md,
+      borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.inputBorder,
       backgroundColor: colors.inputBackground,
       color: colors.textPrimary,
+      fontSize: 16,
     },
-    searchButton: {
-      minHeight: 48,
-      paddingHorizontal: 16,
-      justifyContent: "center",
-      borderRadius: 10,
-      backgroundColor: colors.accent,
-    },
-    searchButtonText: { color: colors.textOnAccent, fontWeight: "600", textAlign: "center" },
+    searchButton: { minHeight: 48 },
     scanButton: {
       minHeight: 48,
       minWidth: 48,
       alignItems: "center",
       justifyContent: "center",
-      borderRadius: 10,
+      borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.inputBorder,
     },
-    scanIcon: { fontSize: 20 },
     scanner: {
       flex: 1,
       minHeight: 420,
-      marginBottom: 12,
-      borderRadius: 16,
+      borderRadius: radius.lg,
       overflow: "hidden",
-      backgroundColor: "#000",
-      justifyContent: "flex-end",
+      backgroundColor: colors.background,
     },
-    scannerHint: { color: "#fff", fontSize: 14, fontWeight: "600", textAlign: "center", padding: 24 },
-    disabled: { opacity: 0.5 },
-    hint: { color: colors.textMuted, marginVertical: 8 },
-    result: {
-      minHeight: 48,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingVertical: 12,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: colors.separator,
-    },
-    resultName: { color: colors.textPrimary, fontSize: 16 },
-    resultAction: { color: colors.accent, fontWeight: "600" },
-    resultTaken: { color: colors.textMuted },
+    hint: { color: colors.textMuted, fontSize: 14, marginVertical: space.sm },
+    resultAction: { color: colors.accent, fontSize: 14, fontWeight: "600" },
+    resultTaken: { color: colors.textMuted, fontSize: 14 },
   });

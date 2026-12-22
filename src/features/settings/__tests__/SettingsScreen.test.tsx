@@ -136,7 +136,7 @@ describe("Clear All Data", () => {
     await press("Clear all data")
     await press("Clear")
     await fireEvent.changeText(screen.getByLabelText("Current password to confirm clearing all data"), "nope")
-    await pressText("Clear Everything")
+    await pressText("Clear everything")
 
     expect(await screen.findByText("Incorrect password")).toBeTruthy()
     expect(deleteAllUserData).toHaveBeenCalledWith("nope", undefined)
@@ -150,7 +150,7 @@ describe("Clear All Data", () => {
     await press("Clear all data")
     await press("Clear")
     await fireEvent.changeText(screen.getByLabelText("Current password to confirm clearing all data"), "pw")
-    await pressText("Clear Everything")
+    await pressText("Clear everything")
 
     expect(await screen.findByText("Your data could not be cleared. Try again.")).toBeTruthy()
     expect(current.workout.clearAllData).not.toHaveBeenCalled()
@@ -184,7 +184,7 @@ describe("Delete Account", () => {
     await fireEvent.press(screen.getByLabelText(/Open account settings/))
     await press("Delete my account permanently")
     await fireEvent.changeText(screen.getByLabelText("Current password to confirm account deletion"), password)
-    await pressText("Delete Forever")
+    await pressText("Delete forever")
   }
 
   it("deletes nothing when the sheet is cancelled", async () => {
@@ -225,7 +225,7 @@ describe("Delete Account", () => {
     await mount({ auth: { user: { ...user, hasPassword: false } } })
     await fireEvent.press(screen.getByLabelText(/Open account settings/))
     await press("Delete my account permanently")
-    await pressText("Delete Forever")
+    await pressText("Delete forever")
     await waitFor(() => expect(getGoogleIdToken).toHaveBeenCalled())
     expect(forgetMe).not.toHaveBeenCalled()
     expect(deleteAccount).not.toHaveBeenCalled()
@@ -237,7 +237,7 @@ describe("Delete Account", () => {
     await mount({ auth: { user: { ...user, hasPassword: false } } })
     await fireEvent.press(screen.getByLabelText(/Open account settings/))
     await press("Delete my account permanently")
-    await pressText("Delete Forever")
+    await pressText("Delete forever")
     await waitFor(() => expect(deleteAccount).toHaveBeenCalledWith(null, "google-id-token"))
     expect(forgetMe).toHaveBeenCalled()
   })
@@ -283,7 +283,7 @@ describe("Delete Account", () => {
     await screen.findByLabelText(/Open account settings/)
     await fireEvent.press(screen.getByLabelText(/Open account settings/))
     await press("Delete my account permanently")
-    await pressText("Delete Forever")
+    await pressText("Delete forever")
     expect(deleteAccount).not.toHaveBeenCalled()
   })
 })
@@ -308,7 +308,7 @@ describe("Restore Data", () => {
     await mount()
     await openPrivacy()
     await press("Restore a backup or import a Strength Level CSV")
-    await screen.findByText("Restore Backup")
+    await screen.findByText("Restore backup")
     await press("Cancel")
     expect(restore).not.toHaveBeenCalled()
   })
@@ -318,7 +318,7 @@ describe("Restore Data", () => {
     await mount()
     await openPrivacy()
     await press("Restore a backup or import a Strength Level CSV")
-    expect(await screen.findByText("Damaged Backup")).toBeTruthy()
+    expect(await screen.findByText("Damaged backup")).toBeTruthy()
     expect(restore).not.toHaveBeenCalled()
   })
 
@@ -328,12 +328,12 @@ describe("Restore Data", () => {
     await mount()
     await openPrivacy()
     await press("Restore a backup or import a Strength Level CSV")
-    await screen.findByText("Restore Backup")
+    await screen.findByText("Restore backup")
     await press("Replace")
 
-    expect(await screen.findByText("Restore Failed")).toBeTruthy()
+    expect(await screen.findByText("Restore failed")).toBeTruthy()
     expect(restore).toHaveBeenCalledWith(expect.objectContaining({ format: "owngains-backup" }), "replace", "u1")
-    expect(screen.queryByText("Backup Restored")).toBeNull()
+    expect(screen.queryByText("Backup restored")).toBeNull()
   })
 })
 

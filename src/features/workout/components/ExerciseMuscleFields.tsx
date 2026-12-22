@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Text } from "@shared/components/Text";
 import { Chip, useUi } from "@shared/components/ui";
+import { Icon } from "@shared/components/Icon";
 import { muscleLabel, parseMuscleList } from "@utils/exerciseDb";
 import { suggestMuscles } from "@utils/exerciseMatching";
 import { BROWSE_MUSCLES, muscleDisplayName } from "../utils";
@@ -95,6 +96,7 @@ export function AdvancedMuscles({
   allMuscleGroups,
   styles,
 }: AdvancedMusclesProps): React.JSX.Element {
+  const { colors } = useUi();
   return (
     <>
       <TouchableOpacity
@@ -111,12 +113,16 @@ export function AdvancedMuscles({
               "No muscles set"}
           </Text>
         </View>
-        <Text style={styles.advancedToggleChevron}>{expanded ? "▲" : "▼"}</Text>
+        <Icon
+          name={expanded ? "chevronUp" : "chevronDown"}
+          size={20}
+          color={colors.textMuted}
+        />
       </TouchableOpacity>
       {expanded && (
         <>
           <MuscleInput
-            label='Primary Muscles'
+            label='Primary muscles'
             placeholder='e.g., Chest, Triceps'
             value={primary}
             onChange={onPrimaryChange}
@@ -125,7 +131,7 @@ export function AdvancedMuscles({
             styles={styles}
           />
           <MuscleInput
-            label='Secondary Muscles (optional)'
+            label='Secondary muscles (optional)'
             placeholder='e.g., Shoulders'
             value={secondary}
             onChange={onSecondaryChange}

@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "@shared/components/Text";
 import ModalSheet from "@shared/components/ModalSheet";
-import { Chip } from "@shared/components/ui";
+import { Icon } from "@shared/components/Icon";
+import { Button, Chip } from "@shared/components/ui";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import changelogMarkdown from "../../../../CHANGELOG.md";
 import {
@@ -119,7 +120,8 @@ export default function ChangelogSheet({ visible, onClose, currentVersion, annou
             accessibilityRole="button"
             accessibilityLabel="Back to all versions"
           >
-            <Text style={styles.linkText}>‹ All versions</Text>
+            <Icon name="chevronLeft" color={colors.accent} />
+            <Text style={styles.linkText}>All versions</Text>
           </TouchableOpacity>
         )}
 
@@ -127,11 +129,7 @@ export default function ChangelogSheet({ visible, onClose, currentVersion, annou
           <Text style={styles.versionTitle} accessibilityRole="header">
             {releaseLabel(release)}
           </Text>
-          {isCurrent && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>Installed</Text>
-            </View>
-          )}
+          {isCurrent && <Text style={styles.badgeText}>Installed</Text>}
         </View>
         {date && <Text style={styles.dateText}>{date}</Text>}
 
@@ -151,26 +149,21 @@ export default function ChangelogSheet({ visible, onClose, currentVersion, annou
                 {section.category}
               </Text>
               {section.items.map((item) => (
-                <View key={item} style={styles.itemRow}>
-                  <Text style={styles.bullet} importantForAccessibility="no">
-                    •
-                  </Text>
-                  <Text style={styles.itemText}>{item}</Text>
-                </View>
+                <Text key={item} style={styles.itemText}>
+                  {item}
+                </Text>
               ))}
             </View>
           ))
         )}
 
         {showAllButton && !openedFromAll && RELEASES.length > 1 && (
-          <TouchableOpacity
-            style={styles.allButton}
+          <Button
+            variant="quiet"
+            label="See all versions"
             onPress={() => setView({ kind: "all" })}
-            accessibilityRole="button"
-            accessibilityLabel="See all versions"
-          >
-            <Text style={styles.allButtonText}>See all versions</Text>
-          </TouchableOpacity>
+            style={styles.allButton}
+          />
         )}
       </View>
     );
@@ -179,7 +172,7 @@ export default function ChangelogSheet({ visible, onClose, currentVersion, annou
   const summarize = (release: Release): string =>
     filterByCategory(release, category)
       .map((s) => `${s.items.length} ${s.category.toLowerCase()}`)
-      .join(" · ");
+      .join(", ");
 
   const renderAll = () => {
     const shown = RELEASES.filter(
@@ -209,9 +202,7 @@ export default function ChangelogSheet({ visible, onClose, currentVersion, annou
                 <View style={styles.versionHeader}>
                   <Text style={styles.versionRowTitle}>{releaseLabel(release)}</Text>
                   {release.version === currentVersion && (
-                    <View style={styles.badge}>
-                      <Text style={styles.badgeText}>Installed</Text>
-                    </View>
+                    <Text style={styles.badgeText}>Installed</Text>
                   )}
                 </View>
                 {date && <Text style={styles.dateText}>{date}</Text>}
@@ -219,9 +210,7 @@ export default function ChangelogSheet({ visible, onClose, currentVersion, annou
                   {summary || "No user-facing changes"}
                 </Text>
               </View>
-              <Text style={styles.chevron} importantForAccessibility="no">
-                ›
-              </Text>
+              <Icon name="chevronRight" color={colors.textMuted} />
             </TouchableOpacity>
           );
         })}
@@ -245,7 +234,7 @@ export default function ChangelogSheet({ visible, onClose, currentVersion, annou
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title={selected || since ? "What's New" : "All Versions"}
+      title={selected || since ? "What's new" : "All versions"}
       showCancelButton={false}
       confirmText="Done"
       onConfirm={onClose}
@@ -262,54 +251,33 @@ export default function ChangelogSheet({ visible, onClose, currentVersion, annou
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    sinceGap: { marginTop: 28 },
+    sinceGap: { marginTop: 24 },
     backLink: {
-      minHeight: 44,
-      justifyContent: "center",
-      marginBottom: 4,
-      alignSelf: "flex-start",
-    },
-    linkText: { fontSize: 15, fontWeight: "600", color: colors.accent },
-    versionHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
-    versionTitle: { fontSize: 22, fontWeight: "800", color: colors.textPrimary },
-    versionRowTitle: { fontSize: 16, fontWeight: "700", color: colors.textPrimary },
-    dateText: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
-    badge: {
-      backgroundColor: colors.accentLight,
-      borderRadius: 8,
-      paddingVertical: 2,
-      paddingHorizontal: 8,
-    },
-    badgeText: { fontSize: 12, fontWeight: "700", color: colors.accent },
-    chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginVertical: 14 },
-    section: { marginTop: 12 },
-    categoryTitle: {
-      fontSize: 13,
-      fontWeight: "800",
-      letterSpacing: 0.5,
-      textTransform: "uppercase",
-      marginBottom: 6,
-    },
-    itemRow: { flexDirection: "row", marginBottom: 8 },
-    bullet: { width: 16, fontSize: 15, color: colors.textSecondary },
-    itemText: { flex: 1, fontSize: 15, lineHeight: 21, color: colors.textPrimary },
-    emptyText: { fontSize: 14, color: colors.textSecondary, marginTop: 12 },
-    allButton: {
-      marginTop: 20,
-      paddingVertical: 12,
-      borderRadius: 10,
-      borderWidth: 1,
-      borderColor: colors.accent,
+      flexDirection: "row",
       alignItems: "center",
+      alignSelf: "flex-start",
+      gap: 4,
+      minHeight: 44,
     },
-    allButtonText: { fontSize: 15, fontWeight: "700", color: colors.accent },
+    linkText: { fontSize: 16, fontWeight: "600", color: colors.accent },
+    versionHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
+    versionTitle: { fontSize: 20, fontWeight: "700", color: colors.textPrimary },
+    versionRowTitle: { fontSize: 16, fontWeight: "700", color: colors.textPrimary },
+    dateText: { fontSize: 14, color: colors.textSecondary, marginTop: 4 },
+    badgeText: { fontSize: 14, fontWeight: "600", color: colors.accent },
+    chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginVertical: 12 },
+    section: { marginTop: 16 },
+    categoryTitle: { fontSize: 16, fontWeight: "700", marginBottom: 8 },
+    itemText: { fontSize: 16, lineHeight: 22, color: colors.textPrimary, marginBottom: 12 },
+    emptyText: { fontSize: 14, color: colors.textSecondary, marginTop: 12 },
+    allButton: { marginTop: 24 },
     versionRow: {
       flexDirection: "row",
       alignItems: "center",
-      paddingVertical: 14,
-      borderBottomWidth: 1,
+      gap: 8,
+      paddingVertical: 12,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.separator,
     },
-    summaryText: { fontSize: 13, color: colors.textSecondary, marginTop: 4 },
-    chevron: { fontSize: 24, color: colors.textMuted, marginLeft: 8 },
+    summaryText: { fontSize: 14, color: colors.textSecondary, marginTop: 4 },
   });

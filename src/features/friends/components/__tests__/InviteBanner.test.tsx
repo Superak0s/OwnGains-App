@@ -9,7 +9,7 @@ jest.mock("@shared/context/ThemeContext", () => require("test-utils/renderWithPr
 it("keeps the invite title readable on the light theme background", async () => {
   await render(<InviteBanner invite={{ fromUsername: "sam" }} onAccept={jest.fn()} onDecline={jest.fn()} />)
 
-  const { color } = StyleSheet.flatten(screen.getByText("Joint Session Invite").props.style)
+  const { color } = StyleSheet.flatten(screen.getByText("Joint session invite").props.style)
 
   expect(contrastRatio(color as string, LIGHT_COLORS.background)).toBeGreaterThanOrEqual(4.5)
 })

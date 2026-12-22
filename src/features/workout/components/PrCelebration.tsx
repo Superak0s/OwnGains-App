@@ -5,7 +5,9 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { radius } from "@shared/components/ui";
 import { useTheme } from "@shared/context/ThemeContext";
 import type { ThemeColors } from "@shared/context/ThemeContext";
 
@@ -84,12 +86,12 @@ export function PrCelebration({
           },
         ]}
       >
-        <Text style={styles.trophy}>🏆</Text>
+        <Icon name="trophy" size={28} color={colors.success} />
         <Text style={styles.title}>New PR!</Text>
         <Text style={styles.exercise} numberOfLines={1}>
           {exerciseName}
         </Text>
-        <Text style={styles.detail}>{detail}</Text>
+        <Figure style={styles.detail}>{detail}</Figure>
       </Animated.View>
     </View>
   );
@@ -108,18 +110,12 @@ const makeStyles = (colors: ThemeColors) =>
     },
     card: {
       backgroundColor: colors.successLight,
-      borderColor: colors.success,
-      borderWidth: 2,
-      borderRadius: 20,
-      paddingVertical: 24,
-      paddingHorizontal: 32,
-      alignItems: "center",
-      elevation: 8,
+      borderRadius: radius.lg,
+      padding: 24,
     },
-    trophy: { fontSize: 48 },
     title: {
-      fontSize: 24,
-      fontWeight: "bold",
+      fontSize: 28,
+      fontWeight: "700",
       color: colors.success,
       marginTop: 4,
     },
@@ -127,8 +123,8 @@ const makeStyles = (colors: ThemeColors) =>
       fontSize: 16,
       fontWeight: "600",
       color: colors.success,
-      marginTop: 6,
+      marginTop: 4,
       maxWidth: 240,
     },
-    detail: { fontSize: 14, color: colors.success, marginTop: 2 },
+    detail: { fontSize: 20, color: colors.success, marginTop: 4 },
   });

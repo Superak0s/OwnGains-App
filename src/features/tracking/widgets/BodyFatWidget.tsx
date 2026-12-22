@@ -97,7 +97,7 @@ export function renderBodyFatWidget(
           hasDataOnDate={hasDataOnDate}
           onDatePress={(date: Date) => handleCalendarDatePress(date, "bodyfat")}
           initialView='month'
-          legendText='Measurement taken · tap any day to view or add'
+          legendText='Measurement taken, tap any day to view or add'
           dotColor={colors.accent}
         />
       );
@@ -124,7 +124,7 @@ export function renderBodyFatWidget(
             label='Latest reading'
             value={readingPercent(latest).toFixed(1)}
             unit='%'
-            meta={`${hasTapeMeasurements(latest) ? "US Navy method" : "Health Connect"} · ${new Date(
+            meta={`${hasTapeMeasurements(latest) ? "US Navy method" : "Health Connect"}, ${new Date(
               readingDate(latest) ?? "",
             ).toLocaleDateString()}`}
           />

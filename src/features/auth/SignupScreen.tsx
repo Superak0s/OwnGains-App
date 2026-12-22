@@ -9,7 +9,9 @@ import {
   ScrollView,
   type TextInputInstance,
 } from "react-native";
+import { Icon } from "@shared/components/Icon";
 import { Text, TextInput } from "@shared/components/Text";
+import { radius, space, type } from "@shared/components/ui";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@shared/context/AuthContext";
@@ -224,6 +226,7 @@ export default function SignupScreen({
 
   const confirmError =
     errors.confirmPassword ?? mismatchError(password, confirmPassword);
+  const passwordMet = passwordPolicyError(password) === null;
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
@@ -245,7 +248,8 @@ export default function SignupScreen({
               accessibilityRole='button'
               accessibilityLabel='Go back to sign in'
             >
-              <Text style={styles.backButtonText}>← Back</Text>
+              <Icon name='chevronLeft' color={colors.accent} />
+              <Text style={styles.backButtonText}>Back</Text>
             </TouchableOpacity>
 
             <View style={styles.header}>
@@ -254,7 +258,7 @@ export default function SignupScreen({
                 accessibilityRole='header'
                 accessibilityLabel='Create Account'
               >
-                💪 Create Account
+                Create account
               </Text>
               <Text style={styles.subtitle}>
                 Join OwnGains to start your fitness journey
@@ -336,7 +340,7 @@ export default function SignupScreen({
               </View>
 
               <View style={styles.inputContainer}>
-                <Text style={styles.inputLabel}>Full Name (Optional)</Text>
+                <Text style={styles.inputLabel}>Full name (optional)</Text>
                 <TextInput
                   ref={nameRef}
                   style={styles.input}
@@ -387,13 +391,28 @@ export default function SignupScreen({
                     {errors.password}
                   </Text>
                 ) : (
-                  <Text style={styles.inputHint}>{PASSWORD_HINT}</Text>
+                  <View style={styles.requirement}>
+                    {passwordMet && (
+                      <Icon name='check' size={16} color={colors.success} />
+                    )}
+                    <Text
+                      style={[
+                        styles.requirementText,
+                        passwordMet && styles.requirementMet,
+                      ]}
+                      accessibilityLabel={
+                        passwordMet ? `${PASSWORD_HINT}, met` : undefined
+                      }
+                    >
+                      {PASSWORD_HINT}
+                    </Text>
+                  </View>
                 )}
               </View>
 
               <View style={styles.inputContainer}>
                 <Text style={styles.inputLabel}>
-                  Confirm Password <Text style={styles.required}>*</Text>
+                  Confirm password <Text style={styles.required}>*</Text>
                 </Text>
                 <PasswordField
                   ref={confirmRef}
@@ -436,9 +455,17 @@ export default function SignupScreen({
                 accessibilityLabel='I am 16 or older and agree to the Terms of Service'
                 accessibilityHint={errors.age}
               >
-                <Text style={[styles.ageBox, !!errors.age && styles.ageBoxInvalid]}>
-                  {ageConfirmed ? "☑" : "☐"}
-                </Text>
+                <View
+                  style={[
+                    styles.ageBox,
+                    ageConfirmed && styles.ageBoxChecked,
+                    !!errors.age && styles.inputInvalid,
+                  ]}
+                >
+                  {ageConfirmed && (
+                    <Icon name='check' size={16} color={colors.accent} />
+                  )}
+                </View>
                 <Text style={styles.ageText}>
                   I am 16 or older and agree to the Terms of Service
                 </Text>
@@ -474,7 +501,7 @@ export default function SignupScreen({
                 {isLoading ? (
                   <ActivityIndicator color={colors.textOnAccent} />
                 ) : (
-                  <Text style={styles.signupButtonText}>Create Account</Text>
+                  <Text style={styles.signupButtonText}>Create account</Text>
                 )}
               </TouchableOpacity>
 
@@ -515,7 +542,7 @@ export default function SignupScreen({
                   accessibilityRole='link'
                   accessibilityLabel='Sign in to an existing account'
                 >
-                  <Text style={styles.loginLink}>Sign In</Text>
+                  <Text style={styles.loginLink}>Sign in</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -530,123 +557,112 @@ export default function SignupScreen({
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
-    scrollContent: { flexGrow: 1, paddingBottom: 40 },
-    content: { paddingHorizontal: 24, paddingTop: 8, paddingBottom: 40 },
+    scrollContent: { flexGrow: 1, paddingBottom: space.xl },
+    content: { paddingHorizontal: space.xl, paddingVertical: space.sm },
     backButton: {
+      flexDirection: "row",
+      alignItems: "center",
       alignSelf: "flex-start",
+      gap: space.xs,
       minHeight: 44,
-      justifyContent: "center",
-      paddingRight: 12,
+      paddingRight: space.md,
     },
     backButtonText: { color: colors.accent, fontSize: 16, fontWeight: "600" },
-    header: { marginBottom: 30, alignItems: "center" },
-    title: {
-      fontSize: 32,
-      fontWeight: "bold",
-      color: colors.textPrimary,
-      marginBottom: 8,
-    },
-    subtitle: {
-      fontSize: 16,
-      color: colors.textSecondary,
-      textAlign: "center",
-      lineHeight: 22,
-    },
+    header: { marginTop: space.sm, marginBottom: space.xl, gap: space.xs },
+    title: { ...type.title, color: colors.textPrimary },
+    subtitle: { fontSize: 16, color: colors.textSecondary },
     form: { width: "100%" },
-    inputContainer: { marginBottom: 20 },
+    inputContainer: { marginBottom: space.lg },
     inputLabel: {
-      fontSize: 14,
-      fontWeight: "600",
+      ...type.label,
       color: colors.textPrimary,
-      marginBottom: 8,
+      marginBottom: space.sm,
     },
     required: { color: colors.error },
     input: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
+      backgroundColor: colors.inputBackground,
+      borderRadius: radius.md,
+      padding: space.md,
       fontSize: 16,
       color: colors.textPrimary,
       borderWidth: 1,
-      borderColor: colors.surfaceBorder,
+      borderColor: colors.inputBorder,
     },
     inputInvalid: { borderColor: colors.error },
     inputHint: {
-      fontSize: 13,
+      fontSize: 14,
       color: colors.textSecondary,
-      marginTop: 6,
+      marginTop: space.sm,
     },
-    errorText: {
-      fontSize: 12,
-      color: colors.error,
-      marginTop: 6,
-      fontWeight: "600",
+    requirement: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: space.xs,
+      marginTop: space.sm,
     },
+    requirementText: {
+      flexShrink: 1,
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    requirementMet: { color: colors.success },
+    errorText: { fontSize: 14, color: colors.error, marginTop: space.sm },
     signupButton: {
       backgroundColor: colors.accent,
-      borderRadius: 12,
-      padding: 16,
+      borderRadius: radius.md,
+      minHeight: 48,
       alignItems: "center",
-      marginTop: 10,
-      shadowColor: colors.accent,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.3,
-      shadowRadius: 8,
-      elevation: 5,
+      justifyContent: "center",
+      marginTop: space.md,
     },
     signupButtonDisabled: { opacity: 0.6 },
     signupButtonText: {
       color: colors.textOnAccent,
-      fontSize: 18,
-      fontWeight: "bold",
+      fontSize: 16,
+      fontWeight: "600",
     },
     ageRow: {
       flexDirection: "row",
       alignItems: "center",
+      gap: space.md,
       minHeight: 44,
-      marginBottom: 12,
     },
-    ageBox: { fontSize: 22, color: colors.accent, marginRight: 10 },
-    ageBoxInvalid: { color: colors.error },
+    ageBox: {
+      width: 24,
+      height: 24,
+      borderRadius: radius.sm,
+      borderWidth: 1,
+      borderColor: colors.textMuted,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    ageBoxChecked: { borderColor: colors.accent },
+    ageText: { flex: 1, fontSize: 14, color: colors.textPrimary },
     termsInlineLink: {
       minHeight: 44,
       justifyContent: "center",
       alignSelf: "flex-start",
-      marginBottom: 4,
     },
     googleHint: {
-      fontSize: 13,
+      fontSize: 14,
       color: colors.textSecondary,
-      textAlign: "center",
-      marginTop: 16,
+      marginTop: space.lg,
     },
-    ageText: { flex: 1, fontSize: 14, color: colors.textPrimary },
-    termsText: {
-      fontSize: 12,
-      color: colors.textMuted,
-      textAlign: "center",
-      marginTop: 16,
-      lineHeight: 18,
-    },
-    termsLink: { color: colors.accent, fontWeight: "600", fontSize: 13 },
+    termsText: { fontSize: 14, color: colors.textSecondary },
+    termsLink: { color: colors.accent, fontWeight: "600", fontSize: 14 },
     termsLinkRow: {
       flexDirection: "row",
       flexWrap: "wrap",
       alignItems: "center",
-      justifyContent: "center",
+      marginTop: space.lg,
     },
-    termsLinkButton: {
-      minHeight: 44,
-      justifyContent: "center",
-      paddingHorizontal: 4,
-    },
+    termsLinkButton: { minHeight: 44, justifyContent: "center" },
     loginContainer: {
       flexDirection: "row",
-      justifyContent: "center",
+      flexWrap: "wrap",
       alignItems: "center",
-      marginTop: 24,
     },
     loginLinkButton: { minHeight: 44, justifyContent: "center" },
-    loginText: { fontSize: 15, color: colors.textSecondary },
-    loginLink: { fontSize: 15, color: colors.accent, fontWeight: "bold" },
+    loginText: { fontSize: 14, color: colors.textSecondary },
+    loginLink: { fontSize: 14, color: colors.accent, fontWeight: "600" },
   });

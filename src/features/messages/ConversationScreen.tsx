@@ -15,7 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import { useAlert } from "@shared/components/CustomAlert";
 import { generateId } from "@utils/format";
-import { Button, EmptyState } from "@shared/components/ui";
+import { Button, EmptyState, radius, space } from "@shared/components/ui";
 import { userFacingError } from "@shared/services/apiError";
 import { reportAndReturn } from "@shared/services/crashReporting";
 import { messagesApi } from "./services";
@@ -208,28 +208,20 @@ export default function ConversationScreen({
 
 
   const renderItem = ({ item, index }: { item: Message; index: number }) => {
-    // Newest first, so the older neighbour is the next item and the newer one the previous.
+    // Newest first, so the older neighbour is the next item.
     const older = messages?.[index + 1];
-    const newer = messages?.[index - 1];
     const newDay = !older || dayLabel(older.createdAt) !== dayLabel(item.createdAt);
     const runStart = !sameRun(item, older);
-    const runEnd = !sameRun(item, newer);
     return (
       <View>
         {newDay && (
-          <View style={styles.dayChip}>
-            <Text style={styles.dayText}>{dayLabel(item.createdAt)}</Text>
-          </View>
+          <Text style={styles.day}>{dayLabel(item.createdAt)}</Text>
         )}
         <View style={[styles.bubbleRow, item.fromMe && styles.bubbleRowMine, runStart && styles.runStart]}>
           <Pressable
             onLongPress={item.fromMe && canSend ? () => showOptions(item) : undefined}
             accessibilityHint={item.fromMe && canSend ? "Long press to edit or delete" : undefined}
-            style={[
-              styles.bubble,
-              item.fromMe ? styles.bubbleMine : styles.bubbleTheirs,
-              runEnd && (item.fromMe ? styles.tailMine : styles.tailTheirs),
-            ]}
+            style={[styles.bubble, item.fromMe ? styles.bubbleMine : styles.bubbleTheirs]}
             accessible
             accessibilityLabel={`${item.fromMe ? "You" : peer.username}, ${clockLabel(item.createdAt)}${
               item.fromMe && item.readAt ? ", seen" : ""
@@ -242,9 +234,7 @@ export default function ConversationScreen({
               {item.editedAt && <Text style={[styles.time, item.fromMe && styles.timeMine]}>edited</Text>}
               <Text style={[styles.time, item.fromMe && styles.timeMine]}>{clockLabel(item.createdAt)}</Text>
               {item.fromMe && (
-                <Text style={[styles.ticks, item.readAt ? styles.ticksRead : styles.timeMine]}>
-                  {item.readAt ? "✓✓" : "✓"}
-                </Text>
+                <Text style={[styles.time, styles.timeMine]}>{item.readAt ? "Seen" : "Sent"}</Text>
               )}
             </View>
           </Pressable>
@@ -266,17 +256,13 @@ export default function ConversationScreen({
       </View>
 
       {loadError ? (
-        <EmptyState icon="⚠️" title="Couldn't load messages" text={loadError} style={styles.fill}>
+        <EmptyState title="Couldn't load messages" text={loadError} style={styles.fill}>
           <Button label="Retry" onPress={() => setLoadAttempt((n) => n + 1)} />
         </EmptyState>
       ) : messages === null ? (
         <ActivityIndicator style={styles.fill} color={colors.accent} accessibilityLabel="Loading messages" />
       ) : messages.length === 0 ? (
-        <View style={[styles.fill, styles.empty]}>
-          <Avatar name={peer.username} size={72} />
-          <Text style={styles.emptyTitle}>{peer.username}</Text>
-          <Text style={styles.emptyText}>No messages yet. Say hi 👋</Text>
-        </View>
+        <EmptyState title={peer.username} text="No messages yet. Say hi." style={styles.fill} />
       ) : (
         <FlatList
           style={styles.fill}
@@ -294,8 +280,13 @@ export default function ConversationScreen({
       {canSend && editing && (
         <View style={styles.editBar}>
           <Text style={styles.editText}>Editing message</Text>
-          <TouchableOpacity onPress={cancelEdit} accessibilityRole="button" accessibilityLabel="Cancel editing">
-            <Text style={styles.editCancel}>Cancel</Text>
+          <TouchableOpacity
+            style={styles.editCancel}
+            onPress={cancelEdit}
+            accessibilityRole="button"
+            accessibilityLabel="Cancel editing"
+          >
+            <Text style={styles.editCancelText}>Cancel</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -342,85 +333,79 @@ const makeStyles = (colors: ThemeColors) =>
     header: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 10,
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-      backgroundColor: colors.surface,
+      gap: space.sm,
+      paddingHorizontal: space.md,
+      paddingVertical: space.sm,
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.separator,
     },
     titleWrap: { flex: 1 },
-    title: { color: colors.textPrimary, fontSize: 17, fontWeight: "700" },
+    title: { color: colors.textPrimary, fontSize: 20, fontWeight: "700" },
     fill: { flex: 1 },
-    list: { paddingHorizontal: 10, paddingVertical: 8 },
-    empty: { alignItems: "center", justifyContent: "center", gap: 8, padding: 32 },
-    emptyTitle: { color: colors.textPrimary, fontSize: 18, fontWeight: "700" },
-    emptyText: { color: colors.textMuted, fontSize: 14 },
-    dayChip: {
-      alignSelf: "center",
-      marginVertical: 10,
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      borderRadius: 10,
-      backgroundColor: colors.surface,
+    list: { paddingHorizontal: space.lg, paddingVertical: space.sm },
+    day: {
+      marginTop: space.lg,
+      marginBottom: space.xs,
+      color: colors.textSecondary,
+      fontSize: 12,
+      fontWeight: "600",
     },
-    dayText: { color: colors.textSecondary, fontSize: 12, fontWeight: "600" },
-    bubbleRow: { flexDirection: "row", marginTop: 2 },
+    bubbleRow: { flexDirection: "row", marginTop: space.xs },
     bubbleRowMine: { justifyContent: "flex-end" },
-    runStart: { marginTop: 8 },
+    runStart: { marginTop: space.md },
     bubble: {
       maxWidth: "80%",
       flexDirection: "row",
       flexWrap: "wrap",
       alignItems: "flex-end",
-      justifyContent: "flex-end",
-      columnGap: 8,
-      borderRadius: 18,
-      paddingLeft: 12,
-      paddingRight: 10,
-      paddingVertical: 7,
+      columnGap: space.sm,
+      borderRadius: radius.lg,
+      paddingHorizontal: space.md,
+      paddingVertical: space.sm,
     },
     bubbleMine: { backgroundColor: colors.accent },
     bubbleTheirs: { backgroundColor: colors.surface },
-    tailMine: { borderBottomRightRadius: 4 },
-    tailTheirs: { borderBottomLeftRadius: 4 },
-    textMine: { flexShrink: 1, color: colors.textOnAccent, fontSize: 15, lineHeight: 20 },
-    textTheirs: { flexShrink: 1, color: colors.textPrimary, fontSize: 15, lineHeight: 20 },
-    meta: { marginLeft: "auto", flexDirection: "row", alignItems: "center", gap: 3 },
-    time: { fontSize: 11, color: colors.textMuted },
-    timeMine: { color: colors.textOnAccent, opacity: 0.75 },
-    ticks: { fontSize: 11, fontWeight: "700", letterSpacing: -3, paddingRight: 3 },
-    ticksRead: { color: colors.textOnAccent },
-    error: { paddingHorizontal: 16, paddingBottom: 4, color: colors.error },
+    textMine: { flexShrink: 1, color: colors.textOnAccent, fontSize: 16, lineHeight: 22 },
+    textTheirs: { flexShrink: 1, color: colors.textPrimary, fontSize: 16, lineHeight: 22 },
+    meta: { marginLeft: "auto", flexDirection: "row", alignItems: "center", gap: space.xs },
+    time: { fontSize: 12, color: colors.textMuted },
+    timeMine: { color: colors.textOnAccent },
+    error: { paddingHorizontal: space.lg, paddingVertical: space.xs, color: colors.error, fontSize: 14 },
     editBar: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      paddingHorizontal: 16,
-      paddingTop: 6,
+      paddingHorizontal: space.lg,
     },
-    editText: { color: colors.textSecondary, fontSize: 13, fontWeight: "600" },
-    editCancel: { color: colors.accent, fontSize: 13, fontWeight: "600" },
-    composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, padding: 8 },
+    editText: { color: colors.textSecondary, fontSize: 14, fontWeight: "600" },
+    editCancel: { minHeight: 44, justifyContent: "center" },
+    editCancelText: { color: colors.accent, fontSize: 14, fontWeight: "600" },
+    composer: {
+      flexDirection: "row",
+      alignItems: "flex-end",
+      gap: space.sm,
+      paddingHorizontal: space.lg,
+      paddingVertical: space.sm,
+    },
     input: {
       flex: 1,
       maxHeight: 120,
       minHeight: 44,
-      paddingHorizontal: 16,
-      paddingVertical: 11,
-      borderRadius: 22,
+      paddingHorizontal: space.md,
+      paddingVertical: space.sm,
+      borderRadius: radius.md,
       backgroundColor: colors.surface,
       color: colors.textPrimary,
-      fontSize: 15,
+      fontSize: 16,
     },
     send: {
       width: 44,
       height: 44,
-      borderRadius: 22,
+      borderRadius: radius.md,
       alignItems: "center",
       justifyContent: "center",
       backgroundColor: colors.accent,
     },
-    sendDisabled: { opacity: 0.4 },
-    closed: { padding: 16, textAlign: "center", color: colors.textMuted },
+    sendDisabled: { opacity: 0.45 },
+    closed: { padding: space.lg, color: colors.textMuted, fontSize: 14 },
   });

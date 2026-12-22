@@ -13,28 +13,28 @@ export const MEASUREMENTS_WIDGET_REGISTRY: Record<
 > = {
   measurements_overview: {
     type: "measurements_overview",
-    title: "Latest Measurements",
+    title: "Latest measurements",
     description: "Your latest body measurements (waist, arms, chest)",
     availableSizes: ["small", "medium"],
     defaultSize: "medium",
   },
   measurements_calendar: {
     type: "measurements_calendar",
-    title: "Measurements Calendar",
+    title: "Measurements calendar",
     description: "Calendar view of days you've logged measurements",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   measurements_history: {
     type: "measurements_history",
-    title: "Measurements History",
+    title: "Measurements history",
     description: "Your recent measurement entries",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   measurements_chart: {
     type: "measurements_chart",
-    title: "Measurements Trend Chart",
+    title: "Measurements trend chart",
     description: "Line chart of one body measurement over time",
     availableSizes: ["medium", "large"],
     defaultSize: "medium",

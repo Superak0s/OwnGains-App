@@ -38,7 +38,6 @@ import {
   type ScrollViewInstance,
 } from "react-native";
 import { Text } from "./src/shared/components/Text";
-import { LinearGradient } from "expo-linear-gradient";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {
   SafeAreaProvider,
@@ -164,6 +163,7 @@ import { useHealthConnectSync } from "./src/features/healthConnect/importer";
 import { useTrackingShare } from "./src/features/trainer/utils/trackingShare";
 import { HydrationTileModal } from "./src/features/tracking/hydrationTiles";
 import { MessagesProvider } from "./src/features/messages/MessagesContext";
+import { Icon } from "./src/shared/components/Icon";
 import { createTabBarIcon } from "./src/shared/components/TabBarIcon";
 import { ScheduleProvider } from "./src/features/schedule/ScheduleContext";
 import { messageSender } from "./src/features/messages/push";
@@ -321,22 +321,12 @@ const CustomTabBar = ({
           styles.customTabBarContainer,
           {
             bottom: insets.bottom,
-            shadowColor: colors.accent,
+            backgroundColor: colors.surface,
+            borderColor: colors.surfaceBorder,
             transform: [{ translateX: tabBarTranslateX }],
           },
         ]}
       >
-        <View
-          style={[styles.tabBarBackground, { backgroundColor: colors.surface }]}
-        >
-          <LinearGradient
-            colors={[colors.surface, colors.surfaceElevated]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.gradient}
-          />
-        </View>
-
         <ScrollView
           ref={scrollViewRef}
           horizontal
@@ -387,7 +377,7 @@ const CustomTabBar = ({
         ]}
       >
         <TouchableOpacity
-          style={styles.toggleButton}
+          style={[styles.toggleButton, { backgroundColor: colors.surface, borderColor: colors.surfaceBorder }]}
           ref={tutorialAnchor("tabbar.toggle")}
           onPress={handleToggle}
           activeOpacity={0.7}
@@ -395,21 +385,9 @@ const CustomTabBar = ({
           accessibilityLabel={isCollapsed ? "Show tab bar" : "Hide tab bar"}
           accessibilityState={{ expanded: !isCollapsed }}
         >
-          <LinearGradient
-            colors={[colors.accent, colors.accentDark]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.toggleGradient}
-          >
-            <Animated.Text
-              style={[
-                styles.toggleArrow,
-                { transform: [{ rotate: rotation }] },
-              ]}
-            >
-              ◀
-            </Animated.Text>
-          </LinearGradient>
+          <Animated.View style={{ transform: [{ rotate: rotation }] }}>
+            <Icon name="chevronLeft" color={colors.accent} />
+          </Animated.View>
         </TouchableOpacity>
       </Animated.View>
     </View>
@@ -850,26 +828,10 @@ const styles = StyleSheet.create({
     left: 20,
     height: 73,
     width: "76%",
-    borderRadius: 24,
-    overflow: "hidden",
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.25,
-    shadowRadius: 24,
-    ...Platform.select({
-      ios: { shadowOpacity: 0.3 },
-      android: { elevation: 15 },
-    }),
-  },
-  tabBarBackground: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: 24,
+    borderRadius: 14,
+    borderWidth: 1,
     overflow: "hidden",
   },
-  gradient: { flex: 1 },
   scrollView: { flex: 1 },
   scrollContent: {
     paddingHorizontal: 5,
@@ -892,20 +854,11 @@ const styles = StyleSheet.create({
   toggleButton: {
     width: 46,
     height: 46,
-    borderRadius: 16,
-    overflow: "hidden",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  toggleGradient: {
-    width: "100%",
-    height: "100%",
+    borderRadius: 14,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
   },
-  toggleArrow: { fontSize: 20, color: "#ffffff", fontWeight: "bold" },
   loadingContainer: {
     flex: 1,
     justifyContent: "center",

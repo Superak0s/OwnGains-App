@@ -1,6 +1,5 @@
 import { useEffect } from "react";
-import { StyleSheet } from "react-native";
-import { Text } from "@shared/components/Text";
+import { StyleSheet, View } from "react-native";
 import Animated, {
   cancelAnimation,
   useAnimatedStyle,
@@ -11,6 +10,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useTheme } from "@shared/context/ThemeContext";
+import { radius } from "@shared/components/ui";
 import type { AnchorRect } from "./anchors";
 import type { Gesture } from "./chapters";
 
@@ -25,21 +25,31 @@ function useLoop(duration: number) {
   return { t, reduceMotion };
 }
 
+const DOT = 28;
+const DOT_GAP = 8;
+
+/** One dot per finger, moving the way the gesture does. */
 export function Hand({ gesture, x, y }: { readonly gesture: Gesture; readonly x: number; readonly y: number }) {
-  const { t, reduceMotion } = useLoop(1000);
+  const { colors } = useTheme();
+  const { t } = useLoop(1000);
   const style = useAnimatedStyle(() => {
     if (gesture === "tap") return { transform: [{ scale: 1 - 0.25 * Math.sin(t.value * Math.PI) }] };
     if (gesture === "swipe") return { transform: [{ translateX: -70 * t.value }] };
     return { transform: [{ translateY: 90 * t.value }] };
   });
-  const hidden = { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" } as const;
-  if (reduceMotion) {
-    return <Text {...hidden} pointerEvents="none" style={[styles.hand, { left: x - 14, top: y }]}>⬆️</Text>;
-  }
+  const fingers = gesture === "twoFinger" ? 2 : 1;
+  const width = fingers * DOT + (fingers - 1) * DOT_GAP;
   return (
-    <Animated.Text {...hidden} pointerEvents="none" style={[styles.hand, { left: x - 16, top: y }, style]}>
-      {gesture === "twoFinger" ? "✌️" : "👆"}
-    </Animated.Text>
+    <Animated.View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      pointerEvents="none"
+      style={[styles.hand, { left: x - width / 2, top: y }, style]}
+    >
+      {Array.from({ length: fingers }, (_, i) => (
+        <View key={i} style={[styles.dot, { backgroundColor: colors.accent }]} />
+      ))}
+    </Animated.View>
   );
 }
 
@@ -59,6 +69,7 @@ export function PulseRing({ rect }: { readonly rect: AnchorRect }) {
 }
 
 const styles = StyleSheet.create({
-  hand: { position: "absolute", fontSize: 34 },
-  ring: { position: "absolute", borderWidth: 3, borderRadius: 14 },
+  hand: { position: "absolute", flexDirection: "row", gap: DOT_GAP },
+  dot: { width: DOT, height: DOT, borderRadius: radius.pill, opacity: 0.8 },
+  ring: { position: "absolute", borderWidth: 3, borderRadius: radius.lg },
 });

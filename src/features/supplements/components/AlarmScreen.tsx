@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { BackHandler, StyleSheet, TouchableOpacity, View } from "react-native";
-import { Text } from "@shared/components/Text";
-import { FALLBACK_COLORS } from "@shared/context/ThemeContext";
+import { Figure, Text } from "@shared/components/Text";
+import { radius, space } from "@shared/components/ui";
+import { DARK_COLORS } from "@shared/context/ThemeContext";
 import { captureException } from "@shared/services/crashReporting";
 import {
   DEFAULT_SNOOZE_SECONDS,
@@ -55,7 +56,14 @@ export default function AlarmScreen({
   return (
     <View style={styles.container}>
       <View style={styles.top}>
-        <Text style={styles.time}>{now}</Text>
+        <Figure
+          style={styles.time}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          maxFontSizeMultiplier={1.3}
+        >
+          {now}
+        </Figure>
         <Text style={styles.title}>{title ?? "Supplement alarm"}</Text>
         {!!body && <Text style={styles.body}>{body}</Text>}
       </View>
@@ -72,29 +80,39 @@ export default function AlarmScreen({
           onPress={dismiss}
           accessibilityRole='button'
         >
-          <Text style={styles.buttonText}>Dismiss</Text>
+          <Text style={[styles.buttonText, styles.dismissText]}>Dismiss</Text>
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
+// Always dark: this is read at night, and useTheme (so Button too) throws without a provider.
+const colors = DARK_COLORS;
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0f172a",
+    backgroundColor: colors.background,
     justifyContent: "space-between",
-    paddingHorizontal: 24,
+    paddingHorizontal: space.xl,
     paddingTop: 96,
     paddingBottom: 64,
   },
-  top: { alignItems: "center", gap: 16 },
-  time: { fontSize: 72, fontWeight: "200", color: "#ffffff" },
-  title: { fontSize: 26, fontWeight: "700", color: "#ffffff", textAlign: "center" },
-  body: { fontSize: 18, color: "#cbd5e1", textAlign: "center" },
-  actions: { gap: 16 },
-  button: { borderRadius: 32, paddingVertical: 20, alignItems: "center" },
-  snooze: { backgroundColor: "#334155" },
-  dismiss: { backgroundColor: FALLBACK_COLORS.accent },
-  buttonText: { fontSize: 20, fontWeight: "700", color: "#ffffff" },
+  top: { gap: space.sm },
+  time: { fontSize: 88, color: colors.textPrimary },
+  title: { fontSize: 28, fontWeight: "700", color: colors.textPrimary },
+  body: { fontSize: 16, color: colors.textSecondary },
+  actions: { gap: space.lg },
+  button: {
+    minHeight: 72,
+    borderRadius: radius.md,
+    padding: space.lg,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  snooze: { backgroundColor: colors.surface },
+  dismiss: { backgroundColor: colors.accent },
+  buttonText: { fontSize: 20, fontWeight: "700", color: colors.textPrimary },
+  dismissText: { color: colors.textOnAccent },
 });

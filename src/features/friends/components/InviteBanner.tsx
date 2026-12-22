@@ -1,6 +1,7 @@
 import React from "react";
-import { View, StyleSheet, TouchableOpacity } from "react-native";
+import { View, StyleSheet } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Button, IconButton } from "@shared/components/ui";
 import { useTheme } from "@shared/context/ThemeContext";
 import type { ThemeColors } from "@shared/context/ThemeContext";
 
@@ -21,27 +22,15 @@ export function InviteBanner({
   return (
     <View style={bannerStyles.container}>
       <View style={bannerStyles.left}>
-        <Text style={bannerStyles.icon}>🏋️</Text>
-        <View>
-          <Text style={bannerStyles.title}>Joint Session Invite</Text>
-          <Text style={bannerStyles.sub}>
-            <Text style={bannerStyles.username}>{invite.fromUsername}</Text>
-            {" wants to lift together!"}
-          </Text>
-        </View>
+        <Text style={bannerStyles.title}>Joint session invite</Text>
+        <Text style={bannerStyles.sub}>
+          <Text style={bannerStyles.username}>{invite.fromUsername}</Text>
+          {" wants to lift together!"}
+        </Text>
       </View>
       <View style={bannerStyles.actions}>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Decline invite"
-          style={bannerStyles.decline}
-          onPress={onDecline}
-        >
-          <Text style={bannerStyles.declineText}>✕</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={bannerStyles.accept} onPress={onAccept}>
-          <Text style={bannerStyles.acceptText}>Join</Text>
-        </TouchableOpacity>
+        <Button size='sm' label='Join' onPress={onAccept} />
+        <IconButton icon='close' label='Decline invite' onPress={onDecline} />
       </View>
     </View>
   );
@@ -54,34 +43,18 @@ const makeBannerStyles = (colors: ThemeColors) =>
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      paddingHorizontal: 20,
-      paddingVertical: 14,
+      gap: 12,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
     },
-    left: { flexDirection: "row", alignItems: "center", flex: 1, gap: 12 },
-    icon: { fontSize: 28 },
+    left: { flex: 1 },
     title: {
       color: colors.textPrimary,
-      fontWeight: "700",
-      fontSize: 14,
+      fontWeight: "600",
+      fontSize: 16,
       marginBottom: 2,
     },
-    sub: { color: colors.textSecondary, fontSize: 13 },
-    username: { color: colors.info, fontWeight: "600" },
+    sub: { color: colors.textSecondary, fontSize: 14 },
+    username: { color: colors.textPrimary, fontWeight: "600" },
     actions: { flexDirection: "row", gap: 8, alignItems: "center" },
-    decline: {
-      width: 34,
-      height: 34,
-      borderRadius: 17,
-      backgroundColor: colors.badgeBackground,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    declineText: { color: colors.textPrimary, fontSize: 14, fontWeight: "bold" },
-    accept: {
-      paddingHorizontal: 16,
-      paddingVertical: 8,
-      borderRadius: 8,
-      backgroundColor: colors.accent,
-    },
-    acceptText: { color: colors.textOnAccent, fontSize: 14, fontWeight: "700" },
   });

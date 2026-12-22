@@ -14,10 +14,14 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 
 ### Changed
 
+- New look on every screen: one set of text sizes, flatter lists, plain line icons in place of emoji, and fewer boxes, shadows and colored stripes. Layouts and your widgets stay where you put them.
+- The Light and Dark themes have new colors: chalk grey with a petrol accent, and a dark green-grey with a pale teal accent. Other themes and themes you made keep their colors.
+- Supplement reminders and alarms no longer have an emoji in their title.
 - The ▲/▼ weight arrows move 5 kg (10 lbs) at a time on a machine with no step set, instead of 2.5 kg (5 lbs).
 
 ### Fixed
 
+- Sheets with nothing to save, such as Add client and the client picker, no longer show a Save button that does nothing.
 - A workout interrupted while it was starting (the app closed before the server answered) no longer shows as still running days later. It is cleared the next time the app opens.
 - A normal workout no longer comes back untimed, on the wrong day or with an old note after a restart that followed an interrupted workout start.
 - Switching from online to offline mode no longer brings the online account's active workout and unsynced sets into the local profile.
@@ -74,6 +78,7 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 
 ### Internal
 
+- Shared `Icon`, `Figure`, `radius` and `type` in `src/shared/components` replace per-screen emoji, sizes and corner radii.
 - Regression tests for the workout note round trip, split editor sync, account switch during load, weekly reset on foreground and calendar sync.
 - README links the Google Play listing with a "Get it on Google Play" badge.
 - Crash reports skip a 5xx proxy error page (such as Cloudflare's 523 while the server is down), as they already skip unreachable-server errors.

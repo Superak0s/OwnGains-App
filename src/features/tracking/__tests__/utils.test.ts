@@ -348,11 +348,11 @@ describe("dayLabel", () => {
 describe("signedTrend", () => {
   const colors = { textMuted: "m", error: "e", success: "s" };
   it("treats tiny changes as flat", () => {
-    expect(signedTrend(0.04, colors)).toEqual({ text: "→ 0.0", tone: "m" });
+    expect(signedTrend(0.04, colors)).toEqual({ text: "0.0", tone: "m" });
   });
   it("signs and colors rises and drops", () => {
-    expect(signedTrend(1.25, colors)).toEqual({ text: "↗ +1.3", tone: "e" });
-    expect(signedTrend(-0.5, colors)).toEqual({ text: "↘ -0.5", tone: "s" });
+    expect(signedTrend(1.25, colors)).toEqual({ text: "+1.3", tone: "e" });
+    expect(signedTrend(-0.5, colors)).toEqual({ text: "-0.5", tone: "s" });
   });
 });
 

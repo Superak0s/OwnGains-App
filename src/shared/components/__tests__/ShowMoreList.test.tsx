@@ -24,8 +24,8 @@ const renderList = () =>
 it("starts with every day collapsed and shows its count and total", async () => {
   await renderList()
   expect(screen.queryByText("250 entry")).toBeNull()
-  expect(screen.getByText("2 entries · 750 ml")).toBeTruthy()
-  expect(screen.getByText("1 entry · 300 ml")).toBeTruthy()
+  expect(screen.getByText("2 entries, 750 ml")).toBeTruthy()
+  expect(screen.getByText("1 entry, 300 ml")).toBeTruthy()
 })
 
 it("expands and collapses one day at a time", async () => {

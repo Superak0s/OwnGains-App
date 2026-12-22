@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react"
-import { StyleSheet, Switch, TouchableOpacity, View } from "react-native"
+import { StyleSheet, TouchableOpacity, View } from "react-native"
 import { Text, TextInput } from "@shared/components/Text"
+import { Icon } from "@shared/components/Icon"
 import ModalSheet from "@shared/components/ModalSheet"
 import { useAlert } from "@shared/components/CustomAlert"
 import { Button, radius, space, useUi } from "@shared/components/ui"
@@ -23,6 +24,7 @@ import {
 import { showToast } from "@shared/components/toast"
 import { useMarketplaceAccount } from "../hooks/useMarketplaceAccount"
 import { ratingText, SkinPreview, skinContents, swatchOf } from "./SkinCard"
+import SkinToggle from "./SkinToggle"
 
 interface Props {
   readonly visible: boolean
@@ -183,56 +185,57 @@ export default function ImportSkinSheet({ visible, onClose, initialRef, marketpl
             onSubmitEditing={() => void load(input)}
             style={[styles.input, { color: colors.textPrimary, borderColor: colors.surfaceBorder }]}
           />
-          <Button label='Load' size='sm' disabled={busy || !input.trim()} onPress={() => void load(input)} />
+          <Button label='Load' variant={loaded ? "quiet" : "primary"} disabled={busy || !input.trim()} onPress={() => void load(input)} />
         </View>
       )}
       {error && <Text style={{ color: colors.error }}>{error}</Text>}
       {loaded && (
         <View style={styles.body}>
-          <SkinPreview
-            swatch={loaded.detail?.swatch ?? swatchOf(loaded.parsed.theme)}
-            style={[styles.preview, { borderColor: colors.surfaceBorder }]}
-          />
-          <View>
+          <SkinPreview swatch={loaded.detail?.swatch ?? swatchOf(loaded.parsed.theme)} style={styles.preview} />
+          <View style={styles.meta}>
             <Text style={[styles.title, { color: colors.textPrimary }]}>{name}</Text>
             {loaded.detail && (
-              <Text style={{ color: colors.textSecondary }}>
-                by {loaded.detail.author ?? "Deleted user"} · {ratingText(loaded.detail.rating)}
-              </Text>
+              <>
+                <Text style={{ color: colors.textSecondary }}>by {loaded.detail.author ?? "Deleted user"}</Text>
+                <Text style={{ color: colors.textMuted }}>{ratingText(loaded.detail.rating)}</Text>
+                <Text style={{ color: colors.textMuted }}>
+                  {loaded.detail.downloads} downloads, {loaded.detail.uniqueDownloads} unique
+                </Text>
+              </>
             )}
-            <Text style={{ color: colors.textMuted }}>
-              {loaded.detail &&
-                `${loaded.detail.downloads} downloads · ${loaded.detail.uniqueDownloads} unique · `}
-              {skinContents(hasTheme, hasBoards, hasFont)}
-            </Text>
+            <Text style={{ color: colors.textMuted }}>{skinContents(hasTheme, hasBoards, hasFont)}</Text>
           </View>
           {loaded.detail?.description ? (
-            <Text style={{ color: colors.textSecondary }}>{loaded.detail.description}</Text>
+            <Text style={{ fontSize: 16, color: colors.textPrimary }}>{loaded.detail.description}</Text>
           ) : null}
           {loaded.parsed.droppedBoards > 0 && (
             <Text style={{ color: colors.textMuted }}>Some layouts are for screens this app version doesn't have.</Text>
           )}
-          <Toggle label='Colors & theme' value={withTheme && hasTheme} disabled={!hasTheme} onChange={setWithTheme} />
-          {hasFont && <Toggle label='Font & text size' value={withFont} onChange={setWithFont} />}
-          <Toggle label='Widget layouts' value={withBoards && hasBoards} disabled={!hasBoards} onChange={setWithBoards} />
+          <View>
+            <SkinToggle label='Colors & theme' value={withTheme && hasTheme} disabled={!hasTheme} onChange={setWithTheme} />
+            {hasFont && <SkinToggle label='Font & text size' value={withFont} onChange={setWithFont} />}
+            <SkinToggle label='Widget layouts' value={withBoards && hasBoards} disabled={!hasBoards} onChange={setWithBoards} last />
+          </View>
           <Text style={{ color: colors.textMuted }}>
             Preview shows the skin across the app. Nothing is saved until you apply it.
           </Text>
           <Button label='Preview' full disabled={!canPreview} onPress={preview} />
           {loaded.detail && canSignIn && (
-            <View style={styles.row}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <TouchableOpacity
-                  key={n}
-                  onPress={() => void rate(n)}
-                  accessibilityRole='button'
-                  accessibilityLabel={`Rate ${n} of 5`}
-                  accessibilityState={{ selected: loaded.detail?.myRating === n }}
-                >
-                  <Text style={[styles.star, { color: (loaded.detail?.myRating ?? 0) >= n ? colors.accent : colors.textMuted }]}>★</Text>
-                </TouchableOpacity>
-              ))}
-              <View style={styles.spacer} />
+            <View style={styles.rateRow}>
+              <View style={styles.stars}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <TouchableOpacity
+                    key={n}
+                    style={styles.star}
+                    onPress={() => void rate(n)}
+                    accessibilityRole='button'
+                    accessibilityLabel={`Rate ${n} of 5`}
+                    accessibilityState={{ selected: loaded.detail?.myRating === n }}
+                  >
+                    <Icon name='star' size={26} color={(loaded.detail?.myRating ?? 0) >= n ? colors.accent : colors.textMuted} />
+                  </TouchableOpacity>
+                ))}
+              </View>
               <Button label='Report' size='sm' variant='quiet' onPress={report} />
             </View>
           )}
@@ -244,33 +247,14 @@ export default function ImportSkinSheet({ visible, onClose, initialRef, marketpl
   )
 }
 
-function Toggle({
-  label,
-  value,
-  disabled,
-  onChange,
-}: {
-  readonly label: string
-  readonly value: boolean
-  readonly disabled?: boolean
-  readonly onChange: (v: boolean) => void
-}): React.ReactElement {
-  const { colors } = useUi()
-  return (
-    <View style={styles.toggle}>
-      <Text style={{ color: disabled ? colors.textMuted : colors.textPrimary }}>{label}</Text>
-      <Switch value={value} disabled={disabled} onValueChange={onChange} accessibilityLabel={label} />
-    </View>
-  )
-}
-
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: space.sm, alignItems: "center" },
-  input: { flex: 1, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
+  input: { flex: 1, minHeight: 44, fontSize: 16, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
   body: { gap: space.md, marginTop: space.md },
-  title: { fontSize: 18, fontWeight: "800" },
-  preview: { height: 150, borderRadius: radius.lg, borderWidth: 1, padding: space.md, gap: space.sm },
-  star: { fontSize: 26 },
-  spacer: { flex: 1 },
-  toggle: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  meta: { gap: 2 },
+  title: { fontSize: 20, fontWeight: "700" },
+  preview: { height: 150, borderRadius: radius.lg, padding: space.md, gap: space.sm },
+  rateRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center" },
+  stars: { flexDirection: "row", marginLeft: -9 },
+  star: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
 })

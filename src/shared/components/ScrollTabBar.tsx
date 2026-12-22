@@ -9,6 +9,7 @@ import {
   type ViewStyle,
 } from "react-native"
 import { Text } from "@shared/components/Text"
+import { Icon } from "@shared/components/Icon"
 import { readJSON, writeJSON } from "@shared/services/offlineHelpers"
 import { useTheme } from "../context/ThemeContext"
 import type { ThemeColors } from "../context/ThemeContext"
@@ -123,8 +124,7 @@ function DraggableRow({
       zIndex: active.value ? 100 : 1,
       shadowOpacity: withTiming(active.value ? 0.22 : 0, { duration: 150 }),
       shadowRadius: withTiming(active.value ? 10 : 0, { duration: 150 }),
-      elevation: active.value ? 8 : 1,
-      backgroundColor: active.value ? accentLightColor : surfaceColor,
+        backgroundColor: active.value ? accentLightColor : surfaceColor,
     }
   })
 
@@ -134,7 +134,7 @@ function DraggableRow({
     <Animated.View style={[styles.row, animStyle]}>
       <GestureDetector gesture={pan}>
         <View style={styles.handle} accessibilityElementsHidden>
-          <Text style={styles.handleIcon}>☰</Text>
+          <Icon name="drag" />
         </View>
       </GestureDetector>
 
@@ -149,11 +149,9 @@ function DraggableRow({
           accessibilityLabel={`Move ${tab.label} up`}
           accessibilityState={{ disabled: index === 0 }}
         >
-          <Text
-            style={[styles.arrow, index === 0 && styles.arrowDisabled]}
-          >
-            ▲
-          </Text>
+          <View style={index === 0 && styles.arrowDisabled}>
+            <Icon name="chevronUp" size={18} />
+          </View>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => onReorder(index, index + 1)}
@@ -163,14 +161,9 @@ function DraggableRow({
           accessibilityLabel={`Move ${tab.label} down`}
           accessibilityState={{ disabled: index === total - 1 }}
         >
-          <Text
-            style={[
-              styles.arrow,
-              index === total - 1 && styles.arrowDisabled,
-            ]}
-          >
-            ▼
-          </Text>
+          <View style={index === total - 1 && styles.arrowDisabled}>
+            <Icon name="chevronDown" size={18} />
+          </View>
         </TouchableOpacity>
       </View>
 
@@ -369,14 +362,14 @@ export default function ScrollTabBar({
           onPress={() => setShowEditor(true)}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <Text style={styles.editBtnText}>⋯</Text>
+          <Icon name="more" color={colors.textMuted} />
         </TouchableOpacity>
       </ScrollView>
       <ModalSheet
         visible={showEditor}
         onClose={() => setShowEditor(false)}
-        title='Customize Tabs'
-        subtitle='Drag ☰ to reorder · tap to toggle visibility'
+        title='Customize tabs'
+        subtitle='Drag a row to reorder it. Tap Visible to hide a tab.'
         showCancelButton={false}
         showConfirmButton={false}
         fullHeight
@@ -412,7 +405,7 @@ export default function ScrollTabBar({
             accessibilityRole='button'
             accessibilityLabel='Reset tabs to default'
           >
-            <Text style={styles.resetBtnText}>Reset to Default</Text>
+            <Text style={styles.resetBtnText}>Reset to default</Text>
           </TouchableOpacity>
           {AlertComponent}
         </GestureHandlerRootView>
@@ -426,10 +419,9 @@ const rowStyles = (colors: ThemeColors) =>
     row: {
       flexDirection: "row",
       alignItems: "center",
-      borderRadius: 14,
+      borderRadius: 10,
       paddingVertical: 14,
-      paddingHorizontal: 14,
-      marginBottom: 10,
+      paddingHorizontal: 4,
       gap: 12,
       shadowColor: colors.shadow,
       shadowOffset: { width: 0, height: 3 },
@@ -439,17 +431,8 @@ const rowStyles = (colors: ThemeColors) =>
       height: 36,
       alignItems: "center",
       justifyContent: "center",
-      borderRadius: 8,
-      backgroundColor: colors.inputBackground,
     },
-    handleIcon: { fontSize: 16, color: colors.textSecondary },
     arrows: { justifyContent: "center" },
-    arrow: {
-      fontSize: 13,
-      color: colors.textSecondary,
-      paddingVertical: 5,
-      paddingHorizontal: 6,
-    },
     arrowDisabled: { opacity: 0.25 },
     preview: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
     previewHidden: { opacity: 0.35 },
@@ -463,7 +446,7 @@ const rowStyles = (colors: ThemeColors) =>
       paddingHorizontal: 12,
       paddingVertical: 6,
       borderRadius: 8,
-      borderWidth: 1.5,
+      borderWidth: 1,
     },
     pillOn: { backgroundColor: colors.accentLight, borderColor: colors.accent },
     pillOff: {
@@ -483,20 +466,18 @@ const makeStyles = (colors: ThemeColors) =>
     tab: {
       flexDirection: "row",
       alignItems: "center",
-      paddingHorizontal: 20,
-      paddingVertical: 12,
-      marginRight: 10,
-      borderRadius: 12,
-      backgroundColor: colors.surface,
-      position: "relative",
+      minHeight: 44,
+      marginRight: 24,
+      borderBottomWidth: 2,
+      borderBottomColor: "transparent",
     },
-    tabActive: { backgroundColor: colors.accent },
-    tabLabel: { fontSize: 14, fontWeight: "600", color: colors.textSecondary },
-    tabLabelActive: { color: colors.textOnAccent },
+    tabActive: { borderBottomColor: colors.accent },
+    tabLabel: { fontSize: 16, fontWeight: "600", color: colors.textMuted },
+    tabLabelActive: { color: colors.textPrimary },
     badge: {
       position: "absolute",
-      top: -4,
-      right: -4,
+      top: 0,
+      right: -18,
       backgroundColor: colors.error,
       borderRadius: 10,
       minWidth: 20,
@@ -507,31 +488,28 @@ const makeStyles = (colors: ThemeColors) =>
     },
     badgeText: {
       color: colors.textOnAccent,
-      fontSize: 11,
-      fontWeight: "bold",
+      fontSize: 12,
+      fontWeight: "700",
     },
     editBtn: {
       width: 40,
       height: 40,
-      borderRadius: 12,
-      backgroundColor: colors.surface,
       alignItems: "center",
       justifyContent: "center",
       marginRight: 4,
     },
-    editBtnText: { fontSize: 20, color: colors.textMuted, lineHeight: 22 },
     editorList: { flex: 1 },
     editorListContent: { paddingBottom: 12 },
     resetBtn: {
       marginTop: 4,
       paddingVertical: 14,
-      borderRadius: 12,
-      borderWidth: 1.5,
+      borderRadius: 10,
+      borderWidth: 1,
       borderColor: colors.surfaceBorder,
       alignItems: "center",
     },
     resetBtnText: {
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: "600",
       color: colors.textSecondary,
     },

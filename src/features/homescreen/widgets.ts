@@ -66,7 +66,7 @@ const HOME_OWN_REGISTRY: Record<
 > = {
   next_workout: {
     type: "next_workout",
-    title: "Next Workout",
+    title: "Next workout",
     description:
       "Today's day, lock status, and quick actions to change day or start",
     availableSizes: ["medium"],
@@ -74,14 +74,14 @@ const HOME_OWN_REGISTRY: Record<
   },
   weekly_progress: {
     type: "weekly_progress",
-    title: "Weekly Progress",
+    title: "Weekly progress",
     description: "Days done this week",
     availableSizes: ["small", "medium"],
     defaultSize: "small",
   },
   workout_calendar: {
     type: "workout_calendar",
-    title: "Workout History",
+    title: "Workout history",
     description:
       "Calendar view of past workout sessions. Tap a day to see details",
     availableSizes: ["medium"],
@@ -96,7 +96,7 @@ const HOME_OWN_REGISTRY: Record<
   },
   switch_to_trainer: {
     type: "switch_to_trainer",
-    title: "Trainer Mode",
+    title: "Trainer mode",
     description: "Switch to the coaching tools for your clients",
     availableSizes: ["small"],
     defaultSize: "small",
@@ -160,7 +160,7 @@ const WIDGET_SOURCES: [
   ["Tracking", WEIGHT_WIDGET_REGISTRY, "Weight"],
   ["Tracking", PHOTOS_WIDGET_REGISTRY, "Photos"],
   ["Tracking", MACROS_WIDGET_REGISTRY, "Macros"],
-  ["Tracking", BODYFAT_WIDGET_REGISTRY, "Body Fat"],
+  ["Tracking", BODYFAT_WIDGET_REGISTRY, "Body fat"],
   ["Tracking", MEASUREMENTS_WIDGET_REGISTRY, "Measurements"],
   ["Tracking", HYDRATION_WIDGET_REGISTRY, "Hydration"],
   ["Tracking", SORENESS_WIDGET_REGISTRY, "Soreness"],

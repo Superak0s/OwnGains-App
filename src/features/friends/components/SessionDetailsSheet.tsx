@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ModalSheet from "@shared/components/ModalSheet";
 import { SessionDetails } from "@shared/components/SessionDetails";
@@ -35,7 +36,7 @@ export default function SessionDetailsSheet({
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title='Session Details'
+      title='Session details'
       scrollable={true}
       showCancelButton={false}
       showConfirmButton={false}
@@ -45,10 +46,12 @@ export default function SessionDetailsSheet({
           <TouchableOpacity
             style={styles.backButton}
             onPress={onClose}
+            accessibilityRole='button'
           >
-            <Text style={styles.backButtonText}>← Back</Text>
+            <Icon name='chevronLeft' color={colors.accent} />
+            <Text style={styles.backButtonText}>Back</Text>
           </TouchableOpacity>
-          <Text style={styles.modalHeaderTitle}>Workout Details</Text>
+          <Text style={styles.modalHeaderTitle}>Workout details</Text>
           <View style={styles.backButton} />
         </View>
         <ScrollView style={styles.modalScroll}>
@@ -67,17 +70,20 @@ const makeStyles = (colors: ThemeColors) =>
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      paddingHorizontal: 20,
-      paddingVertical: 16,
+      paddingVertical: 4,
       backgroundColor: colors.surface,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.surfaceBorder,
     },
-    backButton: { width: 80 },
+    backButton: {
+      width: 80,
+      minHeight: 44,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+    },
     backButtonText: { fontSize: 16, color: colors.accent, fontWeight: "600" },
     modalHeaderTitle: {
-      fontSize: 18,
-      fontWeight: "bold",
+      fontSize: 16,
+      fontWeight: "600",
       color: colors.textPrimary,
     },
     modalScroll: { flex: 1, backgroundColor: colors.background },

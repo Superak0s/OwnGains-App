@@ -16,7 +16,10 @@ import { DOMSHeatmap } from "../components/DOMSHeatmap";
 import { InjuryTracker } from "../components/InjuryTracker";
 import { LogInjuryModal } from "../components/LogInjuryModal";
 import { MuscleDashboard } from "../components/MuscleDashboard";
-import { Button, Chip, Note, radius, space } from "@shared/components/ui";
+import type { SorenessEntry } from "../services/types";
+import { dayLabel } from "../utils";
+import { getSeverityColor } from "@utils/severityColor";
+import { Button, Chip, Metric, Note, radius, space } from "@shared/components/ui";
 
 export type SorenessWidgetType =
   | "soreness_log"
@@ -32,42 +35,42 @@ export const SORENESS_WIDGET_REGISTRY: Record<
 > = {
   soreness_log: {
     type: "soreness_log",
-    title: "Log Soreness",
+    title: "Log soreness",
     description: "Pick a muscle to log how sore it is",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   doms_followup: {
     type: "doms_followup",
-    title: "Morning Recovery Check",
+    title: "Morning recovery check",
     description: "Follow up on muscles that are currently sore",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   doms_heatmap: {
     type: "doms_heatmap",
-    title: "Recovery Analytics",
+    title: "Recovery analytics",
     description: "Frequency, recovery time, and severity trends by muscle",
     availableSizes: ["large"],
     defaultSize: "large",
   },
   injury_tracker: {
     type: "injury_tracker",
-    title: "Injury History",
+    title: "Injury history",
     description: "Track injuries separately from everyday soreness",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   soreness_calendar: {
     type: "soreness_calendar",
-    title: "Soreness Calendar",
+    title: "Soreness calendar",
     description: "Calendar view of days you've logged soreness",
     availableSizes: ["medium"],
     defaultSize: "medium",
   },
   soreness_history: {
     type: "soreness_history",
-    title: "Soreness History",
+    title: "Soreness history",
     description: "Your recent soreness entries",
     availableSizes: ["medium"],
     defaultSize: "medium",
@@ -119,18 +122,29 @@ function MusclePicker({
 }
 
 export function SorenessLogWidget({
+  latest,
   onLogged,
 }: {
+  readonly latest?: SorenessEntry;
   readonly onLogged: () => void;
 }) {
   const [tappedMuscle, setTappedMuscle] = useState<MuscleGroup | null>(null);
 
   return (
-    <View>
+    <View style={{ gap: space.md }}>
+      {latest && (
+        <Metric
+          label="Latest soreness"
+          value={String(latest.intensity ?? 0)}
+          unit="/ 10"
+          tone={getSeverityColor(Number(latest.intensity ?? 0), 3)}
+          meta={[latest.muscleGroup, dayLabel(latest.loggedAt)]
+            .filter(Boolean)
+            .join(", ")}
+        />
+      )}
       <MusclePicker onPick={setTappedMuscle} />
-      <View style={styles.pickerHint}>
-        <Note>Tap a muscle to log soreness</Note>
-      </View>
+      <Note>Tap a muscle to log soreness</Note>
       {tappedMuscle && (
         <MuscleSorenessModal
           visible
@@ -256,7 +270,6 @@ export function LogSorenessModal({
 
 const styles = StyleSheet.create({
   musclePicker: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  pickerHint: { alignItems: "center", marginTop: space.sm },
   quickLogBackdrop: { flex: 1, justifyContent: "flex-end" },
   quickLogSheet: {
     borderTopLeftRadius: radius.lg,
@@ -271,5 +284,5 @@ const styles = StyleSheet.create({
     gap: space.md,
     marginBottom: space.md,
   },
-  quickLogTitle: { fontSize: 17, fontWeight: "600", flexShrink: 1 },
+  quickLogTitle: { fontSize: 20, fontWeight: "700", flexShrink: 1 },
 });

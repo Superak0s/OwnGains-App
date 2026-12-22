@@ -59,15 +59,6 @@ export interface UseAlertReturn {
   AlertComponent: ReactElement
 }
 
-const TYPE_LABELS: Partial<Record<AlertType, string>> = {
-  success: "Success",
-  error: "Error",
-  warning: "Warning",
-  info: "Info",
-  lock: "Locked",
-  session: "Session",
-}
-
 const accentFor = (type: AlertType, colors: ThemeColors): string =>
   ({
     success: colors.success,
@@ -90,7 +81,6 @@ function CustomAlert({
   const { colors } = useTheme()
   const styles = useMemo(() => makeStyles(colors), [colors])
   const accent = accentFor(type, colors)
-  const eyebrow = TYPE_LABELS[type]
   const stackButtons = buttons.length > 2
   const isHandlingPressRef = useRef(false)
 
@@ -147,14 +137,7 @@ function CustomAlert({
           accessibilityRole='alert'
           accessibilityLiveRegion='assertive'
         >
-          <View style={[styles.rail, { backgroundColor: accent }]} />
-
           <View style={styles.body}>
-            {!!eyebrow && (
-              <Text style={[styles.eyebrow, { color: accent }]}>
-                {eyebrow.toUpperCase()}
-              </Text>
-            )}
             {!!title && <Text style={styles.title}>{title}</Text>}
             {!!message && <Text style={styles.message}>{message}</Text>}
 
@@ -266,34 +249,19 @@ const makeStyles = (colors: ThemeColors) =>
     card: {
       width: "100%",
       maxWidth: 380,
-      borderRadius: 22,
+      borderRadius: 14,
       overflow: "hidden",
       backgroundColor: colors.surface,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: colors.surfaceBorder,
-      shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 12 },
-      shadowOpacity: 0.22,
-      shadowRadius: 28,
-      elevation: 16,
     },
-    rail: { height: 3 },
     body: { paddingHorizontal: 24, paddingTop: 22, paddingBottom: 20 },
-    eyebrow: {
-      fontSize: 11,
-      fontWeight: "700",
-      letterSpacing: 1.6,
-      marginBottom: 8,
-    },
     title: {
-      fontSize: 21,
+      fontSize: 20,
       fontWeight: "700",
       color: colors.textPrimary,
-      letterSpacing: -0.4,
       lineHeight: 27,
     },
     message: {
-      fontSize: 15,
+      fontSize: 16,
       color: colors.textSecondary,
       lineHeight: 22,
       marginTop: 8,
@@ -305,16 +273,15 @@ const makeStyles = (colors: ThemeColors) =>
       paddingVertical: 14,
       alignItems: "center",
       justifyContent: "center",
-      borderRadius: 14,
+      borderRadius: 10,
       backgroundColor: colors.separator,
     },
     buttonFullWidth: { flex: undefined, width: "100%" },
     buttonDestructive: { backgroundColor: colors.errorLight },
     buttonText: {
-      fontSize: 15,
+      fontSize: 16,
       fontWeight: "600",
       color: colors.textSecondary,
-      letterSpacing: -0.1,
     },
     buttonTextPrimary: { color: colors.textOnAccent, fontWeight: "700" },
     buttonTextDestructive: { color: colors.error, fontWeight: "700" },

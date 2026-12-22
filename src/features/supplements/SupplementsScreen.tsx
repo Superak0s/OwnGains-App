@@ -9,7 +9,8 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from "react-native";
-import { Text, TextInput } from "@shared/components/Text";
+import { Figure, Text, TextInput } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import { supplementsApi } from "./services";
@@ -17,7 +18,16 @@ import type { SupplementSummary, SupplementEntry } from "./services";
 import QuickLogSupplement from "./components/QuickLogSupplement";
 import SupplementSettingsModal from "./components/SupplementSettingsModal";
 import ModalSheet from "@shared/components/ModalSheet";
-import { Button, EmptyState } from "@shared/components/ui";
+import {
+  Button,
+  EmptyState,
+  Metric,
+  Placeholder,
+  Row,
+  SectionLabel,
+  radius,
+  space,
+} from "@shared/components/ui";
 import { useAlert } from "@shared/components/CustomAlert";
 import { useTheme } from "@shared/context/ThemeContext";
 import type { ThemeColors } from "@shared/context/ThemeContext";
@@ -171,7 +181,7 @@ export default function SupplementsScreen(): React.JSX.Element {
   const handleAddCustom = async () => {
     if (!newName.trim()) {
       alert(
-        "Missing Name",
+        "Missing name",
         "Please enter a supplement name.",
         [{ text: "OK" }],
         "warning",
@@ -195,7 +205,7 @@ export default function SupplementsScreen(): React.JSX.Element {
     const amt = parseDecimal(newAmount);
     if (amt === null || amt <= 0) {
       alert(
-        "Invalid Amount",
+        "Invalid amount",
         "Please enter a valid default amount.",
         [{ text: "OK" }],
         "error",
@@ -244,7 +254,7 @@ export default function SupplementsScreen(): React.JSX.Element {
       return true;
     } catch (err) {
       alert(
-        "Log Failed",
+        "Log failed",
         userFacingError(err, "Could not log supplement"),
         [{ text: "OK" }],
         "error",
@@ -326,7 +336,7 @@ export default function SupplementsScreen(): React.JSX.Element {
 
   const handleDeleteEntry = (entry: SupplementEntry) => {
     alert(
-      "Delete Entry",
+      "Delete entry",
       `Remove the ${entry.amount}${historySupp?.unit ?? ""} entry from ${formatDate(entry.takenAt)}? This cannot be undone.`,
       [
         { text: "Cancel", style: "cancel" },
@@ -442,10 +452,6 @@ export default function SupplementsScreen(): React.JSX.Element {
   const takenTodayCount = supplements.filter(allDosesTaken).length;
   const supplementNoun =
     supplements.length === 1 ? "supplement" : "supplements";
-  const headerSubtitle =
-    supplements.length === 0
-      ? "No supplements yet"
-      : `${supplements.length} ${supplementNoun} · ${takenTodayCount} taken today`;
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -466,17 +472,25 @@ export default function SupplementsScreen(): React.JSX.Element {
             <View style={styles.header}>
               <ScreenTitle
                 title='Supplements'
-                subtitle={headerSubtitle}
+                subtitle={supplements.length === 0 ? "No supplements yet" : null}
                 style={{ marginBottom: 0 }}
               />
-              <TouchableOpacity
-                accessibilityRole='button'
-                style={styles.addButton}
+              <Button
+                label="Add"
+                variant="quiet"
                 onPress={() => setShowTemplateSheet(true)}
-              >
-                <Text style={styles.addButtonText}>+ Add</Text>
-              </TouchableOpacity>
+              />
             </View>
+
+            {supplements.length > 0 && (
+              <View style={styles.summary}>
+                <Metric
+                  label="Taken today"
+                  value={String(takenTodayCount)}
+                  unit={`of ${supplements.length} ${supplementNoun}`}
+                />
+              </View>
+            )}
 
             <LocalOnlyNotice
               feature="supplements"
@@ -485,7 +499,6 @@ export default function SupplementsScreen(): React.JSX.Element {
 
             {loadError && (
               <EmptyState
-                icon="⚠️"
                 title="Could not load supplements"
                 text={loadError}
                 style={styles.emptyState}
@@ -496,7 +509,6 @@ export default function SupplementsScreen(): React.JSX.Element {
 
             {!loadError && supplements.length === 0 && (
               <EmptyState
-                icon="💊"
                 title="No supplements yet"
                 text="Add supplements to track your daily intake and set reminders."
                 style={styles.emptyState}
@@ -509,9 +521,11 @@ export default function SupplementsScreen(): React.JSX.Element {
             )}
           </>
         }
-        renderItem={({ item: supp }) => (
+        renderItem={({ item: supp, index }) => (
           <SupplementCard
             supplement={supp}
+            first={index === 0}
+            last={index === supplements.length - 1}
             colors={colors}
             now={now}
             onLog={() => setQuickLogSupplement(supp)}
@@ -547,12 +561,9 @@ export default function SupplementsScreen(): React.JSX.Element {
         onClose={() => setShowTemplateSheet(false)}
         showCancelButton={false}
         showConfirmButton={false}
+        title="Add supplement"
+        subtitle="Pick a template or create your own"
       >
-        <Text style={styles.sheetTitle}>Add Supplement</Text>
-        <Text style={styles.sheetSubtitle}>
-          Pick a template or create your own
-        </Text>
-
         <ScrollView
           style={{ maxHeight: 440 }}
           showsVerticalScrollIndicator={false}
@@ -563,40 +574,36 @@ export default function SupplementsScreen(): React.JSX.Element {
               <TouchableOpacity
                 accessibilityRole='button'
                 key={t.name}
-                style={[styles.templateRow, added && styles.templateRowAdded]}
+                style={styles.templateRow}
                 onPress={() => !added && openAddSheet(t)}
                 disabled={added || saving}
               >
                 <Text style={styles.templateIcon}>{t.icon}</Text>
-                <View style={styles.templateInfo}>
-                  <Text
-                    style={[
-                      styles.templateName,
-                      added && styles.templateNameAdded,
-                    ]}
-                  >
-                    {t.name}
-                  </Text>
-                </View>
+                <Text
+                  style={[
+                    styles.templateName,
+                    added && styles.templateNameAdded,
+                  ]}
+                >
+                  {t.name}
+                </Text>
                 {added ? (
-                  <Text style={styles.templateAddedBadge}>✓ Added</Text>
+                  <Text style={styles.templateAdded}>Added</Text>
                 ) : (
-                  <Text style={styles.templateAddIcon}>+</Text>
+                  <Icon name="plus" color={colors.accent} />
                 )}
               </TouchableOpacity>
             );
           })}
         </ScrollView>
 
-        <TouchableOpacity
-          accessibilityRole='button'
+        <Button
+          label="Create custom supplement"
+          variant="quiet"
+          full
           style={styles.customButton}
           onPress={() => openAddSheet()}
-        >
-          <Text style={styles.customButtonText}>
-            ✏️ Create Custom Supplement
-          </Text>
-        </TouchableOpacity>
+        />
       </ModalSheet>
 
       <ModalSheet
@@ -604,14 +611,13 @@ export default function SupplementsScreen(): React.JSX.Element {
         onClose={() => setShowAddSheet(false)}
         showCancelButton={false}
         showConfirmButton={false}
+        title="Custom supplement"
       >
-        <Text style={styles.sheetTitle}>Custom Supplement</Text>
-
         <View style={styles.formRow}>
           <TextInput
             style={[
               styles.formInput,
-              { flex: 0, width: 60, textAlign: "center", fontSize: 28 },
+              { width: 60, textAlign: "center", fontSize: 28 },
             ]}
             value={newIcon}
             onChangeText={setNewIcon}
@@ -624,7 +630,7 @@ export default function SupplementsScreen(): React.JSX.Element {
             accessibilityLabel='Supplement icon'
           />
           <TextInput
-            style={[styles.formInput, { flex: 1, marginLeft: 10 }]}
+            style={[styles.formInput, { flex: 1 }]}
             value={newName}
             onChangeText={setNewName}
             placeholder='Supplement name'
@@ -636,7 +642,7 @@ export default function SupplementsScreen(): React.JSX.Element {
 
         <View style={styles.formRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.formLabel}>Default amount</Text>
+            <SectionLabel>Default amount</SectionLabel>
             <TextInput
               style={styles.formInput}
               value={newAmount}
@@ -647,8 +653,8 @@ export default function SupplementsScreen(): React.JSX.Element {
               maxLength={8}
             />
           </View>
-          <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={styles.formLabel}>Unit</Text>
+          <View style={{ flex: 1 }}>
+            <SectionLabel>Unit</SectionLabel>
             <TextInput
               style={styles.formInput}
               value={newUnit}
@@ -662,25 +668,18 @@ export default function SupplementsScreen(): React.JSX.Element {
         </View>
 
         <View style={styles.sheetButtons}>
-          <TouchableOpacity
-            accessibilityRole='button'
-            style={styles.cancelBtn}
+          <Button
+            label="Cancel"
+            variant="quiet"
+            style={{ flex: 1 }}
             onPress={() => setShowAddSheet(false)}
-          >
-            <Text style={styles.cancelBtnText}>Cancel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            accessibilityRole='button'
-            style={[styles.saveBtn, saving && { opacity: 0.6 }]}
-            onPress={handleAddCustom}
+          />
+          <Button
+            label={saving ? "Saving…" : "Add supplement"}
+            style={{ flex: 2 }}
+            onPress={() => void handleAddCustom()}
             disabled={saving}
-          >
-            {saving ? (
-              <ActivityIndicator color={colors.textOnAccent} />
-            ) : (
-              <Text style={styles.saveBtnText}>Add Supplement</Text>
-            )}
-          </TouchableOpacity>
+          />
         </View>
       </ModalSheet>
 
@@ -689,63 +688,43 @@ export default function SupplementsScreen(): React.JSX.Element {
         onClose={() => setShowHistorySheet(false)}
         showCancelButton={false}
         showConfirmButton={false}
+        title={`${historySupp?.icon || "💊"} ${historySupp?.name ?? ""} history`}
+        subtitle="Last 30 entries"
       >
-        <Text style={styles.sheetTitle}>
-          {historySupp?.icon || "💊"} {historySupp?.name} History
-        </Text>
-        <Text style={styles.sheetSubtitle}>Last 30 entries</Text>
-
         {historyLoading && (
           <View style={{ paddingVertical: 40, alignItems: "center" }}>
             <ActivityIndicator color={colors.accent} />
           </View>
         )}
         {!historyLoading && historyError && (
-          <View style={styles.historyEmpty}>
-            <Text style={styles.historyEmptyIcon}>⚠️</Text>
-            <Text style={styles.historyEmptyText}>{historyError}</Text>
-            <TouchableOpacity
-              accessibilityRole='button'
-              style={styles.emptyButton}
-              onPress={() => historySupp && void openHistory(historySupp)}
-            >
-              <Text style={styles.emptyButtonText}>Try again</Text>
-            </TouchableOpacity>
-          </View>
+          <Placeholder
+            text={historyError}
+            action={{
+              label: "Try again",
+              onPress: () => {
+                if (historySupp) void openHistory(historySupp);
+              },
+            }}
+          />
         )}
         {!historyLoading && !historyError && history.length === 0 && (
-          <View style={styles.historyEmpty}>
-            <Text style={styles.historyEmptyIcon}>📋</Text>
-            <Text style={styles.historyEmptyText}>No entries yet</Text>
-          </View>
+          <Placeholder text="No entries yet" />
         )}
         {!historyLoading && !historyError && history.length > 0 && (
           <ScrollView
             style={{ maxHeight: 420 }}
             showsVerticalScrollIndicator={false}
           >
-            {history.map((entry) => (
-              <View key={entry.id} style={styles.historyRow}>
-                <View style={styles.historyInfo}>
-                  <Text style={styles.historyAmount}>
-                    {entry.amount} {historySupp?.unit}
-                  </Text>
-                  {entry.note ? (
-                    <Text style={styles.historyNote}>{entry.note}</Text>
-                  ) : null}
-                  <Text style={styles.historyDate}>
-                    {formatDate(entry.takenAt)}
-                  </Text>
-                </View>
-                <TouchableOpacity
-                  onPress={() => handleDeleteEntry(entry)}
-                  style={styles.historyDelete}
-                  accessibilityRole='button'
-                  accessibilityLabel='Delete supplement entry'
-                >
-                  <Text style={styles.historyDeleteText}>🗑</Text>
-                </TouchableOpacity>
-              </View>
+            {history.map((entry, i) => (
+              <Row
+                key={entry.id}
+                title={formatDate(entry.takenAt)}
+                meta={entry.note || undefined}
+                value={`${entry.amount} ${historySupp?.unit ?? ""}`}
+                last={i === history.length - 1}
+                onDelete={() => handleDeleteEntry(entry)}
+                deleteLabel="Delete supplement entry"
+              />
             ))}
           </ScrollView>
         )}
@@ -761,7 +740,7 @@ export default function SupplementsScreen(): React.JSX.Element {
             void loadSupplements(true);
             // Shown from the screen, not the modal: the modal unmounts in the
             // same tick, taking its own alert with it.
-            if (message) alert("✅ Saved", message, [{ text: "OK" }], "success");
+            if (message) alert("Saved", message, [{ text: "OK" }], "success");
           }}
         />
       )}
@@ -773,6 +752,8 @@ export default function SupplementsScreen(): React.JSX.Element {
 
 interface SupplementCardProps {
   readonly supplement: SupplementSummary;
+  readonly first: boolean;
+  readonly last: boolean;
   readonly colors: ThemeColors;
   readonly now: Date;
   readonly onLog: () => void;
@@ -783,6 +764,8 @@ interface SupplementCardProps {
 
 function SupplementCard({
   supplement: s,
+  first,
+  last,
   colors,
   now,
   onLog,
@@ -798,14 +781,15 @@ function SupplementCard({
   const intervalNote = s.doseIntervalMinutes
     ? `, every ${formatInterval(s.doseIntervalMinutes)}`
     : "";
-  const doseSummary = multiDose
-    ? `${s.defaultAmount} ${s.unit} × ${s.dosesPerDay}/day${intervalNote}`
-    : `${s.defaultAmount} ${s.unit}`;
+  const doseUnit = multiDose
+    ? `${s.unit} × ${s.dosesPerDay}/day${intervalNote}`
+    : s.unit;
+  const doseSummary = `${s.defaultAmount} ${doseUnit}`;
   let doneLabel = s.takenToday ? ", taken today" : "";
   if (multiDose) doneLabel = `, ${s.dosesToday} of ${s.dosesPerDay} doses taken today`;
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, first ? styles.cardFirst : styles.cardRule, last && styles.cardLast]}>
       <TouchableOpacity
         style={styles.mainRow}
         onPress={() => setExpanded((v) => !v)}
@@ -815,23 +799,16 @@ function SupplementCard({
         accessibilityHint='Shows this supplement’s actions'
         accessibilityState={{ expanded }}
       >
-        <View
-          style={[
-            styles.iconCircle,
-            { backgroundColor: s.color ? `${s.color}22` : colors.accentLight },
-          ]}
-        >
-          <Text style={styles.iconText}>{s.icon || "💊"}</Text>
-        </View>
+        <Text style={styles.icon}>{s.icon || "💊"}</Text>
 
         <View style={styles.info}>
           <Text style={styles.name} numberOfLines={1}>
             {s.name}
           </Text>
           <Text style={styles.meta} numberOfLines={2}>
-            {doseSummary}
-            {s.streak > 0 ? ` · 🔥 ${s.streak} day streak` : ""}
-            {s.reminderEnabled ? " · ⏰ reminder on" : ""}
+            <Figure style={styles.dose}>{s.defaultAmount}</Figure> {doseUnit}
+            {s.streak > 0 ? `, ${s.streak} day streak` : ""}
+            {s.reminderEnabled ? ", reminder on" : ""}
           </Text>
           {multiDose && (
             <View style={styles.doseRow}>
@@ -849,42 +826,40 @@ function SupplementCard({
                 ))}
               </View>
               <Text style={styles.doseText}>
-                {s.dosesToday}/{s.dosesPerDay}
+                <Figure>
+                  {s.dosesToday}/{s.dosesPerDay}
+                </Figure>
                 {nextDose
-                  ? ` · next in ${formatCountdown(nextDose.getTime() - now.getTime())}`
+                  ? `, next in ${formatCountdown(nextDose.getTime() - now.getTime())}`
                   : ""}
               </Text>
             </View>
           )}
         </View>
 
-        <View style={styles.rightSide}>
-          {done ? (
-            <View style={styles.takenBadge}>
-              <Text style={styles.takenText}>✓ Done</Text>
-            </View>
-          ) : (
-            <TouchableOpacity
-              style={[styles.logBtn, nextDose && styles.logBtnWaiting]}
-              onPress={onLog}
-              accessibilityRole='button'
-              accessibilityLabel={
-                nextDose
-                  ? `Log ${s.name} early, next dose due in ${formatCountdown(nextDose.getTime() - now.getTime())}`
-                  : `Log ${s.name}`
-              }
-            >
-              <Text
-                style={[styles.logBtnText, nextDose && styles.logBtnTextWaiting]}
-              >
-                Log
-              </Text>
-            </TouchableOpacity>
-          )}
-          <Text style={styles.chevron} accessibilityElementsHidden>
-            {expanded ? "▲" : "▼"}
-          </Text>
-        </View>
+        {done ? (
+          <View style={styles.taken}>
+            <Icon name="check" size={18} color={colors.success} />
+            <Text style={styles.takenText}>Done</Text>
+          </View>
+        ) : (
+          <Button
+            label="Log"
+            variant="quiet"
+            style={nextDose && styles.logWaiting}
+            onPress={onLog}
+            accessibilityLabel={
+              nextDose
+                ? `Log ${s.name} early, next dose due in ${formatCountdown(nextDose.getTime() - now.getTime())}`
+                : `Log ${s.name}`
+            }
+          />
+        )}
+        <Icon
+          name={expanded ? "chevronUp" : "chevronDown"}
+          size={16}
+          color={colors.textMuted}
+        />
       </TouchableOpacity>
 
       {expanded && (
@@ -896,8 +871,7 @@ function SupplementCard({
               accessibilityRole='button'
               accessibilityLabel={`Log another dose of ${s.name}`}
             >
-              <Text style={styles.actionIcon}>📝</Text>
-              <Text style={styles.actionLabel}>Log Again</Text>
+              <Text style={styles.actionLabel}>Log again</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -906,7 +880,6 @@ function SupplementCard({
             accessibilityRole='button'
             accessibilityLabel={`${s.name} history`}
           >
-            <Text style={styles.actionIcon}>📋</Text>
             <Text style={styles.actionLabel}>History</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -915,19 +888,16 @@ function SupplementCard({
             accessibilityRole='button'
             accessibilityLabel={`${s.name} reminder settings`}
           >
-            <Text style={styles.actionIcon}>⚙️</Text>
             <Text style={styles.actionLabel}>Settings</Text>
           </TouchableOpacity>
           {/* Separated from Settings, which sits next to it and is the most
               used action: an irreversible delete a thumb-width away. */}
-          <View style={styles.actionSpacer} />
           <TouchableOpacity
-            style={styles.actionBtn}
+            style={[styles.actionBtn, styles.actionDelete]}
             onPress={onDelete}
             accessibilityRole='button'
             accessibilityLabel={`Delete ${s.name}`}
           >
-            <Text style={styles.actionIcon}>🗑</Text>
             <Text style={[styles.actionLabel, { color: colors.error }]}>
               Delete
             </Text>
@@ -940,93 +910,62 @@ function SupplementCard({
 
 const cardStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    card: {
-      backgroundColor: colors.surface,
-      borderRadius: 16,
-      marginBottom: 12,
-      overflow: "hidden",
-      shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.06,
-      shadowRadius: 8,
-      elevation: 3,
+    card: { backgroundColor: colors.surface, paddingHorizontal: space.lg },
+    cardFirst: {
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg,
+    },
+    cardLast: {
+      borderBottomLeftRadius: radius.lg,
+      borderBottomRightRadius: radius.lg,
+    },
+    cardRule: {
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.separator,
     },
     mainRow: {
       flexDirection: "row",
       alignItems: "center",
-      padding: 16,
-      gap: 14,
+      paddingVertical: space.md,
+      gap: space.md,
     },
-    iconCircle: {
-      width: 50,
-      height: 50,
-      borderRadius: 25,
+    icon: { fontSize: 28 },
+    info: { flex: 1, gap: 2 },
+    name: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
+    meta: { fontSize: 14, color: colors.textMuted },
+    dose: { fontSize: 16, color: colors.textPrimary },
+    taken: {
+      flexDirection: "row",
       alignItems: "center",
-      justifyContent: "center",
+      minHeight: 44,
+      gap: space.xs,
     },
-    iconText: { fontSize: 26 },
-    info: { flex: 1 },
-    name: {
-      fontSize: 17,
-      fontWeight: "700",
-      color: colors.textPrimary,
-      marginBottom: 3,
-    },
-    meta: { fontSize: 13, color: colors.textMuted },
-    rightSide: { alignItems: "flex-end", gap: 6 },
-    takenBadge: {
-      backgroundColor: colors.successLight,
-      paddingHorizontal: 10,
-      paddingVertical: 5,
-      borderRadius: 20,
-    },
-    takenText: { fontSize: 12, fontWeight: "700", color: colors.success },
-    logBtn: {
-      backgroundColor: colors.accent,
-      paddingHorizontal: 14,
-      paddingVertical: 7,
-      borderRadius: 20,
-    },
-    logBtnText: { fontSize: 13, fontWeight: "700", color: colors.textOnAccent },
-    logBtnWaiting: {
-      backgroundColor: colors.inputBackground,
-      borderWidth: 1,
-      borderColor: colors.accent,
-    },
-    logBtnTextWaiting: { color: colors.accent },
+    takenText: { fontSize: 14, fontWeight: "600", color: colors.success },
+    logWaiting: { backgroundColor: "transparent" },
     doseRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 8,
-      marginTop: 6,
+      flexWrap: "wrap",
+      gap: space.sm,
+      marginTop: space.xs,
     },
-    doseDots: { flexDirection: "row", gap: 4 },
+    doseDots: { flexDirection: "row", gap: space.xs },
     doseDot: {
       width: 8,
       height: 8,
       borderRadius: 4,
       backgroundColor: colors.separator,
     },
-    doseText: { fontSize: 12, fontWeight: "600", color: colors.textSecondary },
-    chevron: { fontSize: 11, color: colors.textMuted },
+    doseText: { fontSize: 14, color: colors.textSecondary },
     actions: {
       flexDirection: "row",
-      borderTopWidth: 1,
-      borderTopColor: colors.separator,
+      flexWrap: "wrap",
+      columnGap: space.xl,
+      paddingBottom: space.xs,
     },
-    actionBtn: {
-      flex: 1,
-      alignItems: "center",
-      paddingVertical: 12,
-      gap: 4,
-    },
-    actionSpacer: { width: 20 },
-    actionIcon: { fontSize: 18 },
-    actionLabel: {
-      fontSize: 11,
-      color: colors.textSecondary,
-      fontWeight: "600",
-    },
+    actionBtn: { minHeight: 44, minWidth: 44, justifyContent: "center" },
+    actionDelete: { marginLeft: "auto" },
+    actionLabel: { fontSize: 14, fontWeight: "600", color: colors.accent },
   });
 
 const makeStyles = (colors: ThemeColors) =>
@@ -1038,7 +977,7 @@ const makeStyles = (colors: ThemeColors) =>
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
-      gap: 16,
+      gap: space.lg,
     },
     loadingText: { fontSize: 16, color: colors.textMuted },
 
@@ -1046,176 +985,39 @@ const makeStyles = (colors: ThemeColors) =>
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      marginBottom: 16,
+      marginBottom: space.lg,
     },
-
-    addButton: {
-      backgroundColor: colors.accent,
-      paddingHorizontal: 18,
-      paddingVertical: 10,
-      borderRadius: 22,
-      shadowColor: colors.accent,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.25,
-      shadowRadius: 8,
-      elevation: 6,
-    },
-    addButtonText: {
-      fontSize: 15,
-      fontWeight: "700",
-      color: colors.textOnAccent,
-    },
-
+    summary: { marginBottom: space.lg },
     emptyState: { paddingVertical: 60 },
-    emptyButton: {
-      backgroundColor: colors.accent,
-      paddingHorizontal: 24,
-      paddingVertical: 14,
-      borderRadius: 14,
-    },
-    emptyButtonText: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.textOnAccent,
-    },
-
-    sheetTitle: {
-      fontSize: 22,
-      fontWeight: "800",
-      color: colors.textPrimary,
-      marginBottom: 4,
-    },
-    sheetSubtitle: {
-      fontSize: 14,
-      color: colors.textMuted,
-      marginBottom: 20,
-    },
 
     templateRow: {
       flexDirection: "row",
       alignItems: "center",
-      padding: 14,
-      borderRadius: 14,
-      backgroundColor: colors.inputBackground,
-      marginBottom: 10,
-      borderWidth: 1,
-      borderColor: colors.inputBorder,
-    },
-    templateRowAdded: {
-      opacity: 0.5,
-    },
-    templateIcon: { fontSize: 30, marginRight: 14 },
-    templateInfo: { flex: 1 },
-    templateName: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.textPrimary,
-      marginBottom: 2,
-    },
-    templateNameAdded: { color: colors.textMuted },
-    templateAddedBadge: {
-      fontSize: 13,
-      fontWeight: "700",
-      color: colors.success,
-    },
-    templateAddIcon: {
-      fontSize: 24,
-      fontWeight: "700",
-      color: colors.accent,
-    },
-
-    customButton: {
-      marginTop: 14,
-      backgroundColor: colors.inputBackground,
-      padding: 16,
-      borderRadius: 14,
-      alignItems: "center",
-      borderWidth: 1,
-      borderColor: colors.inputBorder,
-    },
-    customButtonText: {
-      fontSize: 15,
-      fontWeight: "700",
-      color: colors.textPrimary,
-    },
-
-    formLabel: {
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.textSecondary,
-      marginBottom: 6,
-    },
-    formRow: {
-      flexDirection: "row",
-      alignItems: "flex-end",
-      marginBottom: 14,
-    },
-    formInput: {
-      backgroundColor: colors.inputBackground,
-      borderRadius: 12,
-      padding: 14,
-      fontSize: 16,
-      color: colors.textPrimary,
-      borderWidth: 1,
-      borderColor: colors.inputBorder,
-    },
-
-    sheetButtons: {
-      flexDirection: "row",
-      gap: 12,
-      marginTop: 8,
-    },
-    cancelBtn: {
-      flex: 1,
-      backgroundColor: colors.separator,
-      paddingVertical: 14,
-      borderRadius: 12,
-      alignItems: "center",
-    },
-    cancelBtnText: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.textSecondary,
-    },
-    saveBtn: {
-      flex: 2,
-      backgroundColor: colors.accent,
-      paddingVertical: 14,
-      borderRadius: 12,
-      alignItems: "center",
-    },
-    saveBtnText: {
-      fontSize: 16,
-      fontWeight: "700",
-      color: colors.textOnAccent,
-    },
-
-    historyEmpty: {
-      alignItems: "center",
-      paddingVertical: 40,
-    },
-    historyEmptyIcon: { fontSize: 40, marginBottom: 10, opacity: 0.3 },
-    historyEmptyText: { fontSize: 15, color: colors.textMuted },
-    historyRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      paddingVertical: 12,
-      borderBottomWidth: 1,
+      gap: space.md,
+      paddingVertical: space.md,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.separator,
     },
-    historyInfo: { flex: 1 },
-    historyAmount: {
+    templateIcon: { fontSize: 28 },
+    templateName: {
+      flex: 1,
       fontSize: 16,
-      fontWeight: "700",
+      fontWeight: "600",
       color: colors.textPrimary,
     },
-    historyNote: {
-      fontSize: 13,
-      color: colors.textSecondary,
-      fontStyle: "italic",
-      marginTop: 2,
+    templateNameAdded: { color: colors.textMuted },
+    templateAdded: { fontSize: 14, fontWeight: "600", color: colors.success },
+    customButton: { marginTop: space.lg },
+
+    formRow: { flexDirection: "row", gap: space.md, marginBottom: space.lg },
+    formInput: {
+      backgroundColor: colors.inputBackground,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      borderRadius: radius.md,
+      padding: space.md,
+      fontSize: 16,
+      color: colors.textPrimary,
     },
-    historyDate: { fontSize: 12, color: colors.textMuted, marginTop: 3 },
-    historyDelete: { padding: 8 },
-    historyDeleteText: { fontSize: 18 },
+    sheetButtons: { flexDirection: "row", gap: space.md },
   });

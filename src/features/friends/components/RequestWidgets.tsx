@@ -1,6 +1,7 @@
 import React from "react";
-import { View, TouchableOpacity } from "react-native";
+import { View } from "react-native";
 import { Text } from "@shared/components/Text";
+import { IconButton } from "@shared/components/ui";
 import { formatDate } from "@utils/format";
 import type { PendingFriendRequest, SentFriendRequest } from "../services";
 import type { UserRef } from "../types";
@@ -35,12 +36,18 @@ export function RequestsPendingWidget({
   return (
     <View>
       <Text style={styles.subsectionTitle}>
-        Pending Requests ({pendingRequests.length + trainerRequests.length})
+        Pending requests ({pendingRequests.length + trainerRequests.length})
       </Text>
-      {trainerRequests.map((request) => (
-        <View key={`trainer-${request.id}`} style={styles.requestCard}>
+      {trainerRequests.map((request, i) => (
+        <View key={`trainer-${request.id}`}
+          style={[
+            styles.personRow,
+            (i < trainerRequests.length - 1 || pendingRequests.length > 0) &&
+              styles.rowDivider,
+          ]}
+        >
           <View style={styles.friendInfo}>
-            <Avatar name={request.fromUsername} size={48} />
+            <Avatar name={request.fromUsername} size={44} />
             <View style={styles.friendDetails}>
               <Text style={styles.friendName}>
                 {isMyTrainer(request.fromUserId)
@@ -52,36 +59,33 @@ export function RequestsPendingWidget({
               </Text>
             </View>
           </View>
-          <View style={styles.requestActions}>
-            <TouchableOpacity
-              style={styles.acceptButton}
+          <View style={styles.rowActions}>
+            <IconButton
+              icon='check'
+              label={`Accept trainer request from ${request.fromUsername}`}
               onPress={() => onAcceptTrainer(request)}
-              accessibilityRole="button"
-              accessibilityLabel={`Accept trainer request from ${request.fromUsername}`}
-            >
-              <Text style={styles.acceptButtonText}>✓</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.rejectButton}
+            />
+            <IconButton
+              icon='close'
+              label={`Decline trainer request from ${request.fromUsername}`}
               onPress={() => onDeclineTrainer(request)}
-              accessibilityRole="button"
-              accessibilityLabel={`Decline trainer request from ${request.fromUsername}`}
-            >
-              <Text style={styles.rejectButtonText}>✕</Text>
-            </TouchableOpacity>
+            />
           </View>
         </View>
       ))}
       {pendingRequests.length === 0 && trainerRequests.length === 0 ? (
-        <View style={styles.emptyStateSmall}>
-          <Text style={styles.emptyTextSmall}>No pending friend requests</Text>
-        </View>
+        <Text style={styles.emptyTextSmall}>No pending friend requests</Text>
       ) : (
-        <View style={styles.listContainer}>
-          {pendingRequests.map((request) => (
-            <View key={String(request.id)} style={styles.requestCard}>
+        <View>
+          {pendingRequests.map((request, i) => (
+            <View key={String(request.id)}
+              style={[
+                styles.personRow,
+                i < pendingRequests.length - 1 && styles.rowDivider,
+              ]}
+            >
               <View style={styles.friendInfo}>
-                <Avatar name={request.senderUsername} size={48} />
+                <Avatar name={request.senderUsername} size={44} />
                 <View style={styles.friendDetails}>
                   <Text style={styles.friendName}>
                     {request.senderUsername}
@@ -91,36 +95,27 @@ export function RequestsPendingWidget({
                   </Text>
                 </View>
               </View>
-              <View style={styles.requestActions}>
-                <TouchableOpacity
-                  style={styles.acceptButton}
+              <View style={styles.rowActions}>
+                <IconButton
+                  icon='check'
+                  label={`Accept friend request from ${request.senderUsername}`}
                   onPress={() => onAccept(request.id)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Accept friend request from ${request.senderUsername}`}
-                >
-                  <Text style={styles.acceptButtonText}>✓</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.rejectButton}
+                />
+                <IconButton
+                  icon='close'
+                  label={`Reject friend request from ${request.senderUsername}`}
                   onPress={() => onReject(request.id, request.senderUsername)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Reject friend request from ${request.senderUsername}`}
-                >
-                  <Text style={styles.rejectButtonText}>✕</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.rejectButton}
+                />
+                <IconButton
+                  icon='more'
+                  label={`Report or block ${request.senderUsername}`}
                   onPress={() =>
                     onMoreActions({
                       id: request.senderId,
                       username: request.senderUsername,
                     })
                   }
-                  accessibilityRole="button"
-                  accessibilityLabel={`Report or block ${request.senderUsername}`}
-                >
-                  <Text style={styles.rejectButtonText}>⋯</Text>
-                </TouchableOpacity>
+                />
               </View>
             </View>
           ))}
@@ -144,18 +139,21 @@ export function RequestsSentWidget({
   return (
     <View>
       <Text style={styles.subsectionTitle}>
-        Sent Requests ({sentRequests.length})
+        Sent requests ({sentRequests.length})
       </Text>
       {sentRequests.length === 0 ? (
-        <View style={styles.emptyStateSmall}>
-          <Text style={styles.emptyTextSmall}>No sent friend requests</Text>
-        </View>
+        <Text style={styles.emptyTextSmall}>No sent friend requests</Text>
       ) : (
-        <View style={styles.listContainer}>
-          {sentRequests.map((request) => (
-            <View key={String(request.id)} style={styles.sentRequestCard}>
+        <View>
+          {sentRequests.map((request, i) => (
+            <View key={String(request.id)}
+              style={[
+                styles.personRow,
+                i < sentRequests.length - 1 && styles.rowDivider,
+              ]}
+            >
               <View style={styles.friendInfo}>
-                <Avatar name={request.receiverUsername} size={48} />
+                <Avatar name={request.receiverUsername} size={44} />
                 <View style={styles.friendDetails}>
                   <Text style={styles.friendName}>
                     {request.receiverUsername}
@@ -165,18 +163,13 @@ export function RequestsSentWidget({
                   </Text>
                 </View>
               </View>
-              <View style={styles.requestActions}>
-                <View style={styles.statusBadge}>
-                  <Text style={styles.statusBadgeText}>Pending</Text>
-                </View>
-                <TouchableOpacity
-                  style={styles.rejectButton}
+              <View style={styles.rowActions}>
+                <Text style={styles.friendMeta}>Pending</Text>
+                <IconButton
+                  icon='close'
+                  label={`Cancel friend request to ${request.receiverUsername}`}
                   onPress={() => onCancel(request.id, request.receiverUsername)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Cancel friend request to ${request.receiverUsername}`}
-                >
-                  <Text style={styles.rejectButtonText}>✕</Text>
-                </TouchableOpacity>
+                />
               </View>
             </View>
           ))}

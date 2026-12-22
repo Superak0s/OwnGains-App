@@ -7,6 +7,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
 import { useTheme, type ThemeColors } from "../context/ThemeContext";
 
 interface ScreenTitleProps {
@@ -30,7 +31,6 @@ export default function ScreenTitle({
   const heading = (
     <Text style={styles.title} accessibilityRole='header' numberOfLines={1}>
         {title}
-      {onPress ? <Text style={styles.chevron}>{"  ▾"}</Text> : null}
       </Text>
   );
   return (
@@ -44,6 +44,7 @@ export default function ScreenTitle({
           accessibilityHint={accessibilityHint}
         >
           {heading}
+          <Icon name="chevronDown" color={colors.accent} />
         </TouchableOpacity>
       ) : (
         heading
@@ -58,11 +59,10 @@ const makeStyles = (colors: ThemeColors) =>
     container: { marginBottom: 16 },
     title: {
       fontSize: 28,
-      fontWeight: "800",
-      letterSpacing: -0.5,
+      fontWeight: "700",
+      flexShrink: 1,
       color: colors.textPrimary,
     },
-    trigger: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center" },
-    chevron: { fontSize: 20, color: colors.accent },
+    trigger: { alignSelf: "flex-start", minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6 },
     subtitle: { fontSize: 14, color: colors.textMuted, marginTop: 2 },
   });

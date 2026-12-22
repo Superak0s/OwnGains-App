@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ScrollView, StyleSheet, TouchableOpacity, View, useWindowDimensions } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { Button, radius, space, type } from "@shared/components/ui";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, Mask, Rect } from "react-native-svg";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
@@ -35,7 +37,7 @@ const padded = (rect: AnchorRect | null | "pending") =>
 
 const nextStepLabel = (practicePending: boolean, isLast: boolean): string => {
   if (practicePending) return "Skip practice";
-  return isLast ? "Done" : "Next ›";
+  return isLast ? "Done" : "Next";
 };
 
 export default function TutorialOverlay(p: Props): React.JSX.Element {
@@ -72,14 +74,15 @@ export default function TutorialOverlay(p: Props): React.JSX.Element {
 
   const topBar = (
     <View style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
-      <Text style={styles.chapterTitle} numberOfLines={1}>
-        {p.chapter.icon} {p.chapter.title} · {p.stepLabel}
-      </Text>
+      <View style={styles.heading}>
+        <Text style={styles.chapterTitle} numberOfLines={1}>{p.chapter.title}</Text>
+        <Figure style={styles.stepLabel}>{p.stepLabel}</Figure>
+      </View>
       <TouchableOpacity onPress={p.onSkipChapter} accessibilityRole="button" accessibilityLabel="Skip this chapter" style={styles.topBtn}>
         <Text style={styles.topBtnText}>Skip chapter</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={p.onExit} accessibilityRole="button" accessibilityLabel="Exit tutorial" style={styles.topBtn}>
-        <Text style={styles.topBtnText}>✕</Text>
+        <Icon name="close" color="#ffffff" />
       </TouchableOpacity>
     </View>
   );
@@ -88,12 +91,8 @@ export default function TutorialOverlay(p: Props): React.JSX.Element {
   const nextLabel = nextStepLabel(practicePending, p.isLast);
   const bottomBar = (
     <View style={styles.bottomBar}>
-      <TouchableOpacity onPress={p.onBack} disabled={!p.canGoBack} accessibilityRole="button" accessibilityLabel="Previous step" accessibilityState={{ disabled: !p.canGoBack }} style={[styles.navBtn, !p.canGoBack && { opacity: 0.3 }]}>
-        <Text style={styles.navText}>‹ Back</Text>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={p.onNext} accessibilityRole="button" accessibilityLabel={nextLabel} style={[styles.navBtn, styles.nextBtn, practicePending && styles.nextMuted]}>
-        <Text style={styles.nextText}>{nextLabel}</Text>
-      </TouchableOpacity>
+      <Button label="Back" variant="quiet" onPress={p.onBack} disabled={!p.canGoBack} accessibilityLabel="Previous step" />
+      <Button label={nextLabel} variant={practicePending ? "quiet" : "primary"} onPress={p.onNext} />
     </View>
   );
 
@@ -115,7 +114,7 @@ export default function TutorialOverlay(p: Props): React.JSX.Element {
           <Defs>
             <Mask id="tutorialHole">
               <Rect x={0} y={0} width={width} height={height} fill="white" />
-              <Rect x={hole.x} y={hole.y} width={hole.width} height={hole.height} rx={14} fill="black" />
+              <Rect x={hole.x} y={hole.y} width={hole.width} height={hole.height} rx={radius.lg} fill="black" />
             </Mask>
           </Defs>
           <Rect x={0} y={0} width={width} height={height} fill={DIM} mask="url(#tutorialHole)" />
@@ -138,15 +137,17 @@ export default function TutorialOverlay(p: Props): React.JSX.Element {
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: DIM }]} accessibilityViewIsModal {...block}>
       {topBar}
-      <View style={styles.panelWrap}>
-        <ScrollView
-          style={styles.panel}
-          contentContainerStyle={styles.panelContent}
-          scrollEnabled={!(step.kind === "practice" && step.practice.type === "twoFingerPull")}
-        >
-          <StepBody step={step} styles={styles} practiceDone={practiceDone} onPracticeDone={() => setPracticeDone(true)} />
-        </ScrollView>
-        {bottomBar}
+      <View pointerEvents="box-none" style={[styles.panelWrap, { paddingTop: insets.top + 60, paddingBottom: insets.bottom + space.lg }]}>
+        <View style={styles.panel}>
+          <ScrollView
+            style={styles.panelScroll}
+            contentContainerStyle={styles.panelContent}
+            scrollEnabled={!(step.kind === "practice" && step.practice.type === "twoFingerPull")}
+          >
+            <StepBody step={step} styles={styles} practiceDone={practiceDone} onPracticeDone={() => setPracticeDone(true)} />
+          </ScrollView>
+          {bottomBar}
+        </View>
       </View>
     </View>
   );
@@ -161,7 +162,6 @@ function StepBody({ step, styles, practiceDone, onPracticeDone }: {
   if (step.kind === "card") {
     return (
       <>
-        <Text style={styles.cardIcon}>{step.icon}</Text>
         <Text style={styles.cardTitle} accessibilityRole="header">{step.title}</Text>
         <Text style={styles.cardBody}>{step.body}</Text>
       </>
@@ -172,13 +172,12 @@ function StepBody({ step, styles, practiceDone, onPracticeDone }: {
       <>
         <Text style={styles.cardBody}>{step.caption}</Text>
         <Practice spec={step.practice} onComplete={onPracticeDone} />
-        {practiceDone && <Text style={styles.done}>✓ Nice. That's how it works.</Text>}
+        {practiceDone && <Text style={styles.done}>Nice. That's how it works.</Text>}
       </>
     );
   }
   return (
     <>
-      <Text style={styles.cardIcon}>🔎</Text>
       <Text style={styles.cardTitle} accessibilityRole="header">{step.caption}</Text>
       <Text style={styles.cardBody}>{step.fallback}</Text>
     </>
@@ -188,23 +187,20 @@ function StepBody({ step, styles, practiceDone, onPracticeDone }: {
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     abs: { position: "absolute" },
-    topBar: { position: "absolute", top: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, gap: 8 },
-    chapterTitle: { flex: 1, color: "#ffffff", fontWeight: "700", fontSize: 14 },
-    topBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.15)" },
-    topBtnText: { color: "#ffffff", fontWeight: "600" },
-    bubble: { position: "absolute", left: 16, right: 16, backgroundColor: colors.surface, borderRadius: 16, padding: 14 },
-    bubbleText: { color: colors.textPrimary, fontSize: 15, lineHeight: 21 },
-    bottomBar: { flexDirection: "row", justifyContent: "space-between", paddingTop: 10, gap: 8 },
-    navBtn: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.15)" },
-    navText: { color: "#ffffff", fontWeight: "600", fontSize: 13 },
-    nextBtn: { backgroundColor: colors.accent },
-    nextMuted: { backgroundColor: "rgba(255,255,255,0.15)" },
-    nextText: { color: colors.textOnAccent, fontWeight: "700", fontSize: 13 },
-    panelWrap: { flex: 1, justifyContent: "center", paddingHorizontal: 16, paddingTop: 56 },
-    panel: { flexGrow: 0, maxHeight: "92%", backgroundColor: colors.background, borderRadius: 20 },
-    panelContent: { padding: 20, gap: 12 },
-    cardIcon: { fontSize: 56, textAlign: "center" },
-    cardTitle: { fontSize: 20, fontWeight: "800", color: colors.textPrimary, textAlign: "center" },
-    cardBody: { fontSize: 15, lineHeight: 22, color: colors.textSecondary },
-    done: { fontSize: 15, fontWeight: "700", color: colors.success, textAlign: "center" },
+    topBar: { position: "absolute", top: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: space.lg, gap: space.sm },
+    heading: { flex: 1 },
+    chapterTitle: { color: "#ffffff", fontWeight: "700", fontSize: 16 },
+    stepLabel: { color: "#ffffff", fontSize: 14 },
+    topBtn: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
+    topBtnText: { color: "#ffffff", fontSize: 14, fontWeight: "600" },
+    bubble: { position: "absolute", left: space.lg, right: space.lg, backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, gap: space.lg },
+    bubbleText: { color: colors.textPrimary, fontSize: 16, lineHeight: 24 },
+    bottomBar: { flexDirection: "row", justifyContent: "space-between", gap: space.sm },
+    panelWrap: { flex: 1, justifyContent: "center", paddingHorizontal: space.lg },
+    panel: { flexShrink: 1, backgroundColor: colors.background, borderRadius: radius.lg, padding: space.lg, gap: space.lg },
+    panelScroll: { flexGrow: 0 },
+    panelContent: { gap: space.md },
+    cardTitle: { ...type.heading, color: colors.textPrimary },
+    cardBody: { fontSize: 16, lineHeight: 24, color: colors.textSecondary },
+    done: { fontSize: 16, fontWeight: "600", color: colors.success },
   });

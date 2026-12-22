@@ -10,11 +10,11 @@ jest.mock("@shared/context/ThemeContext", () => require("test-utils/renderWithPr
 test("period chips stay on one line and the tab adds no horizontal padding of its own", async () => {
   await renderWithProviders(<TrainingSummaryTab />)
 
-  for (const label of ["Last 90 Days", "Last 30 Days", "This Week", "Custom"]) {
+  for (const label of ["Last 90 days", "Last 30 days", "This week", "Custom"]) {
     expect(screen.getByText(label).props.numberOfLines).toBe(1)
   }
 
-  let node = screen.getByText("Last 90 Days").parent
+  let node = screen.getByText("Last 90 days").parent
   while (node && !StyleSheet.flatten(node.props.style)?.paddingBottom) node = node.parent
   expect(node).toBeTruthy()
   expect(StyleSheet.flatten(node?.props.style)).not.toHaveProperty("paddingHorizontal")

@@ -1,6 +1,7 @@
 import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { TouchableOpacity, StyleSheet } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
+import { Button, radius, space } from "@shared/components/ui";
 import ModalSheet from "@shared/components/ModalSheet";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import {
@@ -114,14 +115,13 @@ export function ExercisePickerModal({
         <>
           <Text style={styles.empty}>No exercises match those filters.</Text>
           {hasFilters && (
-            <TouchableOpacity
+            <Button
+              label="Clear filters"
+              variant="quiet"
               style={styles.clearFilters}
-              accessibilityRole="button"
               accessibilityLabel="Clear all filters"
               onPress={clearFilters}
-            >
-              <Text style={styles.clearFiltersText}>Clear filters</Text>
-            </TouchableOpacity>
+            />
           )}
         </>
       ) : (
@@ -139,7 +139,7 @@ export function ExercisePickerModal({
           >
             <Text style={styles.resultName}>{exercise.name}</Text>
             {isDuplicate && (
-              <Text style={styles.duplicate}>⚠️ Already in this day</Text>
+              <Text style={styles.duplicate}>Already in this day</Text>
             )}
             <Text style={styles.resultMeta}>
               {[
@@ -147,7 +147,7 @@ export function ExercisePickerModal({
                 exercise.equipment,
               ]
                 .filter(Boolean)
-                .join(" · ")}
+                .join(", ")}
             </Text>
           </TouchableOpacity>
           );
@@ -163,46 +163,29 @@ export function ExercisePickerModal({
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     search: {
-      backgroundColor: colors.surface,
-      borderRadius: 8,
+      minHeight: 44,
+      backgroundColor: colors.inputBackground,
+      borderRadius: radius.md,
       borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      paddingHorizontal: 12,
-      paddingVertical: 9,
-      fontSize: 15,
+      borderColor: colors.inputBorder,
+      paddingHorizontal: space.md,
+      paddingVertical: space.sm,
+      fontSize: 16,
       color: colors.textPrimary,
     },
     result: {
-      paddingVertical: 10,
-      borderBottomWidth: 1,
+      paddingVertical: space.md,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.separator,
     },
-    resultName: { fontSize: 15, color: colors.textPrimary },
-    resultMeta: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-    duplicate: {
-      fontSize: 12,
-      color: colors.warning,
-      fontWeight: "600",
-      marginTop: 2,
-    },
+    resultName: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
+    resultMeta: { fontSize: 14, color: colors.textMuted },
+    duplicate: { fontSize: 14, color: colors.warning },
     empty: {
-      fontSize: 13,
+      fontSize: 14,
       color: colors.textMuted,
       textAlign: "center",
-      marginTop: 16,
+      marginTop: space.lg,
     },
-    clearFilters: {
-      alignSelf: "center",
-      marginTop: 12,
-      paddingVertical: 10,
-      paddingHorizontal: 20,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: colors.accent,
-    },
-    clearFiltersText: {
-      fontSize: 14,
-      fontWeight: "600",
-      color: colors.accent,
-    },
+    clearFilters: { alignSelf: "center", marginTop: space.md },
   });

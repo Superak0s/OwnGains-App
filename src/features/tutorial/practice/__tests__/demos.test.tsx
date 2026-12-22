@@ -35,7 +35,7 @@ beforeEach(() => jest.clearAllMocks());
 it("checklist completes once every item is tapped", () => {
   const onComplete = jest.fn();
   const tree = render(
-    <Checklist onComplete={onComplete} items={[{ icon: "a", label: "One", result: "r1" }, { icon: "b", label: "Two", result: "r2" }]} />,
+    <Checklist onComplete={onComplete} items={[{ label: "One", result: "r1" }, { label: "Two", result: "r2" }]} />,
   );
   press(tree.root, "One");
   press(tree.root, "One");

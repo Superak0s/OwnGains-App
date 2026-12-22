@@ -6,7 +6,7 @@ import {
   ActivityIndicator,
   Dimensions,
 } from "react-native";
-import { Text, TextInput } from "@shared/components/Text";
+import { Figure, Text, TextInput } from "@shared/components/Text";
 import { ProgressPhotoThumb } from "./ProgressPhotoThumb";
 import { useTheme } from "@shared/context/ThemeContext";
 import { useAlert } from "@shared/components/CustomAlert";
@@ -39,7 +39,6 @@ import {
   Placeholder,
   Row,
   SectionLabel,
-  tint,
   radius,
   space,
 } from "@shared/components/ui";
@@ -72,11 +71,7 @@ const RECOVERED_COLOR = SEVERITY_STOPS.good;
 
 function StatusBadge({ status }: { readonly status: string }) {
   const color = STATUS_COLORS[status] ?? RECOVERED_COLOR;
-  return (
-    <View style={[styles.badge, { backgroundColor: tint(color) }]}>
-      <Text style={[styles.badgeText, { color }]}>{status}</Text>
-    </View>
-  );
+  return <Text style={[styles.badgeText, { color }]}>{status}</Text>;
 }
 
 export const MuscleDashboard: React.FC<MuscleDashboardProps> = ({
@@ -252,7 +247,7 @@ export const MuscleDashboard: React.FC<MuscleDashboardProps> = ({
           )}
         </View>
         <IconButton
-          glyph='✕'
+          icon="close"
           label='Close muscle dashboard'
           onPress={onClose}
         />
@@ -292,9 +287,18 @@ export const MuscleDashboard: React.FC<MuscleDashboardProps> = ({
           (sorenessHistory.length === 0 ? (
             <Placeholder text='No soreness recorded for this muscle.' />
           ) : (
-            <View style={{ gap: space.lg }}>
-              {sorenessHistory.map((entry) => (
-                <View key={entry.id} style={{ gap: space.sm }}>
+            <View>
+              {sorenessHistory.map((entry, index) => (
+                <View
+                  key={entry.id}
+                  style={[
+                    styles.entry,
+                    index < sorenessHistory.length - 1 && {
+                      borderBottomWidth: StyleSheet.hairlineWidth,
+                      borderBottomColor: colors.separator,
+                    },
+                  ]}
+                >
                   <View style={styles.entryHead}>
                     <Text
                       style={[styles.entryDate, { color: colors.textPrimary }]}
@@ -308,8 +312,8 @@ export const MuscleDashboard: React.FC<MuscleDashboardProps> = ({
                     tone={getSeverityColor(entry.intensity)}
                   />
                   <Text style={[styles.entryMeta, { color: colors.textMuted }]}>
-                    {entry.intensity}/10
-                    {entry.note ? ` · ${entry.note}` : ""}
+                    <Figure>{entry.intensity}</Figure>/10
+                    {entry.note ? `, ${entry.note}` : ""}
                   </Text>
                   {entry.followUps && entry.followUps.length > 0 && (
                     <View style={styles.followUps}>
@@ -348,7 +352,7 @@ export const MuscleDashboard: React.FC<MuscleDashboardProps> = ({
                     ]}
                   />
                   <Text style={[styles.entryMeta, { color: colors.textMuted }]}>
-                    {new Date(photo.takenAt ?? "").toLocaleDateString()} ·{" "}
+                    {new Date(photo.takenAt ?? "").toLocaleDateString()},{" "}
                     {photo.angle}
                   </Text>
                   {photo.note ? (
@@ -368,9 +372,18 @@ export const MuscleDashboard: React.FC<MuscleDashboardProps> = ({
           (injuries.length === 0 ? (
             <Placeholder text='No injuries recorded for this muscle.' />
           ) : (
-            <View style={{ gap: space.lg }}>
-              {injuries.map((injury) => (
-                <View key={injury.id} style={{ gap: space.sm }}>
+            <View>
+              {injuries.map((injury, index) => (
+                <View
+                  key={injury.id}
+                  style={[
+                    styles.entry,
+                    index < injuries.length - 1 && {
+                      borderBottomWidth: StyleSheet.hairlineWidth,
+                      borderBottomColor: colors.separator,
+                    },
+                  ]}
+                >
                   <View style={styles.entryHead}>
                     <Text
                       style={[styles.entryDate, { color: colors.textPrimary }]}
@@ -384,7 +397,7 @@ export const MuscleDashboard: React.FC<MuscleDashboardProps> = ({
                     tone={getSeverityColor(injury.painLevel, 3)}
                   />
                   <Text style={[styles.entryMeta, { color: colors.textMuted }]}>
-                    {injury.painLevel}/10 pain ·{" "}
+                    <Figure>{injury.painLevel}</Figure>/10 pain,{" "}
                     {new Date(injury.startDate).toLocaleDateString()}
                   </Text>
                   {injury.note ? (
@@ -427,14 +440,14 @@ export const MuscleDashboard: React.FC<MuscleDashboardProps> = ({
                   value={
                     recoveryStat.averageRecoveryDays
                       ? recoveryTimeLabel(recoveryStat.averageRecoveryDays)
-                      : "—"
+                      : "Not enough data"
                   }
                 />
                 <Row
                   title='Severity'
                   value={
                     recoveryStat.averageSeverity == null
-                      ? "—"
+                      ? "Not enough data"
                       : `${recoveryStat.averageSeverity.toFixed(1)}/10`
                   }
                   last
@@ -506,7 +519,7 @@ export const MuscleDashboard: React.FC<MuscleDashboardProps> = ({
                     last={index === personalNotes.length - 1}
                     right={
                       <IconButton
-                        glyph='🗑'
+                        icon="trash"
                         label='Delete note'
                         tone='danger'
                         onPress={() => deleteNote(note)}
@@ -543,8 +556,8 @@ const styles = StyleSheet.create({
     paddingBottom: space.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  title: { fontSize: 26, fontWeight: "700", letterSpacing: -0.5 },
-  headerMeta: { fontSize: 13, marginTop: 2 },
+  title: { fontSize: 28, fontWeight: "700" },
+  headerMeta: { fontSize: 14, marginTop: 2 },
   tabRow: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -553,20 +566,16 @@ const styles = StyleSheet.create({
     paddingVertical: space.md,
   },
   content: { paddingHorizontal: 16, paddingBottom: 40 },
+  entry: { gap: space.sm, paddingVertical: space.md },
   entryHead: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: space.sm,
   },
-  entryDate: { fontSize: 15, fontWeight: "600", textTransform: "capitalize" },
+  entryDate: { fontSize: 16, fontWeight: "600", textTransform: "capitalize" },
   entryMeta: { fontSize: 12, lineHeight: 17 },
   followUps: { gap: 2, paddingLeft: space.md },
-  badge: {
-    paddingHorizontal: space.sm,
-    paddingVertical: 3,
-    borderRadius: radius.pill,
-  },
   badgeText: { fontSize: 12, fontWeight: "600", textTransform: "capitalize" },
   photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: space.md },
   photo: { width: "100%", height: PHOTO_SIZE, borderRadius: radius.md },
@@ -575,7 +584,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: space.md,
     minHeight: 90,
-    fontSize: 15,
+    fontSize: 16,
   },
 });
 

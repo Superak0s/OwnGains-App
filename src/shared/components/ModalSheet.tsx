@@ -21,6 +21,7 @@ import {
   Alert,
 } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { captureException } from "@shared/services/crashReporting";
 import { useTheme } from "../context/ThemeContext";
@@ -68,10 +69,10 @@ export default function ModalSheet({
   subtitle,
   children,
   showCancelButton = true,
-  showConfirmButton = true,
+  onConfirm,
+  showConfirmButton = onConfirm != null,
   cancelText = "Cancel",
   confirmText = "Save",
-  onConfirm,
   confirmDisabled = false,
   scrollable = false,
   fullHeight = false,
@@ -260,7 +261,7 @@ export default function ModalSheet({
             onPress={closeWithConfirm}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <Text style={styles.closeButtonText}>✕</Text>
+            <Icon name="close" size={18} />
           </TouchableOpacity>
 
           {title ? <Text style={styles.modalTitle}>{title}</Text> : null}
@@ -318,15 +319,10 @@ const makeStyles = (colors: ThemeColors) =>
       maxHeight: "90%",
       backgroundColor: colors.surface,
       flexDirection: "column",
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
-      paddingHorizontal: 7,
+      borderTopLeftRadius: 14,
+      borderTopRightRadius: 14,
+      paddingHorizontal: 16,
       paddingTop: 20,
-      shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: -3 },
-      shadowOpacity: 0.12,
-      shadowRadius: 8,
-      elevation: 12,
     },
     closeButton: {
       position: "absolute",
@@ -335,30 +331,22 @@ const makeStyles = (colors: ThemeColors) =>
       width: 32,
       height: 32,
       borderRadius: 16,
-      backgroundColor: colors.separator,
       alignItems: "center",
       justifyContent: "center",
       zIndex: 10,
-    },
-    closeButtonText: {
-      fontSize: 16,
-      color: colors.textSecondary,
-      fontWeight: "700",
-      lineHeight: 18,
     },
     modalTitle: {
       fontSize: 20,
       fontWeight: "bold",
       color: colors.textPrimary,
       marginBottom: 4,
-      textAlign: "center",
-      paddingRight: 32,
+      paddingRight: 44,
     },
     modalSubtitle: {
       fontSize: 14,
       color: colors.textMuted,
       marginBottom: 16,
-      textAlign: "center",
+      paddingRight: 44,
     },
     // flex: 1 clipped a non-scrollable body that outgrew the sheet's
     // maxHeight, so the last rows could not be scrolled to. Shrinking is enough.
@@ -369,19 +357,19 @@ const makeStyles = (colors: ThemeColors) =>
     modalButtonCancel: {
       flex: 1,
       padding: 14,
-      borderRadius: 12,
+      borderRadius: 10,
       backgroundColor: colors.separator,
       alignItems: "center",
     },
     modalButtonTextCancel: {
       color: colors.textSecondary,
       fontWeight: "600",
-      fontSize: 15,
+      fontSize: 16,
     },
     modalButtonConfirm: {
       flex: 1,
       padding: 14,
-      borderRadius: 12,
+      borderRadius: 10,
       backgroundColor: colors.accent,
       alignItems: "center",
     },
@@ -389,6 +377,6 @@ const makeStyles = (colors: ThemeColors) =>
     modalButtonTextConfirm: {
       color: colors.textOnAccent,
       fontWeight: "700",
-      fontSize: 15,
+      fontSize: 16,
     },
   });

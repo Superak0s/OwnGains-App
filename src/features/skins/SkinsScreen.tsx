@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context"
 import type { NativeStackScreenProps } from "@react-navigation/native-stack"
 import * as DocumentPicker from "expo-document-picker"
 import { File as ExpoFile } from "expo-file-system"
+import { Icon } from "@shared/components/Icon"
 import { useAlert } from "@shared/components/CustomAlert"
 import { Button, IconButton, Placeholder, Row, radius, space, useUi } from "@shared/components/ui"
 import { useAuth } from "@shared/context/AuthContext"
@@ -203,12 +204,12 @@ export default function SkinsScreen({ navigation, route }: Props): React.ReactEl
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]} edges={["top"]}>
       <View style={styles.header}>
-        <IconButton glyph='‹' label='Back' onPress={() => navigation.goBack()} />
+        <IconButton icon="chevronLeft" label='Back' onPress={() => navigation.goBack()} />
         <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole='header'>
           Skins
         </Text>
-        <IconButton glyph='＋' label='Add a skin' onPress={() => setMenu("add")} />
-        <IconButton glyph='⋯' label='More skin options' onPress={() => setMenu("more")} />
+        <IconButton icon="plus" label='Add a skin' onPress={() => setMenu("add")} />
+        <IconButton icon="more" label='More skin options' onPress={() => setMenu("more")} />
       </View>
       {canSignIn && (
         <View style={[styles.segment, { backgroundColor: colors.separator }]} accessibilityRole='radiogroup'>
@@ -237,16 +238,18 @@ export default function SkinsScreen({ navigation, route }: Props): React.ReactEl
           accessibilityLabel='Search skins'
           style={[styles.search, { color: colors.textPrimary, borderColor: colors.surfaceBorder }]}
         />
-        <Button
-          label={`${sortLabel} ▾`}
+        <TouchableOpacity
+          style={styles.sort}
+          accessibilityRole='button'
           accessibilityLabel={`Sort by ${sortLabel}`}
-          size='sm'
-          variant='quiet'
           onPress={() => setMenu("sort")}
-        />
+        >
+          <Text style={[styles.segmentText, { color: colors.textPrimary }]}>{sortLabel}</Text>
+          <Icon name='chevronDown' size={16} />
+        </TouchableOpacity>
       </View>
       {error && skins.length === 0 ? (
-        <Placeholder icon='📡' text={error} action={{ label: "Try again", onPress: () => void fetchPage(1) }} />
+        <Placeholder text={error} action={{ label: "Try again", onPress: () => void fetchPage(1) }} />
       ) : (
         <FlatList
           // numColumns can't change on a mounted FlatList.
@@ -255,26 +258,31 @@ export default function SkinsScreen({ navigation, route }: Props): React.ReactEl
           numColumns={showMine ? 1 : 2}
           columnWrapperStyle={showMine ? undefined : styles.column}
           keyExtractor={(s) => String(s.id)}
-          contentContainerStyle={styles.list}
+          contentContainerStyle={showMine ? styles.list : [styles.list, styles.grid]}
           ListHeaderComponent={
             showMine ? (
-              <View style={[styles.share, { backgroundColor: colors.accent }]}>
+              <View style={styles.share}>
                 <SkinPreview swatch={swatchOf(savedTheme.colors)} style={styles.shareThumb} />
                 <View style={styles.shareText}>
-                  <Text style={[styles.shareTitle, { color: colors.textOnAccent }]}>Share your current look</Text>
-                  <Text style={{ color: colors.textOnAccent }}>Your theme and widget layouts</Text>
+                  <Text style={[styles.shareTitle, { color: colors.textPrimary }]}>Share your current look</Text>
+                  <Text style={{ color: colors.textSecondary }}>Your theme and widget layouts</Text>
                 </View>
-                <Button label='Publish' size='sm' variant='quiet' tone={colors.textOnAccent} onPress={() => setPublishing({})} />
+                <Button label='Publish' onPress={() => setPublishing({})} />
               </View>
             ) : undefined
           }
-          renderItem={({ item }) =>
+          renderItem={({ item, index }) =>
             showMine ? (
-              <SkinRow skin={item} onPress={item.takenDown ? undefined : () => open(item)}>
+              <SkinRow
+                skin={item}
+                first={index === 0}
+                last={index === skins.length - 1}
+                onPress={item.takenDown ? undefined : () => open(item)}
+              >
                 {!item.takenDown && (
                   <Button label='Update' size='sm' variant='quiet' onPress={() => setPublishing({ existing: item })} />
                 )}
-                <Button label='Delete' size='sm' variant='danger' onPress={() => remove(item)} />
+                <Button label='Delete' size='sm' variant='danger' style={styles.delete} onPress={() => remove(item)} />
               </SkinRow>
             ) : (
               <SkinCard skin={item} onPress={() => open(item)} />
@@ -284,9 +292,7 @@ export default function SkinsScreen({ navigation, route }: Props): React.ReactEl
             if (hasMore && !loading) void fetchPage(page + 1)
           }}
           ListEmptyComponent={
-            loading ? undefined : (
-              <Placeholder icon='🎨' text={showMine ? "You haven't published a skin yet." : "No skins found."} />
-            )
+            loading ? undefined : <Placeholder text={showMine ? "You haven't published a skin yet." : "No skins found."} />
           }
         />
       )}
@@ -322,7 +328,7 @@ export default function SkinsScreen({ navigation, route }: Props): React.ReactEl
           style={[styles.field, { color: colors.textPrimary, borderColor: colors.surfaceBorder }]}
         />
         {urlError && <Text style={{ color: colors.error }}>{urlError}</Text>}
-        <Button label='Use the official marketplace' size='sm' variant='quiet' onPress={() => void saveUrl(null)} />
+        <Button label='Use the official marketplace' size='sm' variant='quiet' style={styles.official} onPress={() => void saveUrl(null)} />
       </ModalSheet>
       <ModalSheet
         visible={menu !== null}
@@ -331,21 +337,19 @@ export default function SkinsScreen({ navigation, route }: Props): React.ReactEl
         showCancelButton={false}
         showConfirmButton={false}
       >
-        <View style={styles.menu}>
-          {menu &&
-            menus[menu].items.map((item, i, all) => (
-              <Row
-                key={item.title}
-                title={item.title}
-                meta={item.meta}
-                last={i === all.length - 1}
-                onPress={() => {
-                  setMenu(null)
-                  item.onPress()
-                }}
-              />
-            ))}
-        </View>
+        {menu &&
+          menus[menu].items.map((item, i, all) => (
+            <Row
+              key={item.title}
+              title={item.title}
+              meta={item.meta}
+              last={i === all.length - 1}
+              onPress={() => {
+                setMenu(null)
+                item.onPress()
+              }}
+            />
+          ))}
       </ModalSheet>
       {AlertComponent}
     </SafeAreaView>
@@ -355,18 +359,21 @@ export default function SkinsScreen({ navigation, route }: Props): React.ReactEl
 const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: space.lg },
   header: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingVertical: space.sm },
-  title: { flex: 1, fontSize: 22, fontWeight: "800" },
-  segment: { flexDirection: "row", borderRadius: radius.md, padding: 3, marginBottom: space.md },
-  segmentItem: { flex: 1, alignItems: "center", paddingVertical: space.sm, borderRadius: radius.sm },
-  segmentText: { fontSize: 14, fontWeight: "700" },
+  title: { flex: 1, fontSize: 28, fontWeight: "700" },
+  segment: { flexDirection: "row", borderRadius: radius.md, padding: space.xs, marginBottom: space.md },
+  segmentItem: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: radius.sm },
+  segmentText: { fontSize: 14, fontWeight: "600" },
   searchRow: { flexDirection: "row", alignItems: "center", gap: space.sm, marginBottom: space.md },
-  field: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
-  search: { flex: 1, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
+  field: { minHeight: 44, fontSize: 16, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
+  search: { flex: 1, minHeight: 44, fontSize: 16, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm },
+  sort: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: space.xs, paddingLeft: space.sm },
   column: { justifyContent: "space-between" },
-  list: { gap: space.md, paddingBottom: space.xl },
-  share: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, borderRadius: radius.lg },
-  shareThumb: { width: 52, height: 64, borderRadius: radius.sm, padding: 5, gap: 3 },
+  list: { paddingBottom: space.xl },
+  grid: { gap: space.xl },
+  share: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.sm, marginBottom: space.lg },
+  shareThumb: { width: 52, height: 64, borderRadius: radius.sm, padding: space.xs, gap: space.xs },
   shareText: { flex: 1, gap: 2 },
-  shareTitle: { fontSize: 15, fontWeight: "700" },
-  menu: { paddingHorizontal: space.md },
+  shareTitle: { fontSize: 16, fontWeight: "600" },
+  delete: { alignSelf: "center", backgroundColor: "transparent" },
+  official: { marginTop: space.md },
 })

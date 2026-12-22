@@ -2,18 +2,26 @@ import { useEffect, useMemo, useState } from "react";
 import {
   View,
   StyleSheet,
-  TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
 import { FillBar } from "@shared/components/FillBar";
 import ModalSheet from "@shared/components/ModalSheet";
-import { EmptyState } from "@shared/components/ui";
+import {
+  Chip,
+  EmptyState,
+  Note,
+  radius,
+  Row,
+  SectionLabel,
+  space,
+} from "@shared/components/ui";
 import UniversalCalendar from "@shared/components/UniversalCalendar";
 import { useTheme } from "@shared/context/ThemeContext";
 import type { ThemeColors } from "@shared/context/ThemeContext";
 import type { WorkoutData, FullSessionWithGroups } from "@shared/types";
 import type { CompletedDays } from "../types";
+import { Value } from "./Stats";
 import { loadFromStorage, STORAGE_KEYS } from "@shared/services/storage";
 import {
   buildTrainingSetEntries,
@@ -27,26 +35,15 @@ import {
 import { muscleLabel as formatMuscleLabel } from "@utils/exerciseDb";
 import { toDateString } from "@utils/format";
 
-const MUSCLE_GROUP_BAR_COLORS = [
-  "#4C6EF5",
-  "#12B886",
-  "#FA5252",
-  "#FAB005",
-  "#7950F2",
-  "#15AABF",
-  "#E64980",
-  "#82C91E",
-];
-
 type Session = Pick<
   FullSessionWithGroups,
   "dayNumber" | "startTime" | "setTimings"
 >;
 
 const PERIOD_OPTIONS: { key: SummaryPeriod; label: string }[] = [
-  { key: "quarter", label: "Last 90 Days" },
-  { key: "month", label: "Last 30 Days" },
-  { key: "week", label: "This Week" },
+  { key: "quarter", label: "Last 90 days" },
+  { key: "month", label: "Last 30 days" },
+  { key: "week", label: "This week" },
   { key: "custom", label: "Custom" },
 ];
 
@@ -171,7 +168,6 @@ export default function TrainingSummaryTab({
   if (error) {
     return (
       <EmptyState
-        icon="⚠️"
         title="Something went wrong"
         text={error}
         style={styles.emptyContainer}
@@ -180,13 +176,14 @@ export default function TrainingSummaryTab({
   }
 
   const maxMuscleSets = trainingSummary.primaryMuscles[0]?.sets ?? 0;
+  const shownExercises = trainingSummary.exercises.slice(0, 15);
 
   return (
     <View style={styles.container}>
       {topUndertrained && (
-        <View style={styles.undertrainedCard}>
+        <View style={styles.undertrained}>
           <Text style={styles.undertrainedTitle}>
-            💪 {topUndertrained.primaryMuscle} is behind this week
+            {topUndertrained.primaryMuscle} is behind this week
           </Text>
           <Text style={styles.undertrainedSubtitle}>
             {Math.round(topUndertrained.deltaFromAvg)} points below average:{" "}
@@ -198,12 +195,10 @@ export default function TrainingSummaryTab({
 
       <View style={styles.periodRow}>
         {PERIOD_OPTIONS.map((option) => (
-          <TouchableOpacity
+          <Chip
             key={option.key}
-            style={[
-              styles.periodChip,
-              summaryPeriod === option.key && styles.periodChipActive,
-            ]}
+            label={option.label}
+            selected={summaryPeriod === option.key}
             onPress={() => {
               if (option.key === "custom") {
                 setPendingRangeStart(null);
@@ -212,69 +207,54 @@ export default function TrainingSummaryTab({
               }
               setSummaryPeriod(option.key);
             }}
-          >
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={[
-                styles.periodChipText,
-                summaryPeriod === option.key && styles.periodChipTextActive,
-              ]}
-            >
-              {option.label}
-            </Text>
-          </TouchableOpacity>
+          />
         ))}
       </View>
 
       {trainingSummary.primaryMuscles.length === 0 ? (
-        <Text style={styles.emptyMuted}>
-          No sets logged in this period yet.
-        </Text>
+        <Note>No sets logged in this period yet.</Note>
       ) : (
         <>
-          <Text style={styles.listHeader}>By Muscle Group</Text>
-          {trainingSummary.primaryMuscles.map((row, i) => (
-            <View key={row.primaryMuscle} style={styles.muscleRow}>
-              <Text style={styles.muscleName} numberOfLines={2}>
-                {row.primaryMuscle}
-              </Text>
-              <FillBar
-                percentage={
-                  maxMuscleSets > 0 ? (row.sets / maxMuscleSets) * 100 : 0
-                }
-                color={
-                  MUSCLE_GROUP_BAR_COLORS[i % MUSCLE_GROUP_BAR_COLORS.length]
-                }
-                styles={{ track: styles.muscleTrack, fill: styles.muscleFill }}
-              />
-              <Text style={styles.muscleSets}>{row.sets}</Text>
-            </View>
-          ))}
-
-          <Text style={styles.listHeader}>By Exercise</Text>
-          {trainingSummary.exercises.slice(0, 15).map((row) => {
-            const muscleLabel = formatMuscleLabel(
-              row.primaryMuscles,
-              row.secondaryMuscles,
-            );
-            return (
-              <View key={row.exerciseName} style={styles.listRow}>
-                <View style={styles.listRowLeft}>
-                  <Text style={styles.listRowText}>{row.exerciseName}</Text>
-                  {muscleLabel ? (
-                    <Text style={styles.listRowMuscle}>{muscleLabel}</Text>
-                  ) : null}
-                </View>
-                <Text style={styles.listRowValue}>{row.sets} sets</Text>
+          <View style={styles.card}>
+            <SectionLabel>By muscle group</SectionLabel>
+            {trainingSummary.primaryMuscles.map((row) => (
+              <View key={row.primaryMuscle} style={styles.muscleRow}>
+                <Text style={styles.muscleName} numberOfLines={2}>
+                  {row.primaryMuscle}
+                </Text>
+                <FillBar
+                  percentage={
+                    maxMuscleSets > 0 ? (row.sets / maxMuscleSets) * 100 : 0
+                  }
+                  color={colors.accent}
+                  styles={{
+                    track: styles.muscleTrack,
+                    fill: styles.muscleFill,
+                  }}
+                />
+                <Figure style={styles.muscleSets}>{row.sets}</Figure>
               </View>
-            );
-          })}
-          {trainingSummary.exercises.length > 15 && (
-            <Text style={styles.emptyMuted}>
-              +{trainingSummary.exercises.length - 15} more
-            </Text>
-          )}
+            ))}
+          </View>
+
+          <View style={styles.card}>
+            <SectionLabel>By exercise</SectionLabel>
+            {shownExercises.map((row, i) => (
+              <Row
+                key={row.exerciseName}
+                title={row.exerciseName}
+                meta={formatMuscleLabel(
+                  row.primaryMuscles,
+                  row.secondaryMuscles,
+                )}
+                last={i === shownExercises.length - 1}
+                right={<Value text={`${row.sets} sets`} />}
+              />
+            ))}
+            {trainingSummary.exercises.length > 15 && (
+              <Note>+{trainingSummary.exercises.length - 15} more</Note>
+            )}
+          </View>
         </>
       )}
 
@@ -303,93 +283,55 @@ export default function TrainingSummaryTab({
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { flex: 1, paddingBottom: 20 },
-    undertrainedCard: {
-      backgroundColor: colors.warningLight,
-      borderRadius: 10,
-      padding: 12,
-      marginBottom: 12,
-      borderWidth: 1,
-      borderColor: colors.warning,
-    },
+    undertrained: { gap: space.xs, marginBottom: space.lg },
     undertrainedTitle: {
-      fontSize: 14,
-      fontWeight: "700",
+      fontSize: 16,
+      fontWeight: "600",
       color: colors.warning,
     },
-    undertrainedSubtitle: { fontSize: 12, color: colors.warning, marginTop: 2 },
-    periodRow: { flexDirection: "row", gap: 6, marginBottom: 10 },
-    periodChip: {
-      flex: 1,
-      paddingVertical: 8,
-      paddingHorizontal: 4,
-      borderRadius: 8,
-      alignItems: "center",
+    undertrainedSubtitle: { fontSize: 14, color: colors.textSecondary },
+    periodRow: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: space.sm,
+      marginBottom: space.lg,
+    },
+    card: {
       backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
+      borderRadius: radius.lg,
+      padding: space.lg,
+      marginBottom: space.md,
     },
-    periodChipActive: {
-      backgroundColor: colors.accent,
-      borderColor: colors.accent,
-    },
-    periodChipText: {
-      fontSize: 12,
-      fontWeight: "600",
-      color: colors.textSecondary,
-    },
-    periodChipTextActive: { color: colors.textOnAccent },
     muscleRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 10,
-      paddingVertical: 5,
+      gap: space.md,
+      paddingVertical: 6,
     },
-    muscleName: { width: 96, fontSize: 13, color: colors.textPrimary },
+    muscleName: { width: 96, fontSize: 14, color: colors.textPrimary },
     muscleTrack: {
       flex: 1,
-      height: 10,
-      borderRadius: 5,
-      backgroundColor: colors.surfaceBorder,
+      height: 6,
+      borderRadius: radius.pill,
+      backgroundColor: colors.separator,
       overflow: "hidden",
     },
-    muscleFill: { height: "100%", borderRadius: 5 },
+    muscleFill: { height: "100%", borderRadius: radius.pill },
     muscleSets: {
-      width: 26,
+      minWidth: 28,
       textAlign: "right",
-      fontSize: 13,
-      fontWeight: "600",
-      color: colors.textSecondary,
-    },
-    listHeader: {
-      fontSize: 14,
-      fontWeight: "700",
-      color: colors.textSecondary,
-      marginTop: 4,
-      marginBottom: 8,
-    },
-    listRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      paddingVertical: 10,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.surfaceBorder,
-    },
-    listRowLeft: { flex: 1 },
-    listRowText: {
       fontSize: 16,
-      fontWeight: "500",
       color: colors.textPrimary,
-      marginBottom: 4,
     },
-    listRowMuscle: { fontSize: 13, color: colors.textSecondary },
-    listRowValue: { fontSize: 13, color: colors.success, fontWeight: "600" },
-    emptyMuted: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
     emptyContainer: {
       flex: 1,
       justifyContent: "center",
       alignItems: "center",
       padding: 40,
     },
-    loadingText: { marginTop: 12, fontSize: 16, color: colors.textSecondary },
+    loadingText: {
+      marginTop: space.md,
+      fontSize: 16,
+      color: colors.textSecondary,
+    },
   });

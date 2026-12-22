@@ -45,7 +45,7 @@ export function MuscleInput({
       </View>
       {suggestions.length > 0 && (
         <View style={styles.suggestionsContainer}>
-          <Text style={styles.suggestionsTitle}>💡 Did you mean:</Text>
+          <Text style={styles.suggestionsTitle}>Did you mean:</Text>
           {suggestions.map((s, i) => (
             <TouchableOpacity
               key={s.name ?? i}

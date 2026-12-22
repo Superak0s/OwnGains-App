@@ -77,38 +77,33 @@ export interface ThemeColors {
 // palette so it clears the same contrast minimums. An independently tuned
 // fallback silently drifted below WCAG AA.
 export const FALLBACK_COLORS: ThemeColors = {
-  background: "#f8fafc",
+  background: "#e9edec",
   surface: "#ffffff",
   surfaceElevated: "#ffffff",
-  surfaceBorder: "#c3cedc",
-
-  textPrimary: "#0f172a",
-  textSecondary: "#475569",
-  textMuted: "#64748b",
+  surfaceBorder: "#c5cecc",
+  textPrimary: "#14201f",
+  textSecondary: "#41504e",
+  textMuted: "#586664",
   textOnAccent: "#ffffff",
-
-  accent: "#1d4ed8",
-  accentLight: "#1d4ed81f",
-  accentDark: "#1e40af",
-
-  success: "#047857",
-  successLight: "#d1fae5",
-  error: "#b91c1c",
-  errorLight: "#fee2e2",
-  warning: "#b45309",
-  warningLight: "#fef3c7",
-  info: "#1d4ed8",
-  infoLight: "#dbeafe",
-
-  separator: "#e2e8f0",
+  accent: "#12525b",
+  accentLight: "#12525b1a",
+  accentDark: "#0b3b42",
+  success: "#35691a",
+  successLight: "#e3efd8",
+  error: "#b3261e",
+  errorLight: "#fbe3e0",
+  warning: "#8f5600",
+  warningLight: "#fbeccb",
+  info: "#2a5c9a",
+  infoLight: "#dee9f6",
+  separator: "#d3dbd9",
   shadow: "#000000",
-  overlay: "rgba(15,23,42,0.5)",
+  overlay: "rgba(16,22,21,0.55)",
   inputBackground: "#ffffff",
-  inputBorder: "#c3cedc",
-  badgeBackground: "#f1f5f9",
-
-  chartColor: "#1d4ed8",
-  chartColorDark: "#1e40af",
+  inputBorder: "#c5cecc",
+  badgeBackground: "#dfe6e4",
+  chartColor: "#12525b",
+  chartColorDark: "#12525b",
 }
 
 const REQUIRED_COLOR_KEYS = Object.keys(FALLBACK_COLORS) as Array<
@@ -207,7 +202,7 @@ function loadBuiltInThemes(): AppTheme[] {
     )
     result.push({
       id: "light",
-      name: "☀️ Light",
+      name: "Light",
       description: "Clean white theme",
       colors: FALLBACK_COLORS,
     })

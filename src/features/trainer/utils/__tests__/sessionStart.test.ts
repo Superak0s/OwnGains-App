@@ -11,7 +11,7 @@ const data: WorkoutData = {
 
 it("lists the trainer's days of their split, numbered within it", () => {
   expect(trainerDayChoices(data, "A")).toEqual([
-    { label: "Day 1 · Push", start: { dayTitle: "Push", exercises: [{ name: "Bench", sets: 3 }] } },
+    { label: "Day 1: Push", start: { dayTitle: "Push", exercises: [{ name: "Bench", sets: 3 }] } },
     { label: "Day 2", start: { dayTitle: "Day 2", exercises: [{ name: "Row", sets: 4 }] } },
   ])
 })

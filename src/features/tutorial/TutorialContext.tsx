@@ -137,7 +137,7 @@ export function TutorialProvider({
   const confirmExit = useCallback(() => {
     alert(
       "Leave the tutorial?",
-      "You can replay any chapter from Settings → About → Tutorial.",
+      "You can replay any chapter from Tutorial, under About in Settings.",
       [
         { text: "Stay", style: "cancel" },
         { text: "Leave", style: "destructive", onPress: () => finish(true) },

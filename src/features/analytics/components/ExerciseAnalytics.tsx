@@ -17,9 +17,19 @@ import ProgressChart, {
   type ChartPoint,
 } from "@shared/components/ProgressChart";
 import ModalSheet from "@shared/components/ModalSheet";
-import { EmptyState } from "@shared/components/ui";
+import { Icon } from "@shared/components/Icon";
+import {
+  EmptyState,
+  Metric,
+  Note,
+  radius,
+  Row,
+  SectionLabel,
+  space,
+} from "@shared/components/ui";
 import ScrollTabBar from "@shared/components/ScrollTabBar";
 import TrainingSummaryTab from "./TrainingSummaryTab";
+import { StatTable, Value } from "./Stats";
 import {
   formatDate as formatDateUtil,
   formatClockTime,
@@ -87,8 +97,8 @@ const NO_SESSIONS: FullSessionWithGroups[] = [];
 
 const FOCUS_MODE_TABS = [
   { key: "exercise", label: "Exercise" },
-  { key: "muscleGroup", label: "Muscle Group" },
-  { key: "training_summary", label: "Training Summary" },
+  { key: "muscleGroup", label: "Muscle group" },
+  { key: "training_summary", label: "Training summary" },
 ];
 
 const { width: screenWidth } = Dimensions.get("window");
@@ -110,20 +120,17 @@ const PROGRESS_WIDGET_CONFIG: Record<
   ProgressWidgetType,
   {
     title: string;
-    icon: string;
     metric: ProgressMetric;
     emptyText: string;
   }
 > = {
   weight_progress: {
-    title: "Weight Progress",
-    icon: "💪",
+    title: "Weight progress",
     metric: "weight",
     emptyText: "No data yet to chart weight progress.",
   },
   reps_progress: {
-    title: "Reps Progress",
-    icon: "🔢",
+    title: "Reps progress",
     metric: "reps",
     emptyText: "No data yet to chart reps progress.",
   },
@@ -151,7 +158,7 @@ const signedPercent = (value: number): string =>
 
 const restLabel = (seconds: number | null): string =>
   seconds === null
-    ? "—"
+    ? "-"
     : `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, "0")}s`;
 
 interface ExerciseAnalyticsProps {
@@ -409,7 +416,7 @@ export default function ExerciseAnalytics({
     [availableExercises],
   );
   const mutedLine = (text: string): React.ReactNode => (
-    <Text style={styles.widgetLineMuted}>{text}</Text>
+    <Note>{text}</Note>
   );
 
   const historyWindowNote =
@@ -418,34 +425,17 @@ export default function ExerciseAnalytics({
       : null;
   const recordsWindowNote = recordsAllTime ? null : historyWindowNote;
 
-  const statTile = (value: string, label: string): React.ReactNode => (
-    <View style={styles.statCard}>
-      <Text style={styles.statValue}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </View>
-  );
-
-  const wideStatTile = (value: string, label: string): React.ReactNode => (
-    <View style={styles.statCardWide}>
-      <Text style={styles.statValueSmall}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </View>
-  );
-
   const renderSelectExerciseWidget = (): React.ReactNode => (
     <View>
       {selectedExercise &&
         focusMode === "exercise" &&
         selectedExerciseMeta?.name.toLowerCase().includes("assisted") &&
         !currentBodyWeight && (
-          <View style={styles.warningBanner}>
-            <Text style={styles.warningIcon}>⚠️</Text>
-            <View style={styles.warningTextContainer}>
-              <Text style={styles.warningTitle}>Body Weight Required</Text>
-              <Text style={styles.warningText}>
-                Body weight needed for accurate assisted exercise calculations
-              </Text>
-            </View>
+          <View style={styles.warning}>
+            <Text style={styles.warningTitle}>Body weight required</Text>
+            <Text style={styles.warningText}>
+              Body weight needed for accurate assisted exercise calculations
+            </Text>
           </View>
         )}
       <TouchableOpacity
@@ -455,21 +445,19 @@ export default function ExerciseAnalytics({
         accessibilityLabel={`${selection ?? selectPrompt}, change selection`}
         accessibilityState={{ expanded: showDropdown }}
       >
-        <View style={styles.dropdownButtonContent}>
-          <View style={styles.dropdownButtonLeft}>
-            <Text style={styles.dropdownButtonText}>
-              {selection ?? selectPrompt}
-            </Text>
-            {focusMode === "exercise" &&
-              selectedExercise &&
-              !!selectedExerciseMeta?.primaryMuscles.length && (
-                <Text style={styles.dropdownButtonSubtext}>
-                  {selectedExerciseMeta.primaryMuscles.join(", ")}
-                </Text>
-              )}
-          </View>
-          <Text style={styles.dropdownArrow}>▼</Text>
+        <View style={styles.dropdownButtonLeft}>
+          <Text style={styles.dropdownButtonText}>
+            {selection ?? selectPrompt}
+          </Text>
+          {focusMode === "exercise" &&
+            selectedExercise &&
+            !!selectedExerciseMeta?.primaryMuscles.length && (
+              <Text style={styles.dropdownButtonSubtext}>
+                {selectedExerciseMeta.primaryMuscles.join(", ")}
+              </Text>
+            )}
         </View>
+        <Icon name='chevronDown' color={colors.accent} />
       </TouchableOpacity>
     </View>
   );
@@ -479,27 +467,22 @@ export default function ExerciseAnalytics({
     if (!exerciseData?.length) {
       return (
         <EmptyState
-          icon="📭"
-          title="No Data Yet"
+          title="No data yet"
           text={`No completed sets for "${selection}"`}
-          style={styles.noDataContainer}
         />
       );
     }
     return (
-      <View>
-        <View style={styles.statsGrid}>
-          {statTile(String(stats.totalSets), "Total Sets")}
-          {statTile(String(stats.totalWorkouts), "Workouts")}
-          {statTile(load(stats.extremeWeight), stats.extremeWeightLabel)}
-          {statTile(String(stats.maxReps), "Max Reps")}
-        </View>
-
-        <View style={styles.statsRow}>
-          {wideStatTile(load(stats.avgWeight), "Avg Weight")}
-          {wideStatTile(fmt(stats.avgReps), "Avg Reps")}
-        </View>
-      </View>
+      <StatTable
+        rows={[
+          ["Total sets", String(stats.totalSets)],
+          ["Workouts", String(stats.totalWorkouts)],
+          [stats.extremeWeightLabel, load(stats.extremeWeight)],
+          ["Max reps", String(stats.maxReps)],
+          ["Avg weight", load(stats.avgWeight)],
+          ["Avg reps", fmt(stats.avgReps)],
+        ]}
+      />
     );
   };
 
@@ -509,11 +492,9 @@ export default function ExerciseAnalytics({
     if (!stats.lastWorkout)
       return mutedLine(`No workouts logged yet for "${selection}".`);
     return (
-      <View style={styles.lastWorkoutCardWidget}>
-        <Text style={styles.lastWorkoutDate}>
-          {formatDateUtil(stats.lastWorkout, LONG_DATE)}
-        </Text>
-      </View>
+      <Text style={styles.lastWorkoutDate}>
+        {formatDateUtil(stats.lastWorkout, LONG_DATE)}
+      </Text>
     );
   };
 
@@ -523,7 +504,6 @@ export default function ExerciseAnalytics({
     return (
       <ProgressChart
         title={config.title}
-        icon={config.icon}
         chartId={`analytics_${type}`}
         metrics={metricsFirst(config.metric)}
         chartWidth={chartWidth}
@@ -568,10 +548,12 @@ export default function ExerciseAnalytics({
     const { thisWeek, average } = weeklyVolume;
     return (
       <View>
-        <View style={styles.statsRow}>
-          {wideStatTile(fmt(thisWeek), "This Week")}
-          {wideStatTile(average === null ? "—" : fmt(average), "4-Week Avg")}
-        </View>
+        <StatTable
+          rows={[
+            ["This week", fmt(thisWeek)],
+            ["4-week avg", average === null ? "-" : fmt(average)],
+          ]}
+        />
         {isGroupFocus &&
           mutedLine(
             `${volumeVerdict(average ?? thisWeek)} Secondary muscles count as half a set.`,
@@ -580,10 +562,10 @@ export default function ExerciseAnalytics({
     );
   };
 
-  const trendLabel = (change: number): string => {
-    if (change > 0) return `▲ ${signedPercent(change)}`;
-    if (change < 0) return `▼ ${signedPercent(change)}`;
-    return "No change";
+  const trendColor = (change: number): string => {
+    if (change > 0) return colors.success;
+    if (change < 0) return colors.error;
+    return colors.textMuted;
   };
 
   const renderGroupExercisesWidget = (): React.ReactNode => {
@@ -592,10 +574,9 @@ export default function ExerciseAnalytics({
       return mutedLine(`No working sets for "${selection ?? ""}" yet.`);
     return (
       <View>
-        {groupExercises.map((row) => (
+        {groupExercises.map((row, i) => (
           <TouchableOpacity
             key={row.exerciseName}
-            style={styles.insightRow}
             accessibilityRole='button'
             accessibilityLabel={`Analyze ${row.exerciseName}`}
             onPress={() => {
@@ -603,18 +584,27 @@ export default function ExerciseAnalytics({
               setFocusMode("exercise");
             }}
           >
-            <View style={{ flexShrink: 1 }}>
-              <Text style={styles.insightRowLabel}>{row.exerciseName}</Text>
-              <Text style={styles.insightRowMeta}>{row.sets} sets</Text>
-            </View>
-            <View style={styles.insightRowRight}>
-              <Text style={styles.insightRowValue}>
-                {load(row.currentOneRepMax)}
-              </Text>
-              <Text style={styles.insightRowMeta}>
-                {trendLabel(row.oneRepMaxChange30d)} · 30 days
-              </Text>
-            </View>
+            <Row
+              title={row.exerciseName}
+              meta={`${row.sets} sets`}
+              last={i === groupExercises.length - 1}
+              right={
+                <View style={styles.rowRight}>
+                  <Value text={load(row.currentOneRepMax)} />
+                  <Text
+                    style={[
+                      styles.trend,
+                      { color: trendColor(row.oneRepMaxChange30d) },
+                    ]}
+                  >
+                    {row.oneRepMaxChange30d === 0
+                      ? "No change"
+                      : signedPercent(row.oneRepMaxChange30d)}
+                    , 30 days
+                  </Text>
+                </View>
+              }
+            />
           </TouchableOpacity>
         ))}
         {historyWindowNote}
@@ -629,19 +619,24 @@ export default function ExerciseAnalytics({
     if (guard) return guard;
     return (
       <View>
-        <View style={styles.statsGrid}>
-          {statTile(load(insights.currentOneRepMax), "Current 1RM")}
-          {statTile(load(insights.bestOneRepMax), "Best 1RM")}
-        </View>
-        <View style={styles.statsRow}>
-          {wideStatTile(
-            signedPercent(insights.oneRepMaxChange30d),
-            "Last 30 Days",
+        <Metric
+          label='Current 1RM'
+          value={String(
+            kgToDisplay(
+              Number.parseFloat(fmt(insights.currentOneRepMax)),
+              weightUnit,
+            ),
           )}
-          {wideStatTile(
-            signedPercent(insights.oneRepMaxChange90d),
-            "Last 90 Days",
-          )}
+          unit={weightUnit}
+        />
+        <View style={styles.metricStats}>
+          <StatTable
+            rows={[
+              ["Best 1RM", load(insights.bestOneRepMax)],
+              ["Last 30 days", signedPercent(insights.oneRepMaxChange30d)],
+              ["Last 90 days", signedPercent(insights.oneRepMaxChange90d)],
+            ]}
+          />
         </View>
         <ProgressChart
           title='Estimated 1RM'
@@ -660,19 +655,15 @@ export default function ExerciseAnalytics({
     record: PersonalRecord | null,
     format: (value: number) => string,
   ): React.ReactNode => (
-    <View style={styles.insightRow} key={label}>
-      <Text style={styles.insightRowLabel}>{label}</Text>
-      <View style={styles.insightRowRight}>
-        <Text style={styles.insightRowValue}>
-          {record ? format(record.value) : "—"}
-        </Text>
-        {record && (
-          <Text style={styles.insightRowMeta}>
-            {record.reps} reps · {formatDateUtil(record.date)}
-          </Text>
-        )}
-      </View>
-    </View>
+    <Row
+      title={label}
+      meta={
+        record
+          ? `${record.reps} reps, ${formatDateUtil(record.date)}`
+          : undefined
+      }
+      right={<Value text={record ? format(record.value) : "-"} size={20} />}
+    />
   );
 
   const renderPersonalRecordsWidget = (): React.ReactNode => {
@@ -681,24 +672,22 @@ export default function ExerciseAnalytics({
     const { records } = insights;
     return (
       <View>
-        {renderRecordRow("Heaviest Set", records.heaviestSet, load)}
-        {renderRecordRow("Most Reps", records.mostReps, fmt)}
-        {renderRecordRow("Best Estimated 1RM", records.bestOneRepMax, load)}
+        {renderRecordRow("Heaviest set", records.heaviestSet, load)}
+        {renderRecordRow("Most reps", records.mostReps, fmt)}
+        {renderRecordRow("Best estimated 1RM", records.bestOneRepMax, load)}
         {insights.repMaxTable.length > 0 && (
-          <Text style={styles.insightSubheading}>Best at each rep count</Text>
-        )}
-        {insights.repMaxTable.map((row) => (
-          <View style={styles.insightRow} key={row.reps}>
-            <Text style={styles.insightRowLabel}>
-              {row.reps} rep{row.reps === 1 ? "" : "s"}
-            </Text>
-            <View style={styles.insightRowRight}>
-              <Text style={styles.insightRowValue}>{load(row.load)}</Text>
-              <Text style={styles.insightRowMeta}>
-                {formatDateUtil(row.date)}
-              </Text>
-            </View>
+          <View style={styles.subheading}>
+            <SectionLabel>Best at each rep count</SectionLabel>
           </View>
+        )}
+        {insights.repMaxTable.map((row, i) => (
+          <Row
+            key={row.reps}
+            title={`${row.reps} rep${row.reps === 1 ? "" : "s"}`}
+            meta={formatDateUtil(row.date)}
+            last={i === insights.repMaxTable.length - 1}
+            right={<Value text={load(row.load)} />}
+          />
         ))}
         {recordsWindowNote}
       </View>
@@ -712,24 +701,24 @@ export default function ExerciseAnalytics({
     if (guard) return guard;
     return (
       <View>
-        <View style={styles.statsRow}>
-          {wideStatTile(
-            `${insights.progressPerWeek > 0 ? "+" : ""}${load(insights.progressPerWeek)}`,
-            "1RM per Week",
-          )}
-          {wideStatTile(
-            insights.weeksSinceRecord === null
-              ? "—"
-              : `${fmt(insights.weeksSinceRecord)}w`,
-            "Since Last PR",
-          )}
-        </View>
+        <StatTable
+          rows={[
+            [
+              "1RM per week",
+              `${insights.progressPerWeek > 0 ? "+" : ""}${load(insights.progressPerWeek)}`,
+            ],
+            [
+              "Since last PR",
+              insights.weeksSinceRecord === null
+                ? "-"
+                : `${fmt(insights.weeksSinceRecord)}w`,
+            ],
+          ]}
+        />
         {insights.isStalled && (
-          <View style={styles.insightBadge}>
-            <Text style={styles.insightBadgeText}>
-              ⚠️ No new personal record in over 4 weeks
-            </Text>
-          </View>
+          <Text style={styles.stalled}>
+            No new personal record in over 4 weeks
+          </Text>
         )}
         {recordsWindowNote}
       </View>
@@ -741,11 +730,13 @@ export default function ExerciseAnalytics({
     if (guard) return guard;
     const { repRanges } = insights;
     return (
-      <View style={styles.statsRow}>
-        {wideStatTile(`${repRanges.strength}%`, `Strength\n1-5 reps`)}
-        {wideStatTile(`${repRanges.hypertrophy}%`, `Hypertrophy\n6-12 reps`)}
-        {wideStatTile(`${repRanges.endurance}%`, `Endurance\n13+ reps`)}
-      </View>
+      <StatTable
+        rows={[
+          ["Strength, 1-5 reps", `${repRanges.strength}%`],
+          ["Hypertrophy, 6-12 reps", `${repRanges.hypertrophy}%`],
+          ["Endurance, 13+ reps", `${repRanges.endurance}%`],
+        ]}
+      />
     );
   };
 
@@ -753,19 +744,23 @@ export default function ExerciseAnalytics({
     const guard = renderInsightGuard("No sessions logged for this exercise.");
     if (guard) return guard;
     return (
-      <View style={styles.statsRow}>
-        {wideStatTile(fmt(insights.sessionsPerWeek), "Sessions / Week")}
-        {wideStatTile(
-          insights.medianDaysBetween === null
-            ? "—"
-            : `${fmt(insights.medianDaysBetween)}d`,
-          "Typical Gap",
-        )}
-        {wideStatTile(
-          insights.daysSinceLast === null ? "—" : `${insights.daysSinceLast}d`,
-          "Since Last",
-        )}
-      </View>
+      <StatTable
+        rows={[
+          ["Sessions / week", fmt(insights.sessionsPerWeek)],
+          [
+            "Typical gap",
+            insights.medianDaysBetween === null
+              ? "-"
+              : `${fmt(insights.medianDaysBetween)}d`,
+          ],
+          [
+            "Since last",
+            insights.daysSinceLast === null
+              ? "-"
+              : `${insights.daysSinceLast}d`,
+          ],
+        ]}
+      />
     );
   };
 
@@ -776,18 +771,22 @@ export default function ExerciseAnalytics({
     if (guard) return guard;
     return (
       <View>
-        <View style={styles.statsRow}>
-          {wideStatTile(restLabel(insights.medianRestSec), "Typical Rest")}
-          {wideStatTile(
-            insights.dropOffPct === null ? "—" : `${fmt(insights.dropOffPct)}%`,
-            "Rep Drop-off",
-          )}
-        </View>
+        <StatTable
+          rows={[
+            ["Typical rest", restLabel(insights.medianRestSec)],
+            [
+              "Rep drop-off",
+              insights.dropOffPct === null
+                ? "-"
+                : `${fmt(insights.dropOffPct)}%`,
+            ],
+          ]}
+        />
         {insights.restPerformance &&
           mutedLine(
             `Resting ${restLabel(insights.restPerformance.longRestSec)}: ${fmt(
               insights.restPerformance.longRestDropOffPct,
-            )}% drop-off · ${restLabel(
+            )}% drop-off, ${restLabel(
               insights.restPerformance.shortRestSec,
             )}: ${fmt(insights.restPerformance.shortRestDropOffPct)}%`,
           )}
@@ -857,7 +856,7 @@ export default function ExerciseAnalytics({
           setSearchQuery("");
         }}
         title={
-          focusMode === "exercise" ? "Select Exercise" : "Select Muscle Group"
+          focusMode === "exercise" ? "Select exercise" : "Select muscle group"
         }
         showCancelButton={false}
         showConfirmButton={false}
@@ -882,7 +881,7 @@ export default function ExerciseAnalytics({
                   hitSlop={8}
                   onPress={() => setSearchQuery("")}
                 >
-                  <Text style={styles.clearSearchText}>✕</Text>
+                  <Icon name='close' size={16} />
                 </TouchableOpacity>
               )}
             </View>
@@ -898,9 +897,10 @@ export default function ExerciseAnalytics({
                 <Text style={styles.filterButtonText}>
                   {showZeroSetExercises ? "Hide" : "Show"} exercises with 0 sets
                 </Text>
-                <Text style={styles.filterButtonIcon}>
-                  {showZeroSetExercises ? "👁️" : "👁️‍🗨️"}
-                </Text>
+                <Icon
+                  name={showZeroSetExercises ? "eye" : "eyeOff"}
+                  color={colors.accent}
+                />
               </TouchableOpacity>
               <Text style={styles.filterHint}>
                 {zeroSetExerciseCount} exercises hidden
@@ -923,11 +923,7 @@ export default function ExerciseAnalytics({
               }
               renderItem={({ item: exercise }) => (
                 <TouchableOpacity
-                  style={[
-                    styles.dropdownItem,
-                    selectedExercise === exercise.name &&
-                      styles.dropdownItemSelected,
-                  ]}
+                  style={styles.dropdownItem}
                   onPress={() => {
                     setSelectedExercise(exercise.name);
                     setShowDropdown(false);
@@ -948,20 +944,16 @@ export default function ExerciseAnalytics({
                     >
                       {exercise.name}
                     </Text>
-                    <View style={styles.dropdownItemMeta}>
-                      {exercise.primaryMuscles.length > 0 && (
-                        <Text style={styles.dropdownItemMuscle}>
-                          {exercise.primaryMuscles.join(", ")}
-                        </Text>
-                      )}
-                      <Text style={styles.dropdownItemSets}>
-                        {exercise.totalSets} sets
+                    {exercise.primaryMuscles.length > 0 && (
+                      <Text style={styles.dropdownItemMuscle}>
+                        {exercise.primaryMuscles.join(", ")}
                       </Text>
-                    </View>
+                    )}
                   </View>
                   {selectedExercise === exercise.name && (
-                    <Text style={styles.dropdownItemCheck}>✓</Text>
+                    <Icon name='check' color={colors.accent} />
                   )}
+                  <Value text={`${exercise.totalSets} sets`} />
                 </TouchableOpacity>
               )}
             />
@@ -978,10 +970,7 @@ export default function ExerciseAnalytics({
             }
             renderItem={({ item: group }) => (
               <TouchableOpacity
-                style={[
-                  styles.dropdownItem,
-                  selectedMuscleGroup === group && styles.dropdownItemSelected,
-                ]}
+                style={styles.dropdownItem}
                 onPress={() => {
                   setSelectedMuscleGroup(group);
                   setShowDropdown(false);
@@ -999,7 +988,7 @@ export default function ExerciseAnalytics({
                   {group}
                 </Text>
                 {selectedMuscleGroup === group && (
-                  <Text style={styles.dropdownItemCheck}>✓</Text>
+                  <Icon name='check' color={colors.accent} />
                 )}
               </TouchableOpacity>
             )}
@@ -1019,36 +1008,28 @@ export default function ExerciseAnalytics({
           getSetsForDate(selectedDate).map((set) => (
             <View
               key={`set-${set.date.getTime()}-${set.dayNumber}-${set.setNumber}`}
-              style={styles.setCard}
+              style={styles.setRow}
             >
-              <View style={styles.setCardHeader}>
-                <Text style={styles.setCardTitle}>
-                  {isGroupFocus
-                    ? `${set.exerciseName} · Set ${set.setNumber}`
-                    : `Set ${set.setNumber}`}
-                </Text>
-                <Text style={styles.setCardTime}>
-                  {formatClockTime(set.date)}
-                </Text>
-              </View>
-              <View style={styles.setCardStats}>
-                <View style={styles.setCardStat}>
-                  <Text style={styles.setCardStatValue}>
-                    {load(set.weight)}
-                  </Text>
-                  <Text style={styles.setCardStatLabel}>Weight</Text>
-                </View>
-                <View style={styles.setCardStat}>
-                  <Text style={styles.setCardStatValue}>{set.reps}</Text>
-                  <Text style={styles.setCardStatLabel}>Reps</Text>
-                </View>
-              </View>
+              <Row
+                title={
+                  isGroupFocus
+                    ? `${set.exerciseName}, set ${set.setNumber}`
+                    : `Set ${set.setNumber}`
+                }
+                meta={`${formatClockTime(set.date)}, ${dayLabel(set.dayNumber)}`}
+                last
+                right={
+                  <>
+                    <Value text={load(set.weight)} size={20} />
+                    <Value text={`${set.reps} reps`} size={20} />
+                  </>
+                }
+              />
               <DropChips
                 drops={set.drops}
                 unit={weightUnit}
-                style={styles.setCardDrops}
+                style={styles.setDrops}
               />
-              <Text style={styles.setCardDay}>{dayLabel(set.dayNumber)}</Text>
             </View>
           ))}
       </ModalSheet>
@@ -1068,7 +1049,6 @@ export default function ExerciseAnalytics({
     if (error) {
       return (
         <EmptyState
-          icon="⚠️"
           title="Something went wrong"
           text={error}
           style={styles.emptyContainer}
@@ -1079,8 +1059,7 @@ export default function ExerciseAnalytics({
     if (!sessions?.length) {
       return (
         <EmptyState
-          icon="📊"
-          title="No Data Available"
+          title="No data available"
           text="No workout sessions found"
           style={styles.emptyContainer}
         />
@@ -1208,286 +1187,94 @@ const makeStyles = (colors: ThemeColors) =>
     container: { flex: 1, backgroundColor: colors.background },
     content: { ...SCREEN_PADDING, flexGrow: 1 },
 
-    widgetLineMuted: {
-      fontSize: 12,
-      color: colors.textSecondary,
-      marginTop: 2,
-    },
-    warningBanner: {
-      backgroundColor: colors.warningLight,
-      borderRadius: 12,
-      padding: 16,
-      flexDirection: "row",
-      alignItems: "flex-start",
-      marginBottom: 12,
-      borderWidth: 1,
-      borderColor: colors.warning,
-    },
-    warningIcon: { fontSize: 24, marginRight: 12 },
-    warningTextContainer: { flex: 1 },
-    warningTitle: {
-      fontSize: 16,
-      fontWeight: "bold",
-      color: colors.textPrimary,
-      marginBottom: 4,
-    },
-    warningText: { fontSize: 14, color: colors.textPrimary, lineHeight: 20 },
+    warning: { marginBottom: space.md, gap: space.xs },
+    warningTitle: { fontSize: 16, fontWeight: "600", color: colors.warning },
+    warningText: { fontSize: 14, color: colors.textSecondary },
     dropdownButton: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      borderWidth: 2,
-      borderColor: colors.accent,
-      shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-      elevation: 2,
-    },
-    dropdownButtonContent: {
       flexDirection: "row",
-      justifyContent: "space-between",
       alignItems: "center",
-      padding: 16,
+      gap: space.md,
+      minHeight: 44,
     },
     dropdownButtonLeft: { flex: 1 },
     dropdownButtonText: {
-      fontSize: 17,
-      fontWeight: "600",
+      fontSize: 20,
+      fontWeight: "700",
       color: colors.textPrimary,
-      marginBottom: 2,
     },
-    dropdownButtonSubtext: { fontSize: 14, color: colors.accent },
-    dropdownArrow: { fontSize: 16, color: colors.accent, marginLeft: 12 },
-    searchContainer: {
-      paddingHorizontal: 16,
-      paddingTop: 4,
-      paddingBottom: 12,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.separator,
-      position: "relative",
-    },
+    dropdownButtonSubtext: { fontSize: 14, color: colors.textMuted },
+    searchContainer: { justifyContent: "center" },
     searchInput: {
-      backgroundColor: colors.background,
-      borderRadius: 12,
-      padding: 12,
-      paddingRight: 40,
+      backgroundColor: colors.inputBackground,
+      borderRadius: radius.md,
+      padding: space.md,
+      paddingRight: 44,
       fontSize: 16,
       color: colors.textPrimary,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
     },
     clearSearchButton: {
       position: "absolute",
-      right: 24,
-      top: 14,
+      right: space.sm,
       width: 28,
       height: 28,
-      borderRadius: 14,
-      backgroundColor: colors.badgeBackground,
       alignItems: "center",
       justifyContent: "center",
     },
-    clearSearchText: { fontSize: 14, color: colors.textSecondary },
-    filterContainer: {
-      paddingHorizontal: 16,
-      paddingVertical: 12,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.separator,
-      backgroundColor: colors.inputBackground,
-    },
+    filterContainer: { paddingVertical: space.sm },
     filterButton: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      backgroundColor: colors.surface,
-      padding: 12,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
+      minHeight: 44,
     },
-    filterButtonText: { fontSize: 14, fontWeight: "500", color: colors.accent },
-    filterButtonIcon: { fontSize: 16 },
-    filterHint: {
-      fontSize: 12,
-      color: colors.textMuted,
-      marginTop: 6,
-      textAlign: "center",
-    },
+    filterButtonText: { fontSize: 14, fontWeight: "600", color: colors.accent },
+    filterHint: { fontSize: 12, color: colors.textMuted },
     dropdownList: { flex: 1 },
     dropdownItem: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      padding: 16,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.separator,
-    },
-    dropdownItemSelected: { backgroundColor: colors.accentLight },
-    dropdownItemContent: { flex: 1 },
-    dropdownItemText: {
-      fontSize: 16,
-      fontWeight: "500",
-      color: colors.textPrimary,
-      marginBottom: 4,
-    },
-    dropdownItemTextSelected: { color: colors.accent, fontWeight: "600" },
-    dropdownItemMeta: { flexDirection: "row", alignItems: "center", gap: 12 },
-    dropdownItemMuscle: { fontSize: 13, color: colors.textSecondary },
-    dropdownItemSets: {
-      fontSize: 13,
-      color: colors.success,
-      fontWeight: "600",
-    },
-    dropdownItemCheck: { fontSize: 20, color: colors.accent, marginLeft: 12 },
-    noResultsContainer: { padding: 40, alignItems: "center" },
-    noResultsText: {
-      fontSize: 15,
-      color: colors.textMuted,
-      textAlign: "center",
-    },
-    setCard: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
-      marginBottom: 12,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-    },
-    setCardHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 12,
-    },
-    setCardTitle: {
-      fontSize: 16,
-      fontWeight: "600",
-      color: colors.textPrimary,
-    },
-    setCardTime: { fontSize: 14, color: colors.textSecondary },
-    setCardStats: {
-      flexDirection: "row",
-      justifyContent: "space-around",
-      marginBottom: 8,
-    },
-    setCardStat: { alignItems: "center" },
-    setCardStatValue: {
-      fontSize: 20,
-      fontWeight: "bold",
-      color: colors.accent,
-      marginBottom: 4,
-    },
-    setCardStatLabel: { fontSize: 12, color: colors.textSecondary },
-    setCardDrops: { justifyContent: "center" },
-    setCardDay: {
-      fontSize: 12,
-      color: colors.textMuted,
-      textAlign: "center",
-      marginTop: 8,
-    },
-    loadingText: { marginTop: 12, fontSize: 16, color: colors.textSecondary },
-    statsGrid: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      gap: 10,
-      marginBottom: 10,
-    },
-    statCard: {
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
-      flex: 1,
-      minWidth: "47%",
-      alignItems: "center",
-      shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-      elevation: 2,
-    },
-    statValue: {
-      fontSize: 28,
-      fontWeight: "bold",
-      color: colors.accent,
-      marginBottom: 4,
-    },
-    statLabel: {
-      fontSize: 13,
-      color: colors.textSecondary,
-      textAlign: "center",
-    },
-    statsRow: { flexDirection: "row", gap: 10 },
-    statCardWide: {
-      flex: 1,
-      backgroundColor: colors.surface,
-      borderRadius: 12,
-      padding: 16,
-      alignItems: "center",
-      shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-      elevation: 2,
-    },
-    statValueSmall: {
-      fontSize: 24,
-      fontWeight: "bold",
-      color: colors.accent,
-      marginBottom: 4,
-    },
-    insightRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingVertical: 10,
+      gap: space.md,
+      minHeight: 48,
+      paddingVertical: space.md,
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.separator,
     },
-    insightRowLabel: { fontSize: 15, color: colors.textPrimary, flexShrink: 1 },
-    insightRowRight: { alignItems: "flex-end" },
-    insightRowValue: {
-      fontSize: 17,
-      fontWeight: "600",
-      color: colors.accent,
+    dropdownItemContent: { flex: 1 },
+    dropdownItemText: { fontSize: 16, color: colors.textPrimary },
+    dropdownItemTextSelected: { color: colors.accent, fontWeight: "600" },
+    dropdownItemMuscle: { fontSize: 14, color: colors.textMuted },
+    noResultsContainer: { padding: 40, alignItems: "center" },
+    noResultsText: {
+      fontSize: 14,
+      color: colors.textMuted,
+      textAlign: "center",
     },
-    insightRowMeta: { fontSize: 12, color: colors.textSecondary },
-    insightBadge: {
-      marginTop: 10,
-      padding: 12,
-      borderRadius: 10,
-      backgroundColor: colors.accentLight,
+    setRow: {
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
-    insightBadgeText: { fontSize: 14, color: colors.textPrimary },
-    insightSubheading: {
-      marginTop: 16,
-      fontSize: 13,
-      fontWeight: "600",
+    setDrops: { marginTop: 0, marginBottom: space.md },
+    loadingText: {
+      marginTop: space.md,
+      fontSize: 16,
       color: colors.textSecondary,
     },
+    metricStats: { marginTop: space.sm, marginBottom: space.lg },
+    rowRight: { alignItems: "flex-end" },
+    trend: { fontSize: 12 },
+    stalled: { marginTop: space.sm, fontSize: 14, color: colors.warning },
+    subheading: { marginTop: space.lg },
     emptyContainer: {
       flex: 1,
       justifyContent: "center",
       alignItems: "center",
       padding: 40,
     },
-    emptyText: {
-      fontSize: 16,
-      color: colors.textSecondary,
-      textAlign: "center",
-      lineHeight: 24,
-    },
-    lastWorkoutCardWidget: { alignItems: "flex-start" },
+    emptyText: { fontSize: 14, color: colors.textSecondary },
     lastWorkoutDate: {
       fontSize: 16,
       color: colors.textPrimary,
       fontWeight: "600",
     },
-    noDataContainer: {
-      backgroundColor: colors.surface,
-      borderRadius: 16,
-      marginTop: 4,
-    },
-    
-    
-    
   });

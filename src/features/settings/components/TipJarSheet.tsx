@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Text } from "@shared/components/Text";
+import { Figure, Text } from "@shared/components/Text";
 import {
   ErrorCode,
   finishTransaction,
@@ -111,7 +111,7 @@ function TipOptions({ styles }: { readonly styles: Styles }) {
           {buying === tip.id ? (
             <ActivityIndicator />
           ) : (
-            <Text style={styles.optionPrice}>{tip.displayPrice}</Text>
+            <Figure style={styles.optionPrice}>{tip.displayPrice}</Figure>
           )}
         </TouchableOpacity>
       ))}
@@ -127,7 +127,7 @@ export default function TipJarSheet({ visible, onClose }: Props) {
     <ModalSheet
       visible={visible}
       onClose={onClose}
-      title="Support Development"
+      title="Support development"
       showCancelButton={false}
       confirmText="Done"
       onConfirm={onClose}
@@ -149,22 +149,19 @@ type Styles = ReturnType<typeof makeStyles>;
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    intro: { fontSize: 15, lineHeight: 21, color: colors.textPrimary, marginBottom: 16 },
+    intro: { fontSize: 16, lineHeight: 22, color: colors.textPrimary, marginBottom: 16 },
     loading: { marginVertical: 24 },
-    options: { gap: 10, marginBottom: 16 },
+    options: { marginBottom: 16 },
     option: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      paddingVertical: 14,
-      paddingHorizontal: 16,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.surfaceBorder,
-      backgroundColor: colors.surfaceElevated,
+      minHeight: 56,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
     optionDisabled: { opacity: 0.6 },
     optionTitle: { fontSize: 16, fontWeight: "600", color: colors.textPrimary },
-    optionPrice: { fontSize: 16, fontWeight: "700", color: colors.accent },
-    note: { fontSize: 13, lineHeight: 18, color: colors.textSecondary, marginVertical: 8 },
+    optionPrice: { fontSize: 16, color: colors.accent },
+    note: { fontSize: 14, lineHeight: 20, color: colors.textSecondary, marginVertical: 8 },
   });

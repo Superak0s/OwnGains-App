@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { TouchableOpacity, View } from "react-native";
-import { Text, TextInput } from "@shared/components/Text";
+import { Figure, Text, TextInput } from "@shared/components/Text";
+import { Icon } from "@shared/components/Icon";
+import { Button } from "@shared/components/ui";
 import { useTheme } from "@shared/context/ThemeContext";
 import { useAlert } from "@shared/components/CustomAlert";
 import { IntensityPicker } from "@shared/components/IntensityPicker";
@@ -22,6 +24,7 @@ export interface PracticeProps {
 }
 
 export function Checklist({ items, onComplete }: PracticeProps & { readonly items: ChecklistItem[] }) {
+  const { colors } = useTheme();
   const s = usePracticeStyles();
   const [done, setDone] = useState<number[]>([]);
   const [last, setLast] = useState<number | null>(null);
@@ -34,23 +37,31 @@ export function Checklist({ items, onComplete }: PracticeProps & { readonly item
   };
   return (
     <View style={s.demo}>
-      <Text style={s.muted}>Tap each one · {done.length}/{items.length}</Text>
-      <View style={s.grid}>
+      <View style={s.between}>
+        <Text style={s.muted}>Tap each one</Text>
+        <Figure style={s.figure}>{done.length}/{items.length}</Figure>
+      </View>
+      <View style={s.surface}>
         {items.map((item, i) => (
-          <TouchableOpacity
-            key={item.label}
-            style={[s.tile, done.includes(i) && s.tileDone]}
-            onPress={() => tap(i)}
-            accessibilityRole="button"
-            accessibilityLabel={item.label}
-            accessibilityState={{ selected: done.includes(i) }}
-          >
-            <Text style={s.tileIcon}>{done.includes(i) ? "✓" : item.icon}</Text>
-            <Text style={s.tileLabel}>{item.label}</Text>
-          </TouchableOpacity>
+          <View key={item.label} style={i < items.length - 1 && s.rule}>
+            <TouchableOpacity
+              style={s.item}
+              onPress={() => tap(i)}
+              accessibilityRole="button"
+              accessibilityLabel={item.label}
+              accessibilityState={{ selected: done.includes(i) }}
+            >
+              <Text style={s.itemLabel}>{item.label}</Text>
+              <Icon
+                name={done.includes(i) ? "check" : "chevronDown"}
+                size={16}
+                color={done.includes(i) ? colors.success : colors.textMuted}
+              />
+            </TouchableOpacity>
+            {last === i && <Text style={[s.result, s.itemResult]} accessibilityLiveRegion="polite">{item.result}</Text>}
+          </View>
         ))}
       </View>
-      {last !== null && <Text style={s.result} accessibilityLiveRegion="polite">{items[last].result}</Text>}
     </View>
   );
 }
@@ -66,9 +77,12 @@ export function LogSetDemo({ onComplete }: PracticeProps) {
   const valid = Number(weight) > 0 && Number(reps) > 0;
   return (
     <View style={s.demo}>
-      <Text style={s.title}>Bench Press · Set 1</Text>
+      <View>
+        <Text style={s.title}>Bench Press</Text>
+        <Text style={s.muted}>Set 1</Text>
+      </View>
       <TouchableOpacity
-        style={s.chip}
+        style={[s.between, s.tap]}
         onPress={() => {
           setWeight("60");
           setReps("8");
@@ -76,7 +90,8 @@ export function LogSetDemo({ onComplete }: PracticeProps) {
         accessibilityRole="button"
         accessibilityLabel="Use last time: 60 kilograms for 8 reps"
       >
-        <Text style={s.chipText}>Last time 60 kg × 8 · Use it</Text>
+        <Text style={s.muted}>Last time <Figure style={s.figure}>60 kg × 8</Figure></Text>
+        <Text style={s.link}>Use it</Text>
       </TouchableOpacity>
       <View style={s.row}>
         <TextInput style={s.input} value={weight} onChangeText={(t) => setWeight(t.replace(/[^\d.]/g, ""))} keyboardType="decimal-pad" placeholder="kg" placeholderTextColor={colors.textMuted} accessibilityLabel="Weight in kilograms" />
@@ -93,24 +108,20 @@ export function LogSetDemo({ onComplete }: PracticeProps) {
         styles={{ container: s.effortRow, button: s.effortBtn, buttonText: s.effortText }}
       />
       <TextInput style={s.input} value={notes} onChangeText={setNotes} placeholder="Notes (optional)" placeholderTextColor={colors.textMuted} accessibilityLabel="Notes" />
-      <TouchableOpacity
-        style={[s.primary, !valid && s.disabled]}
+      <Button
+        label="Save set"
+        full
         disabled={!valid}
         onPress={() => {
           if (!valid) return;
           setSaved(true);
           onComplete();
         }}
-        accessibilityRole="button"
-        accessibilityLabel="Save set"
-        accessibilityState={{ disabled: !valid }}
-      >
-        <Text style={s.primaryText}>Save set</Text>
-      </TouchableOpacity>
+      />
       {saved && (
         <>
-          <Text style={s.celebrate}>🏆 New personal record!</Text>
-          <Text style={s.result}>📈 {reps} reps at {weight} kg. Next time, try {Number(weight) + 2.5} kg.</Text>
+          <Text style={s.celebrate}>New personal record!</Text>
+          <Text style={s.result}>{reps} reps at {weight} kg. Next time, try {Number(weight) + 2.5} kg.</Text>
         </>
       )}
     </View>
@@ -153,10 +164,9 @@ export function PermissionsDemo({ onComplete }: PracticeProps) {
 
   return (
     <View style={s.demo}>
-      {PERMISSION_TYPES.map(({ type, icon, title, describe }) => (
+      {PERMISSION_TYPES.map(({ type, title, describe }) => (
         <PermissionRow
           key={type}
-          icon={icon}
           title={title}
           description={describe(DEMO_FRIEND, DEMO_PROGRAM)}
           friendName={DEMO_FRIEND}
@@ -180,7 +190,7 @@ export function TwoFingerPullDemo({ onComplete }: PracticeProps) {
   };
   const { panHandlers, isPulling, pullArmed } = useTwoFingerPull(open);
   let label = "Put two fingers here and pull down";
-  if (opened) label = "🧩 Widget gallery opened!";
+  if (opened) label = "Widget gallery opened!";
   else if (pullArmed) label = "Let go to open";
   else if (isPulling) label = "Keep pulling…";
   return (
@@ -189,9 +199,13 @@ export function TwoFingerPullDemo({ onComplete }: PracticeProps) {
         <Text style={s.title}>{label}</Text>
         {!opened && <Hand gesture="twoFinger" x={140} y={20} />}
       </View>
-      <TouchableOpacity style={s.chip} onPress={open} accessibilityRole="button" accessibilityLabel="Can't use two fingers? Open the gallery with a tap">
-        <Text style={s.chipText}>Can't use two fingers? Tap instead</Text>
-      </TouchableOpacity>
+      <Button
+        label="Can't use two fingers? Tap instead"
+        variant="quiet"
+        size="sm"
+        onPress={open}
+        accessibilityLabel="Can't use two fingers? Open the gallery with a tap"
+      />
     </View>
   );
 }
@@ -210,14 +224,15 @@ export function BannerDemo({ variant, onComplete }: PracticeProps & { readonly v
     return (
       <View style={s.demo}>
         {phase < 2 && <TrainerBanner trainerUsername={DEMO_FRIEND} />}
-        <View style={s.mockList}>
-          <Text style={s.tileLabel}>Bench Press · 60 kg × 8 ✓</Text>
+        <View style={[s.surface, s.mockList]}>
+          <View style={s.between}>
+            <Text style={s.itemLabel}>Bench Press</Text>
+            <Figure style={s.figure}>60 kg × 8</Figure>
+          </View>
           <Text style={s.muted}>Logged by {DEMO_FRIEND}</Text>
         </View>
         {phase < 2 ? (
-          <TouchableOpacity style={s.secondary} onPress={finish} accessibilityRole="button" accessibilityLabel="Revoke Trainer Access">
-            <Text style={s.secondaryText}>Revoke Trainer Access</Text>
-          </TouchableOpacity>
+          <Button label="Revoke Trainer Access" variant="danger" onPress={finish} />
         ) : (
           <Text style={s.result}>{DEMO_FRIEND}'s access is gone, and so is the banner.</Text>
         )}
@@ -229,9 +244,7 @@ export function BannerDemo({ variant, onComplete }: PracticeProps & { readonly v
     return (
       <View style={s.demo}>
         {phase === 0 && (
-          <TouchableOpacity style={s.primary} onPress={() => setPhase(1)} accessibilityRole="button" accessibilityLabel={`Invite ${DEMO_FRIEND} to lift together`}>
-            <Text style={s.primaryText}>🤝 Invite {DEMO_FRIEND}</Text>
-          </TouchableOpacity>
+          <Button label={`Invite ${DEMO_FRIEND}`} onPress={() => setPhase(1)} accessibilityLabel={`Invite ${DEMO_FRIEND} to lift together`} />
         )}
         {phase === 1 && (
           <PartnerBanner
@@ -253,13 +266,14 @@ export function BannerDemo({ variant, onComplete }: PracticeProps & { readonly v
       {phase < 2 && (
         <View style={banner.container}>
           <Text style={banner.label} numberOfLines={1}>
-            🧑‍🏫 Logging for <Text style={banner.name}>{DEMO_FRIEND}</Text>
+            Logging for <Text style={banner.name}>{DEMO_FRIEND}</Text>
           </Text>
-          <TouchableOpacity style={s.chip} onPress={() => setDay((d) => (d % 3) + 1)} accessibilityRole="button" accessibilityLabel={`Day ${day}, change ${DEMO_FRIEND}'s workout day`}>
-            <Text style={s.chipText}>Day {day} ▾</Text>
+          <TouchableOpacity style={s.bannerBtn} onPress={() => setDay((d) => (d % 3) + 1)} accessibilityRole="button" accessibilityLabel={`Day ${day}, change ${DEMO_FRIEND}'s workout day`}>
+            <Text style={s.link}>Day {day}</Text>
+            <Icon name="chevronDown" size={14} color={colors.accent} />
           </TouchableOpacity>
-          <TouchableOpacity style={s.chip} onPress={finish} accessibilityRole="button" accessibilityLabel="Stop trainer session">
-            <Text style={[s.chipText, { color: colors.error }]}>Stop</Text>
+          <TouchableOpacity style={s.bannerBtn} onPress={finish} accessibilityRole="button" accessibilityLabel="Stop trainer session">
+            <Text style={[s.link, { color: colors.error }]}>Stop</Text>
           </TouchableOpacity>
         </View>
       )}

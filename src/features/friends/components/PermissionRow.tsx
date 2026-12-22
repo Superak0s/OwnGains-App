@@ -5,7 +5,7 @@ import { useTheme } from "@shared/context/ThemeContext";
 import type { ThemeColors } from "@shared/context/ThemeContext";
 
 interface PermissionRowProps {
-  readonly icon: string;
+  /** Accepted for existing callers, not rendered. */
   readonly title: string;
   readonly description: string;
   readonly granted: boolean;
@@ -15,10 +15,10 @@ interface PermissionRowProps {
   /** Read-only display (no Grant/Revoke actions) for permissions the friend granted you, not the reverse. */
   readonly readOnly?: boolean;
   readonly friendName?: string;
+  readonly last?: boolean;
 }
 
 export function PermissionRow({
-  icon,
   title,
   description,
   granted,
@@ -27,6 +27,7 @@ export function PermissionRow({
   onRevoke,
   readOnly = false,
   friendName,
+  last = false,
 }: PermissionRowProps): React.JSX.Element {
   const { colors } = useTheme();
   const permStyles = useMemo(() => makePermStyles(colors), [colors]);
@@ -35,21 +36,14 @@ export function PermissionRow({
   let actionBtn: React.JSX.Element;
   if (readOnly) {
     actionBtn = (
-      <View
+      <Text
         style={[
-          permStyles.statusBadge,
-          { backgroundColor: granted ? colors.successLight : colors.separator },
+          permStyles.status,
+          { color: granted ? colors.success : colors.textMuted },
         ]}
       >
-        <Text
-          style={[
-            permStyles.statusBadgeText,
-            { color: granted ? colors.success : colors.textMuted },
-          ]}
-        >
-          {granted ? "✓ Granted" : "Not yet"}
-        </Text>
-      </View>
+        {granted ? "Granted" : "Not yet"}
+      </Text>
     );
   } else {
     actionBtn = (
@@ -65,14 +59,7 @@ export function PermissionRow({
   }
 
   return (
-    <View
-      style={[
-        permStyles.row,
-        granted && permStyles.rowGranted,
-        !granted && readOnly && { opacity: 0.5 },
-      ]}
-    >
-      <Text style={permStyles.icon}>{icon}</Text>
+    <View style={[permStyles.row, !last && permStyles.divider]}>
       <View style={permStyles.text}>
         <Text style={permStyles.title}>{title}</Text>
         <Text style={permStyles.desc}>{description}</Text>
@@ -81,7 +68,7 @@ export function PermissionRow({
         <ActivityIndicator
           size='small'
           color={colors.accent}
-          style={{ marginLeft: 8 }}
+          style={{ marginLeft: 12 }}
         />
       ) : (
         actionBtn
@@ -90,42 +77,26 @@ export function PermissionRow({
   );
 }
 
-export const makePermStyles = (colors: ThemeColors) =>
+const makePermStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     row: {
       flexDirection: "row",
       alignItems: "center",
-      backgroundColor: colors.surface,
-      borderRadius: 14,
-      padding: 14,
-      marginBottom: 10,
-      borderWidth: 1,
-      borderColor: colors.inputBorder,
-      shadowColor: colors.shadow,
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.05,
-      shadowRadius: 3,
-      elevation: 1,
+      minHeight: 44,
+      paddingVertical: 12,
     },
-    rowGranted: {
-      borderColor: colors.success,
-      backgroundColor: colors.successLight,
+    divider: {
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.separator,
     },
-    icon: { fontSize: 24, marginRight: 12 },
     text: { flex: 1 },
     title: {
-      fontSize: 14,
-      fontWeight: "700",
+      fontSize: 16,
+      fontWeight: "600",
       color: colors.textPrimary,
       marginBottom: 2,
     },
-    desc: { fontSize: 12, color: colors.textMuted, lineHeight: 17 },
-    toggle: { marginLeft: 8 },
-    statusBadge: {
-      paddingHorizontal: 12,
-      paddingVertical: 7,
-      borderRadius: 10,
-      marginLeft: 8,
-    },
-    statusBadgeText: { fontSize: 13, fontWeight: "700" },
+    desc: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
+    toggle: { marginLeft: 12 },
+    status: { fontSize: 14, fontWeight: "600", marginLeft: 12 },
   });

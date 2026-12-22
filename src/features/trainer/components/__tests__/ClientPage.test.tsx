@@ -80,12 +80,12 @@ it("drops a session that finishes loading after the trainer switched to another 
 
 it.each([
   [["anna's program"], null],
-  [["My program", "Day 1 · Push"], { dayTitle: "Push", exercises: [{ name: "Bench", sets: 3 }] }],
+  [["My program", "Day 1: Push"], { dayTitle: "Push", exercises: [{ name: "Bench", sets: 3 }] }],
   [["Empty workout"], { dayTitle: "Empty workout", exercises: [] }],
 ])("starts the session from %j", async (path, start) => {
   sharing.getFriendSessions.mockResolvedValue([])
   const onStartSession = jest.fn()
-  const dayChoices = [{ label: "Day 1 · Push", start: { dayTitle: "Push", exercises: [{ name: "Bench", sets: 3 }] } }]
+  const dayChoices = [{ label: "Day 1: Push", start: { dayTitle: "Push", exercises: [{ name: "Bench", sets: 3 }] } }]
   await render(
     wrap(<ClientPage {...props} onStartSession={onStartSession} dayChoices={dayChoices} client={client("1", "anna")} />),
   )

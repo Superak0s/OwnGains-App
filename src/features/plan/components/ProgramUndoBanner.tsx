@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { View, StyleSheet, TouchableOpacity } from "react-native";
+import { View, StyleSheet } from "react-native";
 import { Text } from "@shared/components/Text";
+import { Button, radius, space } from "@shared/components/ui";
 import { useFocusEffect } from "@react-navigation/native";
 import { useTheme } from "@shared/context/ThemeContext";
 import type { ThemeColors } from "@shared/context/ThemeContext";
@@ -83,12 +84,8 @@ export function ProgramUndoBanner({
         {`${who} changed your plan on ${when}. You can undo this for ${daysLeft} more day${daysLeft === 1 ? "" : "s"}.`}
       </Text>
       <View style={styles.actions}>
-        <TouchableOpacity accessibilityRole="button" onPress={keep} hitSlop={8}>
-          <Text style={styles.keep}>Keep</Text>
-        </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" onPress={undo} hitSlop={8}>
-          <Text style={styles.undo}>Undo</Text>
-        </TouchableOpacity>
+        <Button label="Undo" variant="quiet" size="sm" onPress={undo} />
+        <Button label="Keep" variant="quiet" size="sm" onPress={keep} />
       </View>
     </View>
   );
@@ -97,17 +94,12 @@ export function ProgramUndoBanner({
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     banner: {
-      gap: 10,
-      backgroundColor: colors.warningLight,
-      borderRadius: 12,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-      marginBottom: 12,
-      borderLeftWidth: 3,
-      borderLeftColor: colors.warning,
+      gap: space.md,
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      padding: space.lg,
+      marginBottom: space.md,
     },
-    text: { fontSize: 14, fontWeight: "600", color: colors.textPrimary },
-    actions: { flexDirection: "row", justifyContent: "flex-end", gap: 20 },
-    keep: { fontSize: 14, fontWeight: "600", color: colors.textMuted },
-    undo: { fontSize: 14, fontWeight: "700", color: colors.warning },
+    text: { fontSize: 14, lineHeight: 20, color: colors.textPrimary },
+    actions: { flexDirection: "row", gap: space.lg },
   });
