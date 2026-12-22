@@ -145,7 +145,7 @@ const MAX_ADDITIONAL_SETS = 20;
 // An hour of rest is already far past any real set. Beyond it the reminder is
 // a typo scheduling a notification days away.
 const MAX_REST_REMINDER_SECONDS = 3600;
-import { ExerciseCard } from "./components/ExerciseCard";
+import { ExerciseCard, SET_GAP } from "./components/ExerciseCard";
 import {
   MuscleBrowseChips,
   AdvancedMuscles,
@@ -3358,9 +3358,7 @@ export const makeStyles = (colors: ThemeColors) => {
     },
     exerciseCard: {
       backgroundColor: colors.surface,
-      paddingHorizontal: 16,
-      paddingTop: 16,
-      paddingBottom: 4,
+      padding: 16,
     },
     exerciseHeader: {
       flexDirection: "row",
@@ -3394,45 +3392,75 @@ export const makeStyles = (colors: ThemeColors) => {
       fontWeight: "600",
       color: colors.accent,
     },
-    setsContainer: { marginTop: 8 },
-    setRow: {
+    setsContainer: {
       flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      minHeight: 48,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: colors.separator,
+      flexWrap: "wrap",
+      gap: SET_GAP,
+      marginTop: 12,
     },
-    setRowNext: { minHeight: 64 },
-    setNumber: { width: 40, fontSize: 16, color: colors.textMuted },
-    setNumberNext: { fontSize: 28, color: colors.accent },
-    warmupText: { color: colors.warning },
-    setWeight: { minWidth: 96 },
-    setReps: { flex: 1 },
-    setUnit: { fontSize: 14, color: colors.textMuted },
-    setValue: { fontSize: 20, color: colors.textPrimary },
-    setCheck: {
-      width: 24,
-      height: 24,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.inputBorder,
+    setTile: {
+      width: 56,
+      height: 56,
+      borderRadius: radius.md,
+      borderWidth: 2,
+      borderColor: colors.surfaceBorder,
+      backgroundColor: colors.inputBackground,
       alignItems: "center",
       justifyContent: "center",
     },
-    setCheckNext: { borderColor: colors.accent, borderWidth: 2 },
-    setCheckDone: {
-      borderColor: colors.success,
+    setTileNext: { borderColor: colors.accent },
+    setTileDone: {
+      backgroundColor: colors.accent,
+      borderColor: colors.accent,
+    },
+    setTileLocked: {
+      backgroundColor: colors.inputBackground,
+      borderColor: colors.surfaceBorder,
+    },
+    setTileWarmup: {
+      backgroundColor: colors.warningLight,
+      borderColor: colors.warning,
+    },
+    setTilePartnerDone: { borderColor: colors.info },
+    setTilePartner: { borderColor: colors.accentDark, borderWidth: 3 },
+    addSetTile: {
+      backgroundColor: colors.accentLight,
+      borderColor: colors.accentLight,
+    },
+    setNumber: {
+      fontSize: 16,
+      fontWeight: "700",
+      color: colors.textSecondary,
+    },
+    setNumberNext: { color: colors.accent },
+    setNumberSmall: { fontSize: 12 },
+    setDetail: {
+      fontSize: 14,
+      fontWeight: "700",
+      color: colors.textSecondary,
+    },
+    setNote: { position: "absolute", bottom: 2, left: 2 },
+    setPartnerIcon: { position: "absolute", bottom: 2, right: 2 },
+    setCheck: {
+      position: "absolute",
+      top: -6,
+      right: -6,
+      width: 20,
+      height: 20,
+      borderRadius: 10,
       backgroundColor: colors.success,
+      alignItems: "center",
+      justifyContent: "center",
     },
     partnerSetDot: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
+      position: "absolute",
+      top: -6,
+      left: -6,
+      width: 12,
+      height: 12,
+      borderRadius: 6,
       backgroundColor: colors.accentDark,
     },
-    addSetIcon: { width: 40 },
-    addSetText: { fontSize: 14, fontWeight: "600", color: colors.accent },
     chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     machineRow: {
       flexDirection: "row",

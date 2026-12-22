@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { View, TouchableOpacity } from "react-native";
 import { Figure, Text } from "@shared/components/Text";
 import { Icon } from "@shared/components/Icon";
@@ -131,6 +131,9 @@ const PARTNER_LIVE_KEYS = new Set(["partnerProgress", "partnerCompletedSets"]);
 // The icon buttons are visually small but must still clear Android's 48dp
 // minimum touch target.
 const ICON_HIT_SLOP = { top: 14, bottom: 14, left: 14, right: 14 };
+
+const SETS_PER_ROW = 5;
+export const SET_GAP = 8;
 
 function setAccessibilityLabel(
   setIndex: number,
@@ -270,6 +273,12 @@ export const ExerciseCard = React.memo(function ExerciseCard({
     (i) => !isSetComplete(currentDay, exerciseIndex, i),
   );
 
+  const [gridWidth, setGridWidth] = useState(0);
+  const tileWidth = Math.floor(
+    (gridWidth - SET_GAP * (SETS_PER_ROW - 1)) / SETS_PER_ROW,
+  );
+  const tileSize = gridWidth > 0 && { width: tileWidth, height: tileWidth };
+
   return (
     <View style={styles.exerciseCard}>
       {partnerOnThis && <PartnerExercisePill username={partnerUsername} />}
@@ -334,7 +343,10 @@ export const ExerciseCard = React.memo(function ExerciseCard({
         secondaryMuscles={exercise.secondaryMuscles}
       />
 
-      <View style={styles.setsContainer}>
+      <View
+        style={styles.setsContainer}
+        onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}
+      >
         {Array.from({ length: exercise.sets }, (_, setIndex) => {
           const done = isSetComplete(currentDay, exerciseIndex, setIndex);
           if (isCurrentDayLocked && !done) return null;
@@ -347,10 +359,33 @@ export const ExerciseCard = React.memo(function ExerciseCard({
           const partnerOnSet =
             partnerOnThis && partnerProgress?.setIndex === setIndex;
           const isNext = setIndex === nextSetIndex && completedSets > 0;
+          const isWarmup = !!setDetails?.isWarmup;
+          const onAccent = done && !isWarmup && !isCurrentDayLocked;
+          const inkColor = onAccent ? colors.textOnAccent : colors.textPrimary;
+          const detailLines =
+            done && setDetails
+              ? [
+                  setDetails.weight
+                    ? `${kgToDisplay(setDetails.weight, weightUnit)} ${weightUnit}`
+                    : "BW",
+                  `×${setDetails.reps || 0}`,
+                ]
+              : !done && exercise.reps
+                ? [`×${exercise.reps}`]
+                : [];
           return (
             <TouchableOpacity
               key={`${exercise.name || exerciseIndex}-set-${setIndex}`}
-              style={[styles.setRow, isNext && styles.setRowNext]}
+              style={[
+                styles.setTile,
+                tileSize,
+                isNext && styles.setTileNext,
+                done && styles.setTileDone,
+                done && isCurrentDayLocked && styles.setTileLocked,
+                isWarmup && styles.setTileWarmup,
+                partnerDoneThisSet && styles.setTilePartnerDone,
+                partnerOnSet && styles.setTilePartner,
+              ]}
               onPress={() => onSetPress(exerciseIndex, setIndex)}
               activeOpacity={isCurrentDayLocked ? 1 : 0.7}
               disabled={isCurrentDayLocked && !done}
@@ -365,65 +400,61 @@ export const ExerciseCard = React.memo(function ExerciseCard({
               accessibilityState={{ disabled: isCurrentDayLocked && !done }}
             >
               <Figure
+                maxFontSizeMultiplier={1.3}
                 style={[
                   styles.setNumber,
                   isNext && styles.setNumberNext,
-                  setDetails?.isWarmup && styles.warmupText,
+                  detailLines.length > 0 && styles.setNumberSmall,
+                  done && { color: inkColor },
                 ]}
               >
-                {setDetails?.isWarmup ? `W${setIndex + 1}` : setIndex + 1}
+                {isWarmup ? `W${setIndex + 1}` : setIndex + 1}
               </Figure>
-              {done && setDetails ? (
-                <>
-                  <Text style={[styles.setUnit, styles.setWeight]}>
-                    <Figure style={styles.setValue}>
-                      {setDetails.weight
-                        ? kgToDisplay(setDetails.weight, weightUnit)
-                        : "BW"}
-                    </Figure>
-                    {setDetails.weight ? ` ${weightUnit}` : ""}
-                  </Text>
-                  <Text style={[styles.setUnit, styles.setReps]}>
-                    × <Figure style={styles.setValue}>{setDetails.reps || 0}</Figure>
-                  </Text>
-                </>
-              ) : (
-                <Text style={[styles.setUnit, styles.setReps]}>
-                  {!done && exercise.reps ? `${exercise.reps} reps` : ""}
-                </Text>
-              )}
+              {detailLines.map((line) => (
+                <Figure
+                  key={line}
+                  style={[styles.setDetail, done && { color: inkColor }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                  maxFontSizeMultiplier={1.3}
+                >
+                  {line}
+                </Figure>
+              ))}
               {partnerOnSet && <View style={styles.partnerSetDot} />}
               {done && !!setDetails?.note && (
-                <Icon name="note" size={16} color={colors.textMuted} />
+                <View style={styles.setNote}>
+                  <Icon name="note" size={12} color={inkColor} />
+                </View>
               )}
               {partnerDoneThisSet && (
-                <Icon name="people" size={16} color={colors.info} />
+                <View style={styles.setPartnerIcon}>
+                  <Icon
+                    name="people"
+                    size={12}
+                    color={onAccent ? inkColor : colors.info}
+                  />
+                </View>
               )}
-              <View
-                style={[
-                  styles.setCheck,
-                  isNext && styles.setCheckNext,
-                  done && styles.setCheckDone,
-                ]}
-              >
-                {done && <Icon name="check" size={16} color={colors.textOnAccent} />}
-              </View>
+              {done && (
+                <View style={styles.setCheck}>
+                  <Icon name="check" size={12} color={colors.textOnAccent} />
+                </View>
+              )}
             </TouchableOpacity>
           );
         })}
         {!isCurrentDayLocked && (
           <TouchableOpacity
-            style={styles.setRow}
+            style={[styles.setTile, styles.addSetTile, tileSize]}
             accessibilityRole="button"
             accessibilityLabel="Add a set"
             accessibilityHint="Long press to add or remove sets"
             onPress={() => onQuickAddSet(exerciseIndex)}
             onLongPress={() => onAddMultipleSets(exerciseIndex)}
           >
-            <View style={styles.addSetIcon}>
-              <Icon name="plus" size={20} color={colors.accent} />
-            </View>
-            <Text style={styles.addSetText}>Add a set</Text>
+            <Icon name="plus" size={28} color={colors.accent} />
           </TouchableOpacity>
         )}
       </View>
