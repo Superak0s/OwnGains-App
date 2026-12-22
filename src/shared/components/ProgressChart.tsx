@@ -144,7 +144,7 @@ export default function ProgressChart({
             <ChartView
               model={model}
               settings={settings}
-              width={chartWidth ?? width - 40}
+              width={chartWidth ?? width - 50}
               height={height}
               suffix={suffix}
             />
@@ -197,7 +197,7 @@ export default function ProgressChart({
 
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
-    chartSection: { marginBottom: 25 },
+    chartSection: { marginBottom: 8 },
     chartTitle: {
       ...type.heading,
       color: colors.textPrimary,

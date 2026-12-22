@@ -341,8 +341,6 @@ const makeStyles = (colors: ThemeColors) =>
     container: {
       backgroundColor: colors.surface,
       borderRadius: 14,
-      padding: 12,
-      marginBottom: 15,
     },
     navRow: { flexDirection: "row", alignItems: "center", marginBottom: 10 },
     navBtn: {

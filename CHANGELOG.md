@@ -14,9 +14,9 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 
 ### Changed
 
-- New look on every screen: one set of text sizes, flatter lists, plain line icons in place of emoji, and fewer boxes, shadows and colored stripes. Layouts and your widgets stay where you put them.
+- New look on every screen: one set of text sizes, flatter lists, plain line icons in place of emoji, and fewer boxes, shadows and colored stripes. Layouts and your widgets stay where you put them. Charts and calendars fit their cards, and muscle names are capitalized everywhere.
 - The Light and Dark themes have new colors: chalk grey with a petrol accent, and a dark green-grey with a pale teal accent. Other themes and themes you made keep their colors.
-- Supplement reminders and alarms no longer have an emoji in their title.
+- Supplement reminders, alarms and the inactive workout notice no longer have an emoji in their title.
 - The ▲/▼ weight arrows move 5 kg (10 lbs) at a time on a machine with no step set, instead of 2.5 kg (5 lbs).
 
 ### Fixed

@@ -706,7 +706,7 @@ export default function ThemeEditorModal({
         {tab === "browse" && (
           <View>
             <Text style={[s.sectionHeader, { color: colors.textSecondary }]}>
-              FONT
+              Font
             </Text>
             <View style={s.chipRow}>
               {(Object.keys(FONTS) as FontId[]).map((id) => (
@@ -732,7 +732,7 @@ export default function ThemeEditorModal({
               ))}
             </View>
             <Text style={[s.sectionHeader, { color: colors.textSecondary }]}>
-              BUILT-IN
+              Built-in
             </Text>
             {builtInThemes.map((t) => (
               <ThemeCard
@@ -751,7 +751,7 @@ export default function ThemeEditorModal({
                     { color: colors.textSecondary, marginTop: 8 },
                   ]}
                 >
-                  CUSTOM
+                  Custom
                 </Text>
                 {customThemes.map((t) => (
                   <ThemeCard

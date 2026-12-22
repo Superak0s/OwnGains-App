@@ -15,10 +15,12 @@ const TabIcon = ({ icon, label, focused, badge = 0 }: TabIconProps) => {
   const { colors } = useTheme();
   return (
     <View style={styles.tabIconContainer}>
+      {/* Android draws a background colour changed after mount without its radius, so remount it. */}
       <View
+        key={String(focused)}
         style={[
           styles.iconWrapper,
-          focused && { backgroundColor: colors.accentLight },
+          { backgroundColor: focused ? colors.accentLight : "transparent" },
         ]}
       >
         <Icon name={icon} size={24} color={focused ? colors.accent : colors.textMuted} />

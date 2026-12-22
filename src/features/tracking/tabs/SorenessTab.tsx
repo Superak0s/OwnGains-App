@@ -18,7 +18,7 @@ import { LogInjuryModal } from "../components/LogInjuryModal";
 import { MuscleDashboard } from "../components/MuscleDashboard";
 import type { SorenessEntry } from "../services/types";
 import { dayLabel } from "../utils";
-import { getSeverityColor } from "@utils/severityColor";
+import { muscleDisplayName } from "@features/workout/utils";
 import { Button, Chip, Metric, Note, radius, space } from "@shared/components/ui";
 
 export type SorenessWidgetType =
@@ -137,8 +137,7 @@ export function SorenessLogWidget({
           label="Latest soreness"
           value={String(latest.intensity ?? 0)}
           unit="/ 10"
-          tone={getSeverityColor(Number(latest.intensity ?? 0), 3)}
-          meta={[latest.muscleGroup, dayLabel(latest.loggedAt)]
+          meta={[latest.muscleGroup && muscleDisplayName(latest.muscleGroup), dayLabel(latest.loggedAt)]
             .filter(Boolean)
             .join(", ")}
         />

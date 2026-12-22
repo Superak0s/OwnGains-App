@@ -3493,7 +3493,7 @@ export const makeStyles = (colors: ThemeColors) => {
       alignItems: "center",
       justifyContent: "center",
       borderRadius: radius.md,
-      backgroundColor: colors.surface,
+      backgroundColor: getDayOverviewTextColor(colors),
     },
     workoutNoteInput: {
       backgroundColor: colors.surface,

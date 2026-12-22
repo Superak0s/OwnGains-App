@@ -368,7 +368,7 @@ export function Chip({
 }
 
 interface MetricProps {
-  readonly label: string;
+  readonly label?: string;
   readonly value: string;
   readonly unit?: string;
   readonly range?: string;
@@ -397,10 +397,12 @@ export function Metric({
 
   return (
     <View style={ui.metric}>
-      <View style={ui.metricSide}>
-        <Text style={ui.metricLabel}>{label}</Text>
-        {side ? <View style={{ marginLeft: "auto" }}>{side}</View> : null}
-      </View>
+      {label || side ? (
+        <View style={ui.metricSide}>
+          {label ? <Text style={ui.metricLabel}>{label}</Text> : null}
+          {side ? <View style={{ marginLeft: "auto" }}>{side}</View> : null}
+        </View>
+      ) : null}
       <View style={ui.metricRow}>
         <Figure style={[ui.metricValue, tone ? { color: tone } : null]}>{value}</Figure>
         {unit ? <Text style={ui.metricUnit}>{unit}</Text> : null}

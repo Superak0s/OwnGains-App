@@ -620,7 +620,6 @@ export default function ExerciseAnalytics({
     return (
       <View>
         <Metric
-          label='Current 1RM'
           value={String(
             kgToDisplay(
               Number.parseFloat(fmt(insights.currentOneRepMax)),

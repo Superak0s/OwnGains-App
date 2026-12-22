@@ -41,6 +41,6 @@ export function MuscleTags({
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     container: { marginTop: 4, gap: 2 },
-    primary: { fontSize: 14, color: colors.textSecondary },
-    secondary: { fontSize: 14, color: colors.textMuted },
+    primary: { fontSize: 14, color: colors.textSecondary, textTransform: "capitalize" },
+    secondary: { fontSize: 14, color: colors.textMuted, textTransform: "capitalize" },
   });

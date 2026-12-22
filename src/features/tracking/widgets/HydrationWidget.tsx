@@ -79,7 +79,6 @@ export function renderHydrationWidget(
       return (
         <View style={{ gap: space.md }}>
           <Metric
-            label='Water today'
             value={String(totalToday)}
             unit={`of ${goal} ml`}
             tone={tone}

@@ -234,7 +234,7 @@ export const MuscleDashboard: React.FC<MuscleDashboardProps> = ({
             <Text
               style={[
                 styles.headerMeta,
-                { color: getSeverityColor(currentSoreness.intensity) },
+                { color: colors.textSecondary },
               ]}
             >
               Sore at {currentSoreness.intensity}/10 since{" "}

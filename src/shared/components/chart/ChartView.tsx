@@ -130,8 +130,9 @@ export default function ChartView({
 
     const { projected } = model;
     const endEdge = projected ? xLabelWidth / 2 : EDGE;
+    const startEdge = fontSize * 2;
     const spacing =
-      count > 1 ? ((plotWidth - EDGE - endEdge) / (count - 1)) * zoom : plotWidth / 2;
+      count > 1 ? ((plotWidth - startEdge - endEdge) / (count - 1)) * zoom : plotWidth / 2;
     const labelStyle = {
       color: ink(0.85),
       fontSize,
@@ -159,7 +160,7 @@ export default function ChartView({
         data2={model.trend?.map((value) => ({ value: value ?? undefined }))}
         data3={model.compare?.map((value) => ({ value: value ?? undefined }))}
         spacing={spacing}
-        initialSpacing={count > 1 ? EDGE : plotWidth / 2}
+        initialSpacing={count > 1 ? startEdge : plotWidth / 2}
         endSpacing={endEdge}
         curved
         color1={rawColor}

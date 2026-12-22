@@ -1136,10 +1136,10 @@ export default function TrackingScreen({
 
   if (embedWidget) {
     return (
-      <SafeAreaView>
+      <View>
         {renderWidgetContent(embedInstance(embedWidget))}
         {modals}
-      </SafeAreaView>
+      </View>
     );
   }
 

@@ -145,7 +145,6 @@ export function renderMacrosWidget(
       return (
         <View style={{ gap: space.md }}>
           <Metric
-            label='Eaten today'
             value={calories ? calories.total.toFixed(0) : "0"}
             unit={`of ${goals.calories} kcal`}
             tone={tone}

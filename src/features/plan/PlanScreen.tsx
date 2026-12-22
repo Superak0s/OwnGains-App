@@ -1886,7 +1886,7 @@ const makeStyles = (colors: ThemeColors) =>
       gap: space.md,
       paddingVertical: space.xs,
     },
-    freqLabel: { width: 88, fontSize: 14, color: colors.textSecondary },
+    freqLabel: { width: 88, fontSize: 14, color: colors.textSecondary, textTransform: "capitalize" },
     freqTrack: { flex: 1 },
     freqValue: {
       fontSize: 16,
