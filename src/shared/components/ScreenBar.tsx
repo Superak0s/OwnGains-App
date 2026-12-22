@@ -42,7 +42,7 @@ function WorkoutClock({ startedAt, lastSetAt, color }: WorkoutClockProps): React
         {clock(calculateSessionTime(startedAt))}
       </Figure>
       {!!lastSetAt && (
-        <Figure style={[styles.rest, { color }]} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+        <Figure style={[styles.rest, { color }]} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
           {`Rest ${clock(calculateRestTime(lastSetAt))}`}
         </Figure>
       )}
@@ -207,13 +207,13 @@ export function ScreenBar({ state, navigation, insets }: BottomTabBarProps): Rea
 
 const styles = StyleSheet.create({
   bar: { flexDirection: "row", borderTopWidth: StyleSheet.hairlineWidth },
-  name: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16 },
+  name: { flex: 1, minWidth: 96, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16 },
   nameText: { flexShrink: 1, fontSize: 20, fontWeight: "700" },
   unread: { fontSize: 14 },
-  workout: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 18 },
+  workout: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 18 },
   workoutText: { fontSize: 16, fontWeight: "600" },
   clock: { fontSize: 22 },
-  rest: { fontSize: 16, fontWeight: "600" },
+  rest: { flexShrink: 1, fontSize: 16, fontWeight: "600" },
   backdrop: { flex: 1 },
   list: { flexDirection: "row", flexWrap: "wrap", paddingVertical: 10 },
   row: { width: "50%", height: 56, flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 16 },

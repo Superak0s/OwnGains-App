@@ -45,6 +45,15 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 describe("the workout side", () => {
+  it("keeps room for the screen name when the times need the whole width", async () => {
+    await bar(PERSONAL, "Home", { ...running, lastSetEndTime: secondsAgo(75) });
+    expect(screen.getByLabelText(/change screen/)).toHaveStyle({ minWidth: 96 });
+    expect(screen.getByLabelText(/open workout/)).toHaveStyle({ flexShrink: 1 });
+    const rest = screen.getByText("Rest 1:15");
+    expect(rest).toHaveStyle({ flexShrink: 1 });
+    expect(rest.props.numberOfLines).toBe(1);
+  });
+
   it("shows the day number Home shows and opens the workout", async () => {
     const day = (dayNumber: number, split: string) => ({
       dayNumber,
