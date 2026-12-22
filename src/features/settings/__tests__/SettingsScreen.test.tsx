@@ -10,6 +10,7 @@ import { restoreDeviceBackup } from "@utils/deviceBackup"
 import * as DocumentPicker from "expo-document-picker"
 import { ApiError, ServerUnreachableError } from "@shared/services/apiError"
 import { scheduleTestAlarm } from "@shared/services/supplementReminders"
+import { loadFromStorage, STORAGE_KEYS } from "@shared/services/storage"
 import * as crashReporting from "@shared/services/crashReporting"
 import { friendsApi } from "@features/friends/services"
 import { canAuthenticate, forgetMe } from "@features/skins/services/marketplace"
@@ -403,6 +404,25 @@ describe("Consent switches", () => {
     expect(await screen.findByText("Couldn't Save Setting")).toBeTruthy()
     expect(screen.getByLabelText("Send crash reports").props.value).toBe(before)
     spy.mockRestore()
+  })
+})
+
+describe("Dark muscle outlines", () => {
+  const toggle = () => screen.getByLabelText("Use dark muscle outlines")
+
+  it("starts off and is saved for the account", async () => {
+    const { unmount } = await mount()
+    await press("Appearance")
+    expect(toggle().props.value).toBe(false)
+    await fireEvent(toggle(), "valueChange", true)
+    expect(toggle().props.value).toBe(true)
+    await waitFor(async () =>
+      expect(await loadFromStorage(STORAGE_KEYS.DARK_MUSCLE_OUTLINES, user.id)).toBe(true),
+    )
+    await unmount()
+    await mount()
+    await press("Appearance")
+    await waitFor(() => expect(toggle().props.value).toBe(true))
   })
 })
 

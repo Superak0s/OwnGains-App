@@ -145,6 +145,7 @@ export const STORAGE_KEYS = {
   UNDERTRAINED_DISPLAY_MODE: "undertrainedDisplayMode",
   UNDERTRAINED_CALCULATION_MODE: "undertrainedCalculationMode",
   PR_CELEBRATION: "prCelebration",
+  DARK_MUSCLE_OUTLINES: "darkMuscleOutlines",
   CHART_SETTINGS: "chartSettings",
   AUTO_PROGRESSION: "autoProgression",
   PROGRAM_DIRTY: "programDirty",

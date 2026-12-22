@@ -493,6 +493,7 @@ export default function SettingsScreen(): React.JSX.Element {
   const [showDisplayModeMenu, setShowDisplayModeMenu] = useState(false);
   const [prCelebration, setPrCelebration] = useState<boolean>(true);
   const [autoProgression, setAutoProgression] = useState<boolean>(true);
+  const [darkMuscleOutlines, setDarkMuscleOutlines] = useState(false);
 
   useEffect(() => {
     const userId = user?.id ?? null;
@@ -526,16 +527,21 @@ export default function SettingsScreen(): React.JSX.Element {
         STORAGE_KEYS.AUTO_PROGRESSION,
         userId,
       );
+      const darkOutlines = await loadFromStorage<boolean>(
+        STORAGE_KEYS.DARK_MUSCLE_OUTLINES,
+        userId,
+      );
       if (cancelled) return;
       setPrCelebration(pr !== false);
       setAutoProgression(progression !== false);
+      setDarkMuscleOutlines(darkOutlines === true);
     })();
     return () => {
       cancelled = true;
     };
   }, [user?.id]);
 
-  const saveWorkoutPref = (
+  const savePref = (
     key: string,
     setter: (on: boolean) => void,
     on: boolean,
@@ -2045,7 +2051,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
             value: prCelebration,
             label: "Celebrate personal records",
             onChange: (on) =>
-              saveWorkoutPref(STORAGE_KEYS.PR_CELEBRATION, setPrCelebration, on),
+              savePref(STORAGE_KEYS.PR_CELEBRATION, setPrCelebration, on),
           }}
         />
         <SettingsRow
@@ -2055,7 +2061,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
             value: autoProgression,
             label: "Suggest auto-progression between sets",
             onChange: (on) =>
-              saveWorkoutPref(STORAGE_KEYS.AUTO_PROGRESSION, setAutoProgression, on),
+              savePref(STORAGE_KEYS.AUTO_PROGRESSION, setAutoProgression, on),
           }}
         />
       </SettingsGroup>
@@ -2145,6 +2151,16 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         description="Colors, font and text size"
         onPress={() => setShowThemeEditor(true)}
         accessibilityLabel="Edit the app theme"
+      />
+      <SettingsRow
+        label="Dark muscle outlines"
+        description="Use dark lines instead of light ones on the 3D body"
+        toggle={{
+          value: darkMuscleOutlines,
+          label: "Use dark muscle outlines",
+          onChange: (on) =>
+            savePref(STORAGE_KEYS.DARK_MUSCLE_OUTLINES, setDarkMuscleOutlines, on),
+        }}
       />
       <SettingsRow
         label="Tab order"
@@ -2958,7 +2974,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
     appearance: {
       title: "Appearance",
       icon: "palette",
-      summary: "Theme, tab order and skins",
+      summary: "Theme, body outlines, tab order and skins",
       render: renderAppearancePage,
     },
     storage: {

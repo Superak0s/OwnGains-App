@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   PixelRatio,
@@ -12,7 +12,10 @@ import {
   GestureDetector,
   GestureHandlerRootView,
 } from "react-native-gesture-handler";
+import { useFocusEffect } from "@react-navigation/native";
+import { useAuth } from "@shared/context/AuthContext";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
+import { loadFromStorage, STORAGE_KEYS } from "@shared/services/storage";
 import type { RecoveryMuscleGroup } from "@shared/types";
 import { toRgbHex } from "@utils/color";
 import { Icon, type IconName } from "../Icon";
@@ -34,8 +37,8 @@ const RADIANS_PER_POINT = 0.011;
 /** How far the upper body and the legs sit from the middle at the start zoom, in points. */
 const HALF_BODY = 140;
 const START_VIEW: BodyView = { yaw: -0.35, pitch: 0, zoom: 1.7, x: 0, y: HALF_BODY };
-const OUTLINE_WIDTH = 1.6;
-const BORDER_WIDTH = 1.1;
+const OUTLINE_WIDTH = 2.4;
+const BORDER_WIDTH = 3.2;
 const EDGE_FADE = 22;
 const SELECT_FADE_MS = 180;
 
@@ -84,7 +87,7 @@ varying float vFibre;
 varying float vDepth;
 uniform vec3 uColors[GROUPS];
 uniform vec3 uLight;
-uniform vec3 uLine;
+uniform vec3 uLines[2];
 uniform float uPixels;
 uniform float uWidth;
 void main() {
@@ -103,10 +106,12 @@ void main() {
   float sheen = pow(max(0.0, dot(n, vec3(-0.25, 0.32, 0.914))), 18.0);
   float rim = pow(1.0 - n.z, 3.0) * smoothstep(-0.3, 0.7, n.y + 0.3 * n.x);
   color = mix(color, uLight, (0.2 * sheen + 0.22 * rim) * open);
-  float width = min(uWidth, 1.3 * uPixels);
+  float width = min(uWidth, 3.1 * uPixels);
   float line = 1.0 - smoothstep(width - 0.7, width + 0.7, vSurface.y * uPixels);
   float seam = 1.0 - smoothstep(width * 0.4 - 0.7, width * 0.4 + 0.7, vSurface.z * uPixels);
-  color = mix(color, uLine, max(line, 0.35 * seam) * smoothstep(0.1, 0.7, flesh));
+  // The second line color takes over on muscles too close in color to the first.
+  vec3 ink = mix(uLines[1], uLines[0], step(0.43, distance(vColor, uLines[0])));
+  color = mix(color, ink, max(line, 0.3 * seam) * smoothstep(0.1, 0.7, flesh));
   gl_FragColor = vec4(color, vDepth);
 }`;
 
@@ -284,14 +289,20 @@ function createRenderer(gl: ExpoWebGLRenderingContext) {
   const uPixels = uniform("uPixels");
   const uWidth = uniform("uWidth");
   const uLight = uniform("uLight");
-  const uBorderLine = uniform("uLine");
+  const uLines = uniform("uLines");
   const uStep = gl.getUniformLocation(outline, "uStep");
   const uFade = gl.getUniformLocation(outline, "uFade");
   const uLine = gl.getUniformLocation(outline, "uLine");
   gl.useProgram(program);
   gl.uniform3f(uniform("uCenter"), ...BODY_CENTER);
 
-  return (view: BodyView, groupColors: readonly Rgb[], line: Rgb, light: Rgb) => {
+  return (
+    view: BodyView,
+    groupColors: readonly Rgb[],
+    line: Rgb,
+    light: Rgb,
+    darkBorders: boolean,
+  ) => {
     const width = gl.drawingBufferWidth;
     const height = gl.drawingBufferHeight;
     const r = rotationOf(view);
@@ -314,7 +325,7 @@ function createRenderer(gl: ExpoWebGLRenderingContext) {
     gl.uniform1f(uPixels, (view.zoom * height) / VIEW_HEIGHT);
     gl.uniform1f(uWidth, (BORDER_WIDTH * PixelRatio.get()) / 2);
     gl.uniform3f(uLight, ...light);
-    gl.uniform3f(uBorderLine, ...line);
+    gl.uniform3fv(uLines, darkBorders ? [...line, ...light] : [...light, ...line]);
     for (const side of [1, -1]) {
       gl.uniform1f(uSide, side);
       gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_SHORT, 0);
@@ -350,6 +361,9 @@ interface BodyMap3DProps {
  */
 export function BodyMap3D({ selected, onPress }: BodyMap3DProps): React.JSX.Element {
   const { colors } = useTheme();
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const [darkBorders, setDarkBorders] = useState<boolean | null>(null);
   const reduceMotion = useRef(false);
   const view = useRef<BodyView>({ ...START_VIEW });
   const size = useRef({ width: 0, height: HEIGHT });
@@ -368,21 +382,23 @@ export function BodyMap3D({ selected, onPress }: BodyMap3DProps): React.JSX.Elem
     });
     return { groupColors, light, line };
   }, [colors, selected]);
-  const latest = useRef({ palette, selected, onPress });
+  const latest = useRef({ palette, darkBorders, selected, onPress });
   const shown = useRef(palette.groupColors);
   const fade = useRef({ from: palette.groupColors, start: 0 });
 
   const actions = useRef({
+    /** Draws at once, because waiting for the next frame halves the frame rate while turning. */
     draw() {
-      frame.current ??= requestAnimationFrame(() => {
-        frame.current = null;
-        const { groupColors, light, line } = latest.current.palette;
-        const { from, start } = fade.current;
-        const t = Math.min((Date.now() - start) / SELECT_FADE_MS, 1);
-        shown.current = groupColors.map((color, i) => mix(from[i], color, t));
-        render.current?.(view.current, shown.current, line, light);
-        if (t < 1) actions.current.draw();
-      });
+      if (frame.current !== null) cancelAnimationFrame(frame.current);
+      frame.current = null;
+      const { darkBorders: dark, palette: next } = latest.current;
+      if (dark === null) return;
+      const { groupColors, light, line } = next;
+      const { from, start } = fade.current;
+      const t = Math.min((Date.now() - start) / SELECT_FADE_MS, 1);
+      shown.current = groupColors.map((color, i) => mix(from[i], color, t));
+      render.current?.(view.current, shown.current, line, light, dark);
+      if (t < 1) frame.current = requestAnimationFrame(() => actions.current.draw());
     },
     move(next: Partial<BodyView>) {
       const v = Object.assign(view.current, next);
@@ -418,9 +434,21 @@ export function BodyMap3D({ selected, onPress }: BodyMap3DProps): React.JSX.Elem
     if (latest.current.palette !== palette) {
       fade.current = { from: shown.current, start: reduceMotion.current ? 0 : Date.now() };
     }
-    latest.current = { palette, selected, onPress };
+    latest.current = { palette, darkBorders, selected, onPress };
     actions.current.draw();
-  }, [palette, selected, onPress]);
+  }, [palette, darkBorders, selected, onPress]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      void loadFromStorage<boolean>(STORAGE_KEYS.DARK_MUSCLE_OUTLINES, userId).then((on) => {
+        if (active) setDarkBorders(on === true);
+      });
+      return () => {
+        active = false;
+      };
+    }, [userId]),
+  );
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled()
@@ -467,8 +495,8 @@ export function BodyMap3D({ selected, onPress }: BodyMap3DProps): React.JSX.Elem
       .onUpdate((e) => {
         // Lifting one finger moves the focal point to the other one.
         if (e.numberOfPointers < 2) return;
-        const { x, y } = view.current;
-        actions.current.move({ x: x + e.focalX - last.x, y: y + e.focalY - last.y });
+        view.current.x += e.focalX - last.x;
+        view.current.y += e.focalY - last.y;
         actions.current.zoomTo(
           (view.current.zoom * e.scale) / last.scale,
           e.focalX,
