@@ -21,11 +21,14 @@ import {
   type BodyView,
 } from "./bodyMesh";
 
-const HEIGHT = 420;
+const HEIGHT = 480;
 const MAX_ZOOM = 5;
 const MAX_PITCH = 0.9;
 const RADIANS_PER_POINT = 0.011;
-const START_VIEW: BodyView = { yaw: -0.35, pitch: 0, zoom: 1, x: 0, y: 0 };
+/** How far the upper body and the legs sit from the middle at the start zoom, in points. */
+const HALF_BODY = 140;
+const START_VIEW: BodyView = { yaw: -0.35, pitch: 0, zoom: 1.7, x: 0, y: HALF_BODY };
+const OUTLINE_WIDTH = 1.6;
 
 const VERTEX_SHADER = `
 attribute vec3 aPosition;
@@ -39,23 +42,54 @@ uniform float uSide;
 uniform vec3 uColors[GROUPS];
 varying vec3 vNormal;
 varying vec3 vColor;
+varying float vId;
 void main() {
   vec3 side = vec3(uSide, 1.0, 1.0);
   vec3 p = uRotation * (aPosition * side - uCenter);
   gl_Position = vec4(p.xy * uScale + uOffset, -p.z * 0.0008, 1.0);
   vNormal = uRotation * (aNormal * side);
   vColor = uColors[int(aData.y + 0.5)] * mix(0.42, 1.0, aData.x);
+  vId = (aData.y + 1.0) / 255.0;
 }`;
 
 const FRAGMENT_SHADER = `
 precision mediump float;
 varying vec3 vNormal;
 varying vec3 vColor;
+varying float vId;
 void main() {
   vec3 n = normalize(vNormal);
   if (n.z < 0.0) n = -n;
   float light = 0.6 + 0.62 * max(0.0, dot(n, normalize(vec3(-0.35, 0.55, 0.75))));
-  gl_FragColor = vec4(min(vColor * light, 1.0), 1.0);
+  gl_FragColor = vec4(min(vColor * light, 1.0), vId);
+}`;
+
+const OUTLINE_VERTEX_SHADER = `
+attribute vec2 aCorner;
+varying vec2 vUv;
+void main() {
+  vUv = aCorner * 0.5 + 0.5;
+  gl_Position = vec4(aCorner, 0.0, 1.0);
+}`;
+
+// The body texture holds the muscle's id in alpha, so an outline is where nearby ids differ.
+const OUTLINE_FRAGMENT_SHADER = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uBody;
+uniform vec2 uStep;
+uniform vec3 uLine;
+void main() {
+  vec4 body = texture2D(uBody, vUv);
+  float different = 0.0;
+  for (int i = 0; i < 12; i++) {
+    float angle = float(i) * 0.5236;
+    float id = texture2D(uBody, vUv + vec2(cos(angle), sin(angle)) * uStep).a;
+    different += step(0.002, abs(id - body.a));
+  }
+  float line = min(different / 4.0, 1.0);
+  float inside = step(0.002, body.a);
+  gl_FragColor = vec4(mix(body.rgb * inside, uLine, line), max(inside, line));
 }`;
 
 type Rgb = readonly [number, number, number];
@@ -78,8 +112,10 @@ function paletteOf(colors: ThemeColors) {
   const flesh = error[1] > 0.45 ? mix(error, [error[0], 0, 0], 0.5) : error;
   const grey = rgb(colors.textMuted);
   const contrast = Math.hypot(...accent.map((c, i) => c - flesh[i]));
+  const [text, background] = [rgb(colors.textPrimary), rgb(colors.background)];
   return {
     accent,
+    line: text[1] < background[1] ? text : background,
     skin: mix(grey, rgb(colors.surface), 0.45),
     // Selected muscles must stand out, so themes with a red accent get grey muscles.
     muscle: contrast < 0.45 ? grey : mix(flesh, grey, 0.38),
@@ -89,12 +125,11 @@ function paletteOf(colors: ThemeColors) {
 const clamp = (value: number, limit: number) =>
   Math.max(-limit, Math.min(limit, value));
 
-function createRenderer(gl: ExpoWebGLRenderingContext) {
-  const mesh = getBodyMesh();
+function createProgram(gl: ExpoWebGLRenderingContext, vertex: string, fragment: string) {
   const program = gl.createProgram();
   for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX_SHADER.replace("GROUPS", String(mesh.groups.length))],
-    [gl.FRAGMENT_SHADER, FRAGMENT_SHADER],
+    [gl.VERTEX_SHADER, vertex],
+    [gl.FRAGMENT_SHADER, fragment],
   ] as const) {
     const shader = gl.createShader(type);
     if (!shader) return null;
@@ -103,23 +138,77 @@ function createRenderer(gl: ExpoWebGLRenderingContext) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
+  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
+}
 
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+function createRenderer(gl: ExpoWebGLRenderingContext) {
+  const mesh = getBodyMesh();
+  const program = createProgram(
+    gl,
+    VERTEX_SHADER.replace("GROUPS", String(mesh.groups.length)),
+    FRAGMENT_SHADER,
+  );
+  const outline = createProgram(gl, OUTLINE_VERTEX_SHADER, OUTLINE_FRAGMENT_SHADER);
+  if (!program || !outline) return null;
+
+  const bodyBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bodyBuffer);
   gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
-  for (const [name, size, offset] of [
-    ["aPosition", 3, 0],
-    ["aNormal", 3, 3],
-    ["aData", 2, 6],
-  ] as const) {
-    const location = gl.getAttribLocation(program, name);
-    gl.enableVertexAttribArray(location);
-    gl.vertexAttribPointer(location, size, gl.FLOAT, false, VERTEX_FLOATS * 4, offset * 4);
+  const cornerBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+
+  const attribute = (
+    owner: WebGLProgram,
+    name: string,
+    size: number,
+    stride: number,
+    offset: number,
+  ) => {
+    const location = gl.getAttribLocation(owner, name);
+    return () => {
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride * 4, offset * 4);
+    };
+  };
+  const bodyAttributes = [
+    attribute(program, "aPosition", 3, VERTEX_FLOATS, 0),
+    attribute(program, "aNormal", 3, VERTEX_FLOATS, 3),
+    attribute(program, "aData", 2, VERTEX_FLOATS, 6),
+  ];
+  const cornerAttribute = attribute(outline, "aCorner", 2, 2, 0);
+
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  for (const [name, value] of [
+    [gl.TEXTURE_MIN_FILTER, gl.NEAREST],
+    [gl.TEXTURE_MAG_FILTER, gl.NEAREST],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+  ]) {
+    gl.texParameteri(gl.TEXTURE_2D, name, value);
   }
-  gl.enable(gl.DEPTH_TEST);
+  const depth = gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
+  const framebuffer = gl.createFramebuffer();
+  let allocated = "";
+  const allocate = (width: number, height: number) => {
+    if (allocated === `${width}x${height}`) return;
+    allocated = `${width}x${height}`;
+    gl.texImage2D(
+      gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null,
+    );
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, width, height);
+    gl.framebufferTexture2D(
+      gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0,
+    );
+    gl.framebufferRenderbuffer(
+      gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth,
+    );
+  };
+
   gl.clearColor(0, 0, 0, 0);
 
   const uniform = (name: string) => gl.getUniformLocation(program, name);
@@ -128,15 +217,24 @@ function createRenderer(gl: ExpoWebGLRenderingContext) {
   const uOffset = uniform("uOffset");
   const uSide = uniform("uSide");
   const uColors = uniform("uColors");
+  const uStep = gl.getUniformLocation(outline, "uStep");
+  const uLine = gl.getUniformLocation(outline, "uLine");
+  gl.useProgram(program);
   gl.uniform3f(uniform("uCenter"), ...BODY_CENTER);
 
-  return (view: BodyView, groupColors: readonly Rgb[]) => {
+  return (view: BodyView, groupColors: readonly Rgb[], line: Rgb) => {
     const width = gl.drawingBufferWidth;
     const height = gl.drawingBufferHeight;
     const r = rotationOf(view);
     const scale = (2 * view.zoom) / VIEW_HEIGHT;
     const pixels = PixelRatio.get() * 2;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+    allocate(width, height);
     gl.viewport(0, 0, width, height);
+    gl.enable(gl.DEPTH_TEST);
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bodyBuffer);
+    bodyAttributes.forEach((bind) => bind());
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix3fv(uRotation, false, [
       r[0], r[3], r[6], r[1], r[4], r[7], r[2], r[5], r[8],
@@ -148,6 +246,17 @@ function createRenderer(gl: ExpoWebGLRenderingContext) {
       gl.uniform1f(uSide, side);
       gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_SHORT, 0);
     }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.disable(gl.DEPTH_TEST);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(outline);
+    gl.bindBuffer(gl.ARRAY_BUFFER, cornerBuffer);
+    cornerAttribute();
+    const reach = (OUTLINE_WIDTH * PixelRatio.get()) / 2;
+    gl.uniform2f(uStep, reach / width, reach / height);
+    gl.uniform3f(uLine, ...line);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.endFrameEXP();
   };
 }
@@ -170,24 +279,26 @@ export function BodyMap3D({ selected, onPress }: BodyMap3DProps): React.JSX.Elem
   const render = useRef<ReturnType<typeof createRenderer>>(null);
   const frame = useRef<number | null>(null);
 
-  const groupColors = useMemo(() => {
-    const { accent, muscle, skin } = paletteOf(colors);
+  const palette = useMemo(() => {
+    const { accent, line, muscle, skin } = paletteOf(colors);
     // "back_lower" and "lower_back" are both the lower back, and older entries hold either.
     const isSelected = (group: string) =>
       selected.includes(group) ||
       (group === "lower_back" && selected.includes("back_lower"));
-    return getBodyMesh().groups.map((group) => {
+    const groupColors = getBodyMesh().groups.map((group) => {
       if (!group) return skin;
       return isSelected(group) ? accent : muscle;
     });
+    return { groupColors, line };
   }, [colors, selected]);
-  const latest = useRef({ groupColors, selected, onPress });
+  const latest = useRef({ palette, selected, onPress });
 
   const actions = useRef({
     draw() {
       frame.current ??= requestAnimationFrame(() => {
         frame.current = null;
-        render.current?.(view.current, latest.current.groupColors);
+        const { groupColors, line } = latest.current.palette;
+        render.current?.(view.current, groupColors, line);
       });
     },
     move(next: Partial<BodyView>) {
@@ -221,9 +332,9 @@ export function BodyMap3D({ selected, onPress }: BodyMap3DProps): React.JSX.Elem
   });
 
   useEffect(() => {
-    latest.current = { groupColors, selected, onPress };
+    latest.current = { palette, selected, onPress };
     actions.current.draw();
-  }, [groupColors, selected, onPress]);
+  }, [palette, selected, onPress]);
 
   useEffect(
     () => () => {
@@ -284,9 +395,15 @@ export function BodyMap3D({ selected, onPress }: BodyMap3DProps): React.JSX.Elem
     return Gesture.Simultaneous(turn, zoom, tap);
   }, []);
 
+  const showOtherHalf = () => {
+    const { y } = view.current;
+    actions.current.move({ zoom: START_VIEW.zoom, x: 0, y: y > 0 ? -HALF_BODY : HALF_BODY });
+  };
+
   const controls: readonly [IconName, string, () => void][] = [
     ["plus", "Zoom in", () => actions.current.zoomTo(view.current.zoom * 1.5)],
     ["minus", "Zoom out", () => actions.current.zoomTo(view.current.zoom / 1.5)],
+    ["swapVertical", "Switch between upper body and legs", showOtherHalf],
     [
       "sync",
       "Turn body around",

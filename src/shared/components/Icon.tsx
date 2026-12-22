@@ -24,6 +24,7 @@ const PATHS = {
   chevronDown: "M5 9l7 7 7-7",
   arrowUp: "M12 20V5M6 11l6-6 6 6",
   arrowDown: "M12 4v15M6 13l6 6 6-6",
+  swapVertical: "M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4",
   drag: "M5 9h14M5 15h14",
   edit: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3",
   trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5",
