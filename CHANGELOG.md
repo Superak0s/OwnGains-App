@@ -82,6 +82,8 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 
 ### Internal
 
+- A project `.npmrc` clears `allow-scripts`, so `npx expo install` no longer fails with `EALLOWSCRIPTS` when `~/.npmrc` sets it.
+- Updated the Expo SDK 58 packages (`expo` 58.1, React Native 0.88.2) to the versions Expo expects.
 - Added `expo-gl` for the reusable `BodyMap3D` component. The third-party notices now credit BodyParts3D, the source of its model.
 - `scripts/build-body-mesh.py` rebuilds the `BodyMap3D` mesh from the BodyParts3D download, with smooth muscle borders and no gaps between muscles.
 - Shared `Icon`, `Figure`, `radius` and `type` in `src/shared/components` replace per-screen emoji, sizes and corner radii.
