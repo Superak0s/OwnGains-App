@@ -19,7 +19,7 @@ const SECTIONS: ReadonlyArray<LegalSection> = [
   {
     title: "Data we store",
     body:
-      "When you first open OwnGains you choose offline or online mode. In offline mode your workouts, plans, supplements, tracking data, and settings are stored only on your device using local SQLite storage. Nothing about you leaves the device except the crash reports and usage metrics you opt into, and the scanner metrics described under QR code scanner. The app also checks the official server for bug-fix updates, GitHub builds also check GitHub for new releases, and a tip you choose to send goes through Google Play or Ko-fi, all described below. When you choose a server, the app can also look for OwnGains servers on your local Wi-Fi network. That scan does not leave the local network.",
+      "When you first open OwnGains you choose offline or online mode. In offline mode your workouts, plans, supplements, tracking data, and settings are stored only on your device using local SQLite storage. Nothing about you leaves the device except the crash reports and usage metrics you opt into, and the scanner metrics described under QR code scanner. The app also checks the official server for bug-fix updates, GitHub builds also check GitHub for new releases, exercise pictures load from GitHub if you enter a repository, and a tip you choose to send goes through Google Play or Ko-fi, all described below. When you choose a server, the app can also look for OwnGains servers on your local Wi-Fi network. That scan does not leave the local network.",
   },
   {
     title: "Online mode and the official server",
@@ -174,7 +174,7 @@ export default function PrivacyPolicyScreen({
   return (
     <LegalScreen
       title='Privacy Policy'
-      updated='6 November 2026'
+      updated='23 December 2026'
       sections={SECTIONS}
       onBack={() => navigation.goBack()}
     />
