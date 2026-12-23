@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { View, StyleSheet, TouchableOpacity } from "react-native";
 import { Text } from "@shared/components/Text";
+import { ExercisePictureRow } from "./ExercisePicture";
 import { useTheme } from "../context/ThemeContext";
 import type { ThemeColors } from "../context/ThemeContext";
 
@@ -15,6 +16,8 @@ interface SuggestionsBoxProps {
   readonly title?: string;
   /** "highlight" is the amber "did you mean" treatment used for typo suggestions. */
   readonly variant?: "default" | "highlight";
+  /** The labels are exercise names, so their pictures show beside them. */
+  readonly exercises?: boolean;
 }
 
 export function SuggestionsBox({
@@ -22,6 +25,7 @@ export function SuggestionsBox({
   onSelect,
   title,
   variant = "default",
+  exercises = false,
 }: SuggestionsBoxProps): React.JSX.Element | null {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors, variant), [colors, variant]);
@@ -29,20 +33,29 @@ export function SuggestionsBox({
   return (
     <View style={styles.box}>
       {title ? <Text style={styles.title}>{title}</Text> : null}
-      {items.map((item) => (
-        <TouchableOpacity
-          key={item.label}
-          style={styles.item}
-          onPress={() => onSelect(item.label)}
-          accessibilityRole="button"
-          accessibilityLabel={
-            item.meta ? `${item.label}, ${item.meta}` : item.label
-          }
-        >
-          <Text style={styles.itemText}>{item.label}</Text>
-          {item.meta ? <Text style={styles.itemMeta}>{item.meta}</Text> : null}
-        </TouchableOpacity>
-      ))}
+      {items.map((item) => {
+        const row = (
+          <TouchableOpacity
+            key={item.label}
+            style={styles.item}
+            onPress={() => onSelect(item.label)}
+            accessibilityRole="button"
+            accessibilityLabel={
+              item.meta ? `${item.label}, ${item.meta}` : item.label
+            }
+          >
+            <Text style={styles.itemText}>{item.label}</Text>
+            {item.meta ? <Text style={styles.itemMeta}>{item.meta}</Text> : null}
+          </TouchableOpacity>
+        );
+        return exercises ? (
+          <ExercisePictureRow key={item.label} name={item.label}>
+            {row}
+          </ExercisePictureRow>
+        ) : (
+          row
+        );
+      })}
     </View>
   );
 }

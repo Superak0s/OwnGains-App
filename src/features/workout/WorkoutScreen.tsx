@@ -15,6 +15,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Figure, Text, TextInput } from "@shared/components/Text";
+import { ExercisePictureRow } from "@shared/components/ExercisePicture";
 import { Icon } from "@shared/components/Icon";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -3077,16 +3078,17 @@ Note: ${existing.note}`;
               <View style={styles.suggestionsContainer}>
                 <Text style={styles.suggestionsTitle}>Did you mean:</Text>
                 {newExerciseSuggestions.map((s) => (
-                  <TouchableOpacity
-                    key={s.id}
-                    style={styles.suggestionButton}
-                    accessibilityRole='button'
-                    accessibilityLabel={`Use ${s.label}`}
-                    onPress={() => handleDbSuggestionPress(s)}
-                  >
-                    <Text style={styles.suggestionText}>{s.label}</Text>
-                    <Text style={styles.suggestionMatch}>{s.meta}</Text>
-                  </TouchableOpacity>
+                  <ExercisePictureRow key={s.id} name={s.label}>
+                    <TouchableOpacity
+                      style={styles.suggestionButton}
+                      accessibilityRole='button'
+                      accessibilityLabel={`Use ${s.label}`}
+                      onPress={() => handleDbSuggestionPress(s)}
+                    >
+                      <Text style={styles.suggestionText}>{s.label}</Text>
+                      <Text style={styles.suggestionMatch}>{s.meta}</Text>
+                    </TouchableOpacity>
+                  </ExercisePictureRow>
                 ))}
               </View>
             )

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View, TouchableOpacity } from "react-native";
 import { Text } from "@shared/components/Text";
+import { ExercisePictureRow } from "@shared/components/ExercisePicture";
 import type { makeStyles } from "../WorkoutScreen";
 
 const PAGE_SIZE = 3;
@@ -32,20 +33,21 @@ export function SuggestionList({
     <View style={styles.suggestionsContainer}>
       <Text style={styles.suggestionsTitle}>{title}</Text>
       {items.slice(0, visible).map((s) => (
-        <TouchableOpacity
-          key={s.name}
-          style={styles.suggestionButton}
-          accessibilityRole='button'
-          accessibilityLabel={`Use ${s.name}`}
-          onPress={() => onPick(s.name)}
-        >
-          <Text style={styles.suggestionText}>{s.name}</Text>
-          {s.meta ? (
-            <Text style={styles.suggestionMeta} numberOfLines={1}>
-              {s.meta}
-            </Text>
-          ) : null}
-        </TouchableOpacity>
+        <ExercisePictureRow key={s.name} name={s.name}>
+          <TouchableOpacity
+            style={styles.suggestionButton}
+            accessibilityRole='button'
+            accessibilityLabel={`Use ${s.name}`}
+            onPress={() => onPick(s.name)}
+          >
+            <Text style={styles.suggestionText}>{s.name}</Text>
+            {s.meta ? (
+              <Text style={styles.suggestionMeta} numberOfLines={1}>
+                {s.meta}
+              </Text>
+            ) : null}
+          </TouchableOpacity>
+        </ExercisePictureRow>
       ))}
       {remaining > 0 && (
         <TouchableOpacity

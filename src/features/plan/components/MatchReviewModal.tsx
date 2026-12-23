@@ -90,6 +90,7 @@ export default function MatchReviewModal({
         />
         {items.length > 0 && (
           <SuggestionsBox
+            exercises
             items={items}
             onSelect={(label) =>
               resolve(items.find((i) => i.label === label)?.id ?? null)

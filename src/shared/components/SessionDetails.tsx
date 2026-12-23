@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
+import { ExercisePicture } from "./ExercisePicture";
 import { Button } from "@shared/components/ui";
 import { TrainerLoggedBadge } from "@shared/components/TrainerLoggedBadge";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
@@ -198,6 +199,7 @@ function ExerciseCard({
   return (
     <View style={styles.exerciseCard}>
       <View style={styles.exerciseHeader}>
+        <ExercisePicture name={exercise.exerciseName} />
         <Text style={styles.exerciseName}>{exercise.exerciseName}</Text>
         <Text style={styles.exerciseSetsCount}>{`${exercise.sets.length} sets`}</Text>
       </View>
@@ -297,6 +299,7 @@ const makeStyles = (colors: ThemeColors) =>
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
+      gap: 12,
       paddingBottom: 8,
     },
     exerciseName: {

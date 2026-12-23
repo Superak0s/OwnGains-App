@@ -295,7 +295,7 @@ export const ExerciseCard = React.memo(function ExerciseCard({
 
       <View style={styles.exerciseHeader}>
         <View style={styles.exerciseTitle}>
-          <ExercisePicture name={exercise.name} enlargeable />
+          <ExercisePicture name={exercise.name} />
           <Text
             numberOfLines={2}
             style={[styles.exerciseName, allDone && styles.exerciseNameComplete]}

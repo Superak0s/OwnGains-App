@@ -1,6 +1,7 @@
 import React from "react";
 import { View, TouchableOpacity } from "react-native";
 import { Figure, Text } from "@shared/components/Text";
+import { ExercisePictureRow } from "@shared/components/ExercisePicture";
 import { Icon } from "@shared/components/Icon";
 import { MuscleTags } from "@shared/components/MuscleTags";
 import type { Styles } from "../PlanScreen";
@@ -121,13 +122,15 @@ export function ProgramDayCard({
                   stacked && styles.programExerciseMainStacked,
                 ]}
               >
-                <Text style={styles.programExerciseName}>
-                  {exercise.name ?? `Exercise ${exIdx + 1}`}
-                </Text>
-                <MuscleTags
-                  primaryMuscles={exercise.primaryMuscles}
-                  secondaryMuscles={exercise.secondaryMuscles}
-                />
+                <ExercisePictureRow name={exercise.name ?? ""}>
+                  <Text style={styles.programExerciseName}>
+                    {exercise.name ?? `Exercise ${exIdx + 1}`}
+                  </Text>
+                  <MuscleTags
+                    primaryMuscles={exercise.primaryMuscles}
+                    secondaryMuscles={exercise.secondaryMuscles}
+                  />
+                </ExercisePictureRow>
               </View>
               <View style={styles.programCells}>
                 {splits.map((split) => (

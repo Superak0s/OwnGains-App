@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Icon } from "@shared/components/Icon";
 import { Figure, Text, TextInput } from "@shared/components/Text";
+import { ExercisePicture, ExercisePictureRow } from "@shared/components/ExercisePicture";
 import { Chip, radius } from "@shared/components/ui";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { workoutApi } from "@features/workout/services/index";
@@ -439,23 +440,25 @@ function ExerciseListView({
       }
       ListEmptyComponent={empty}
       renderItem={({ item: { group, inDb, hasMuscles } }) => (
-        <TouchableOpacity
-          style={styles.sessionRow}
-          onPress={() => openEditExercise(group)}
-          accessibilityRole="button"
-          accessibilityLabel={`Edit ${group.exerciseName}${inDb ? ", in the exercise database" : ""}`}
-        >
-          <View style={{ flex: 1 }}>
-            <Text style={styles.sessionTitle}>{group.exerciseName}</Text>
-            <Text style={styles.sessionSubtitle}>
-              {hasMuscles
-                ? muscleLabel(group.primaryMuscles, group.secondaryMuscles)
-                : "No muscle group set"}
-            </Text>
-          </View>
-          {inDb && <Icon name="check" color={colors.success} />}
-          <Icon name="chevronRight" color={colors.textMuted} />
-        </TouchableOpacity>
+        <ExercisePictureRow name={group.exerciseName}>
+          <TouchableOpacity
+            style={styles.sessionRow}
+            onPress={() => openEditExercise(group)}
+            accessibilityRole="button"
+            accessibilityLabel={`Edit ${group.exerciseName}${inDb ? ", in the exercise database" : ""}`}
+          >
+            <View style={{ flex: 1 }}>
+              <Text style={styles.sessionTitle}>{group.exerciseName}</Text>
+              <Text style={styles.sessionSubtitle}>
+                {hasMuscles
+                  ? muscleLabel(group.primaryMuscles, group.secondaryMuscles)
+                  : "No muscle group set"}
+              </Text>
+            </View>
+            {inDb && <Icon name="check" color={colors.success} />}
+            <Icon name="chevronRight" color={colors.textMuted} />
+          </TouchableOpacity>
+        </ExercisePictureRow>
       )}
     />
   );
@@ -493,6 +496,7 @@ function SessionDetailView({
     body = groupedExercises.map((group) => (
       <View key={group.exerciseName} style={styles.exerciseCard}>
         <View style={styles.exerciseHeaderRow}>
+          <ExercisePicture name={group.exerciseName} />
           <View style={{ flex: 1 }}>
             <Text style={styles.exerciseName}>{group.exerciseName}</Text>
             <Text style={styles.exerciseMuscleGroup}>
@@ -1263,6 +1267,7 @@ export default function EditWorkoutHistoryModal({
         />
         {nameSuggestions.length > 0 && (
           <SuggestionsBox
+            exercises
             title="Did you mean:"
             variant="highlight"
             items={nameSuggestions.map((s) => ({
@@ -1279,6 +1284,7 @@ export default function EditWorkoutHistoryModal({
         />
         {browseMuscle && (
           <SuggestionsBox
+            exercises
             title={`${muscleDisplayName(browseMuscle)} exercises:`}
             variant="highlight"
             items={muscleBrowseResults
@@ -1485,6 +1491,7 @@ const makeStyles = (colors: ThemeColors) =>
     exerciseHeaderRow: {
       flexDirection: "row",
       alignItems: "center",
+      gap: 12,
       marginBottom: 4,
     },
     exerciseName: {

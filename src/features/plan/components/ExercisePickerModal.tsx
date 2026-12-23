@@ -3,7 +3,7 @@ import { TouchableOpacity, StyleSheet, View } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
 import { Button, radius, space } from "@shared/components/ui";
 import ModalSheet from "@shared/components/ModalSheet";
-import { ExercisePicture } from "@shared/components/ExercisePicture";
+import { ExercisePictureRow } from "@shared/components/ExercisePicture";
 import { useTheme, type ThemeColors } from "@shared/context/ThemeContext";
 import {
   filterExercises,
@@ -129,31 +129,31 @@ export function ExercisePickerModal({
         shown.map((exercise) => {
           const isDuplicate = alreadyAdded.has(exercise.name.toLowerCase());
           return (
-          <TouchableOpacity
-            key={exercise.id}
-            style={styles.result}
-            accessibilityRole='button'
-            accessibilityLabel={`${exercise.name}${isDuplicate ? ", already in this day" : ""}`}
-            accessibilityState={{ disabled: isDuplicate }}
-            disabled={isDuplicate}
-            onPress={() => handleSelect(exercise)}
-          >
-            <ExercisePicture name={exercise.name} />
-            <View style={styles.resultText}>
-              <Text style={styles.resultName}>{exercise.name}</Text>
-              {isDuplicate && (
-                <Text style={styles.duplicate}>Already in this day</Text>
-              )}
-              <Text style={styles.resultMeta}>
-                {[
-                  muscleLabel(exercise.primaryMuscles, exercise.secondaryMuscles),
-                  exercise.equipment,
-                ]
-                  .filter(Boolean)
-                  .join(", ")}
-              </Text>
-            </View>
-          </TouchableOpacity>
+          <ExercisePictureRow key={exercise.id} name={exercise.name}>
+            <TouchableOpacity
+              style={styles.result}
+              accessibilityRole='button'
+              accessibilityLabel={`${exercise.name}${isDuplicate ? ", already in this day" : ""}`}
+              accessibilityState={{ disabled: isDuplicate }}
+              disabled={isDuplicate}
+              onPress={() => handleSelect(exercise)}
+            >
+              <View style={styles.resultText}>
+                <Text style={styles.resultName}>{exercise.name}</Text>
+                {isDuplicate && (
+                  <Text style={styles.duplicate}>Already in this day</Text>
+                )}
+                <Text style={styles.resultMeta}>
+                  {[
+                    muscleLabel(exercise.primaryMuscles, exercise.secondaryMuscles),
+                    exercise.equipment,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          </ExercisePictureRow>
           );
         })
       )}

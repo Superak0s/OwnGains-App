@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { View, TouchableOpacity } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
+import { ExercisePicture } from "@shared/components/ExercisePicture";
 import { Icon } from "@shared/components/Icon";
 import { Button } from "@shared/components/ui";
 import type { ThemeColors } from "@shared/context/ThemeContext";
@@ -162,6 +163,7 @@ export function SplitDayRow({
               key={`${exercise.exerciseId}-${exercise.name}`}
               style={styles.editExerciseRow}
             >
+              <ExercisePicture name={exercise.name} />
               <Text style={styles.editExerciseName}>{exercise.name}</Text>
               <TextInput
                 style={[

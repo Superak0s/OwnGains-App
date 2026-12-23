@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Figure, Text } from "@shared/components/Text";
+import { ExercisePictureRow } from "@shared/components/ExercisePicture";
 import { FillBar } from "@shared/components/FillBar";
 import ModalSheet from "@shared/components/ModalSheet";
 import {
@@ -240,16 +241,17 @@ export default function TrainingSummaryTab({
           <View style={styles.card}>
             <SectionLabel>By exercise</SectionLabel>
             {shownExercises.map((row, i) => (
-              <Row
-                key={row.exerciseName}
-                title={row.exerciseName}
-                meta={formatMuscleLabel(
-                  row.primaryMuscles,
-                  row.secondaryMuscles,
-                )}
-                last={i === shownExercises.length - 1}
-                right={<Value text={`${row.sets} sets`} />}
-              />
+              <ExercisePictureRow key={row.exerciseName} name={row.exerciseName}>
+                <Row
+                  title={row.exerciseName}
+                  meta={formatMuscleLabel(
+                    row.primaryMuscles,
+                    row.secondaryMuscles,
+                  )}
+                  last={i === shownExercises.length - 1}
+                  right={<Value text={`${row.sets} sets`} />}
+                />
+              </ExercisePictureRow>
             ))}
             {trainingSummary.exercises.length > 15 && (
               <Note>+{trainingSummary.exercises.length - 15} more</Note>

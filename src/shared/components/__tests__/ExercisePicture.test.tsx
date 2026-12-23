@@ -1,6 +1,7 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { ExercisePicture } from "../ExercisePicture";
+import { SuggestionsBox } from "../SuggestionsBox";
 
 let mockPictures: { uri: string }[] = [];
 
@@ -43,7 +44,7 @@ describe("ExercisePicture", () => {
   });
 
   it("opens every picture in order on a tap", async () => {
-    await render(<ExercisePicture name="Barbell Curl" enlargeable />);
+    await render(<ExercisePicture name="Barbell Curl" />);
     expect(screen.queryByTestId("second")).toBeNull();
 
     await act(async () =>
@@ -58,7 +59,7 @@ describe("ExercisePicture", () => {
 
   it("gives each picture a page to swipe through", async () => {
     mockPictures = [{ uri: "first" }, { uri: "second" }, { uri: "third" }];
-    await render(<ExercisePicture name="Barbell Curl" enlargeable />);
+    await render(<ExercisePicture name="Barbell Curl" />);
     await act(async () => fireEvent.press(screen.getByRole("button")));
     await act(async () =>
       fireEvent(screen.getByLabelText("Picture 1 of 3"), "layout", {
@@ -76,8 +77,12 @@ describe("ExercisePicture", () => {
     expect(screen.queryByText("1 of 1")).toBeNull();
   });
 
-  it("is only decoration in a list", async () => {
-    await render(<ExercisePicture name="Barbell Curl" />);
-    expect(screen.queryByRole("button")).toBeNull();
+  it("shows beside suggestions only when they are exercises", async () => {
+    const items = [{ label: "Barbell Curl" }];
+    const { rerender } = await render(<SuggestionsBox items={items} onSelect={jest.fn()} />);
+    expect(screen.queryByTestId("first")).toBeNull();
+
+    await rerender(<SuggestionsBox items={items} onSelect={jest.fn()} exercises />);
+    expect(screen.getByLabelText("Show pictures of Barbell Curl")).toBeTruthy();
   });
 });

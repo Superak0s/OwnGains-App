@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { useTheme } from "@shared/context/ThemeContext";
@@ -64,29 +64,21 @@ function Gallery({ pictures, onError }: GalleryProps) {
 
 interface Props {
   readonly name: string;
-  /** A tap opens all pictures of the exercise, to swipe through. */
-  readonly enlargeable?: boolean;
 }
 
-/** The first of the user's own pictures of an exercise. Renders nothing when there is none. */
-export function ExercisePicture({ name, enlargeable = false }: Props) {
+/**
+ * The first of the user's own pictures of an exercise. A tap opens all of them, to swipe
+ * through. Renders nothing when there is none.
+ */
+export function ExercisePicture({ name }: Props) {
   const [failed, setFailed] = useState<string[]>([]);
   const pictures = useExercisePictures(name).filter(({ uri }) => !failed.includes(uri));
-  const [open, setOpen] = useState(false);
+  // Undefined until the first tap, so a long list does not mount a sheet per row.
+  const [open, setOpen] = useState<boolean>();
 
   const first = pictures[0];
   if (!first) return null;
   const onError = (uri: string) => setFailed((uris) => [...uris, uri]);
-
-  const thumb = (
-    <Image
-      source={first}
-      recyclingKey={first.uri}
-      style={styles.thumb}
-      onError={() => onError(first.uri)}
-    />
-  );
-  if (!enlargeable) return thumb;
 
   return (
     <>
@@ -95,23 +87,49 @@ export function ExercisePicture({ name, enlargeable = false }: Props) {
         accessibilityLabel={`Show pictures of ${name}`}
         onPress={() => setOpen(true)}
       >
-        {thumb}
+        <Image
+          source={first}
+          recyclingKey={first.uri}
+          style={styles.thumb}
+          onError={() => onError(first.uri)}
+        />
       </TouchableOpacity>
-      <ModalSheet
-        visible={open}
-        onClose={() => setOpen(false)}
-        title={name}
-        showConfirmButton={false}
-        cancelText="Close"
-        scrollable
-      >
-        <Gallery pictures={pictures} onError={onError} />
-      </ModalSheet>
+      {open !== undefined && (
+        <ModalSheet
+          visible={open}
+          onClose={() => setOpen(false)}
+          title={name}
+          showConfirmButton={false}
+          cancelText="Close"
+          scrollable
+        >
+          <Gallery pictures={pictures} onError={onError} />
+        </ModalSheet>
+      )}
     </>
   );
 }
 
+interface RowProps extends Props {
+  readonly children: ReactNode;
+}
+
+/**
+ * Puts the pictures of an exercise beside its row. They stay outside a pressable row, because
+ * a screen reader cannot reach a button inside another button.
+ */
+export function ExercisePictureRow({ name, children }: RowProps) {
+  return (
+    <View style={styles.row}>
+      <ExercisePicture name={name} />
+      <View style={styles.rowContent}>{children}</View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: space.md },
+  rowContent: { flex: 1 },
   thumb: { width: 48, height: 48, borderRadius: radius.sm },
   pages: { alignItems: "center" },
   full: { borderRadius: radius.md },

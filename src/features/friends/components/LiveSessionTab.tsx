@@ -10,6 +10,7 @@ import {
   type TextStyle,
 } from "react-native";
 import { Figure, Text } from "@shared/components/Text";
+import { ExercisePictureRow } from "@shared/components/ExercisePicture";
 import { Bar, Button, EmptyState } from "@shared/components/ui";
 import { sharingApi } from "../services";
 import { mergeLiveSet } from "../utils";
@@ -192,11 +193,13 @@ const ExerciseRow = React.memo(function ExerciseRow({
     <View style={[exSt.row, !last && exSt.divider]}>
       <View style={exSt.header}>
         <View style={exSt.info}>
-          <Text style={exSt.name}>{exerciseName}</Text>
-          <MuscleTags
-            primaryMuscles={primaryMuscles}
-            secondaryMuscles={secondaryMuscles}
-          />
+          <ExercisePictureRow name={exerciseName}>
+            <Text style={exSt.name}>{exerciseName}</Text>
+            <MuscleTags
+              primaryMuscles={primaryMuscles}
+              secondaryMuscles={secondaryMuscles}
+            />
+          </ExercisePictureRow>
         </View>
         <Text style={[exSt.count, allDone && { color: colors.success }]}>
           {completedCount}/{totalSets}
@@ -495,12 +498,14 @@ export default function LiveSessionTab({
 
       {latestSet && (
         <View style={st.latest}>
-          <Text style={st.latestName}>{latestSet.exerciseName}</Text>
-          <Figure style={st.latestValue}>
-            {kgToDisplay(Number(latestSet.weight) || 0, weightUnit)}
-            <Text style={st.latestUnit}> {weightUnit}</Text> ×{" "}
-            {latestSet.reps ?? 0}
-          </Figure>
+          <ExercisePictureRow name={latestSet.exerciseName ?? ""}>
+            <Text style={st.latestName}>{latestSet.exerciseName}</Text>
+            <Figure style={st.latestValue}>
+              {kgToDisplay(Number(latestSet.weight) || 0, weightUnit)}
+              <Text style={st.latestUnit}> {weightUnit}</Text> ×{" "}
+              {latestSet.reps ?? 0}
+            </Figure>
+          </ExercisePictureRow>
         </View>
       )}
 

@@ -11,6 +11,7 @@ import {
   Dimensions,
 } from "react-native";
 import { Text, TextInput } from "@shared/components/Text";
+import { ExercisePictureRow } from "@shared/components/ExercisePicture";
 import UniversalCalendar from "@shared/components/UniversalCalendar";
 import ProgressChart, {
   type ChartMetric,
@@ -575,37 +576,38 @@ export default function ExerciseAnalytics({
     return (
       <View>
         {groupExercises.map((row, i) => (
-          <TouchableOpacity
-            key={row.exerciseName}
-            accessibilityRole='button'
-            accessibilityLabel={`Analyze ${row.exerciseName}`}
-            onPress={() => {
-              setSelectedExercise(row.exerciseName);
-              setFocusMode("exercise");
-            }}
-          >
-            <Row
-              title={row.exerciseName}
-              meta={`${row.sets} sets`}
-              last={i === groupExercises.length - 1}
-              right={
-                <View style={styles.rowRight}>
-                  <Value text={load(row.currentOneRepMax)} />
-                  <Text
-                    style={[
-                      styles.trend,
-                      { color: trendColor(row.oneRepMaxChange30d) },
-                    ]}
-                  >
-                    {row.oneRepMaxChange30d === 0
-                      ? "No change"
-                      : signedPercent(row.oneRepMaxChange30d)}
-                    , 30 days
-                  </Text>
-                </View>
-              }
-            />
-          </TouchableOpacity>
+          <ExercisePictureRow key={row.exerciseName} name={row.exerciseName}>
+            <TouchableOpacity
+              accessibilityRole='button'
+              accessibilityLabel={`Analyze ${row.exerciseName}`}
+              onPress={() => {
+                setSelectedExercise(row.exerciseName);
+                setFocusMode("exercise");
+              }}
+            >
+              <Row
+                title={row.exerciseName}
+                meta={`${row.sets} sets`}
+                last={i === groupExercises.length - 1}
+                right={
+                  <View style={styles.rowRight}>
+                    <Value text={load(row.currentOneRepMax)} />
+                    <Text
+                      style={[
+                        styles.trend,
+                        { color: trendColor(row.oneRepMaxChange30d) },
+                      ]}
+                    >
+                      {row.oneRepMaxChange30d === 0
+                        ? "No change"
+                        : signedPercent(row.oneRepMaxChange30d)}
+                      , 30 days
+                    </Text>
+                  </View>
+                }
+              />
+            </TouchableOpacity>
+          </ExercisePictureRow>
         ))}
         {historyWindowNote}
       </View>
@@ -921,39 +923,41 @@ export default function ExerciseAnalytics({
                 </View>
               }
               renderItem={({ item: exercise }) => (
-                <TouchableOpacity
-                  style={styles.dropdownItem}
-                  onPress={() => {
-                    setSelectedExercise(exercise.name);
-                    setShowDropdown(false);
-                    setSearchQuery("");
-                  }}
-                  accessibilityRole='radio'
-                  accessibilityState={{
-                    selected: selectedExercise === exercise.name,
-                  }}
-                >
-                  <View style={styles.dropdownItemContent}>
-                    <Text
-                      style={[
-                        styles.dropdownItemText,
-                        selectedExercise === exercise.name &&
-                          styles.dropdownItemTextSelected,
-                      ]}
-                    >
-                      {exercise.name}
-                    </Text>
-                    {exercise.primaryMuscles.length > 0 && (
-                      <Text style={styles.dropdownItemMuscle}>
-                        {exercise.primaryMuscles.join(", ")}
+                <ExercisePictureRow name={exercise.name}>
+                  <TouchableOpacity
+                    style={styles.dropdownItem}
+                    onPress={() => {
+                      setSelectedExercise(exercise.name);
+                      setShowDropdown(false);
+                      setSearchQuery("");
+                    }}
+                    accessibilityRole='radio'
+                    accessibilityState={{
+                      selected: selectedExercise === exercise.name,
+                    }}
+                  >
+                    <View style={styles.dropdownItemContent}>
+                      <Text
+                        style={[
+                          styles.dropdownItemText,
+                          selectedExercise === exercise.name &&
+                            styles.dropdownItemTextSelected,
+                        ]}
+                      >
+                        {exercise.name}
                       </Text>
+                      {exercise.primaryMuscles.length > 0 && (
+                        <Text style={styles.dropdownItemMuscle}>
+                          {exercise.primaryMuscles.join(", ")}
+                        </Text>
+                      )}
+                    </View>
+                    {selectedExercise === exercise.name && (
+                      <Icon name='check' color={colors.accent} />
                     )}
-                  </View>
-                  {selectedExercise === exercise.name && (
-                    <Icon name='check' color={colors.accent} />
-                  )}
-                  <Value text={`${exercise.totalSets} sets`} />
-                </TouchableOpacity>
+                    <Value text={`${exercise.totalSets} sets`} />
+                  </TouchableOpacity>
+                </ExercisePictureRow>
               )}
             />
           </>

@@ -6,6 +6,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { Text } from "@shared/components/Text";
+import { ExercisePicture } from "./ExercisePicture";
 import { MuscleTags } from "./MuscleTags";
 
 interface ProgramExerciseLike {
@@ -99,6 +100,7 @@ export function ProgramExerciseRow({
   const repsText = repsLabel(reps);
   return (
     <View style={styles.programExerciseRow}>
+      <ExercisePicture name={name} />
       <View style={styles.programExerciseLeft}>
         <Text style={styles.programExerciseName}>{name}</Text>
         <MuscleTags
