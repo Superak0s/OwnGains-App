@@ -109,6 +109,7 @@ import {
   progressionStepKg,
   resolveExerciseMuscles,
   exercisesForMuscle,
+  similarExercises,
   muscleDisplayName,
   resolveExerciseUnit,
   parseRestDuration,
@@ -506,17 +507,18 @@ function WorkoutScreenBody({
         : [],
     [browseMuscle, workoutData, selectedSplit],
   );
+  const [loggedSessions, setLoggedSessions] = useState<WorkoutSession[]>([]);
   const swapSuggestions = useMemo(
     () =>
       editingExercise
-        ? getExercisesByMuscleGroup(
-            workoutData,
-            selectedSplit,
-            newPrimaryMuscles,
+        ? similarExercises(
             editingExercise.exercise.name,
+            parseMuscleList(newPrimaryMuscles),
+            splitExercises(workoutData, selectedSplit),
+            loggedSessions,
           )
         : [],
-    [workoutData, selectedSplit, newPrimaryMuscles, editingExercise],
+    [workoutData, selectedSplit, newPrimaryMuscles, editingExercise, loggedSessions],
   );
 
   useEffect(() => {
@@ -829,6 +831,19 @@ function WorkoutScreenBody({
     },
     [fetchSessionHistory],
   );
+  useEffect(() => {
+    if (!showEditNameModal) return;
+    let stale = false;
+    cachedFetchSessionHistory(50, true)
+      .then((sessions) => {
+        if (!stale) setLoggedSessions(sessions ?? []);
+      })
+      .catch(() => {});
+    return () => {
+      stale = true;
+      setLoggedSessions([]);
+    };
+  }, [showEditNameModal, cachedFetchSessionHistory]);
   const recordSessionsCacheRef = useRef<{
     fetcher: typeof fetchRecordSessions;
     sessions: Promise<WorkoutSession[] | null>;
@@ -2659,7 +2674,7 @@ Note: ${existing.note}`;
             <SuggestionList
               key={`swap:${newPrimaryMuscles}`}
               title='Swap for similar exercise:'
-              items={swapSuggestions.map((name) => ({ name }))}
+              items={swapSuggestions}
               onPick={handlePickEditSuggestion}
               styles={styles}
             />

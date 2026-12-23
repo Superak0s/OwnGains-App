@@ -20,6 +20,7 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 - New look on every screen: one set of text sizes, flatter lists, plain line icons in place of emoji, and fewer boxes, shadows and colored stripes. Layouts and your widgets stay where you put them. Set tiles on the Workout screen show the weight and reps you logged. Charts and calendars fit their cards, and muscle names are capitalized everywhere.
 - The Light and Dark themes have new colors: chalk grey with a petrol accent, and a dark green-grey with a pale teal accent. Other themes and themes you made keep their colors.
 - Supplement reminders, alarms and the inactive workout notice no longer have an emoji in their title.
+- Edit exercise on the Workout screen now suggests every exercise that works the same primary muscle, not only those in your plan, with the ones you logged most in your last 50 workouts first. The second press of the button under a list of suggested exercises loads all the rest.
 - The ▲/▼ weight arrows move 5 kg (10 lbs) at a time on a machine with no step set, instead of 2.5 kg (5 lbs).
 
 ### Fixed

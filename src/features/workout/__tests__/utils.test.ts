@@ -19,6 +19,7 @@ import {
   parseDrops,
   resolveExerciseMuscles,
   exercisesForMuscle,
+  similarExercises,
   resolveExerciseUnit,
   parseRestDuration,
   suggestMachineNames,
@@ -644,6 +645,52 @@ describe("exercisesForMuscle", () => {
   it("leaves out stretches", () => {
     const names = exercisesForMuscle("hamstrings", []).map((r) => r.name);
     expect(names).not.toContain("90/90 Hamstring");
+  });
+});
+
+describe("similarExercises", () => {
+  const plan = [
+    { name: "Leg Press", sets: 3, primaryMuscles: ["Quads"] },
+    { name: "Hack Squat", sets: 3, primaryMuscles: ["Quadriceps"] },
+    { name: "Barbell Curl", sets: 3, primaryMuscles: ["Biceps"] },
+  ];
+  const logged = (name: string, sets: number, muscles: string[] = []) => ({
+    id: name,
+    setTimings: Array.from({ length: sets }, (_, setIndex) => ({
+      exerciseName: name,
+      exercisePrimaryMuscles: muscles,
+      setIndex,
+      endTime: "2026-10-01T10:00:00.000Z",
+    })),
+  });
+  const names = (...args: Parameters<typeof similarExercises>) =>
+    similarExercises(...args).map((e) => e.name);
+
+  it("puts the most logged exercises first, then the plan's, then the database's", () => {
+    const result = names("Leg Press", ["Quads"], plan, [
+      logged("Front Barbell Squat", 2),
+      logged("goblet squat", 5),
+      logged("Barbell Curl", 9),
+    ]);
+    expect(result.slice(0, 3)).toEqual(["Goblet Squat", "Front Barbell Squat", "Hack Squat"]);
+    expect(result.length).toBeGreaterThan(50);
+  });
+
+  it("leaves out the edited exercise and those for other muscles", () => {
+    const result = names("Leg Press", ["Quads"], plan, [logged("Leg Press", 4)]);
+    expect(result).not.toContain("Leg Press");
+    expect(result).not.toContain("Barbell Curl");
+  });
+
+  it("offers a logged custom exercise that is in neither the plan nor the database", () => {
+    const result = names("Leg Press", ["Quads"], plan, [logged("Zzqx Sled", 1, ["Quads"]), logged("Zzqx Arm", 3, ["Biceps"])]);
+    expect(result[0]).toBe("Zzqx Sled");
+    expect(result).not.toContain("Zzqx Arm");
+  });
+
+  it("goes by the exercise's name when its muscles are missing or unknown to the database", () => {
+    expect(names("Bench Press", [], [], []).length).toBeGreaterThan(10);
+    expect(names("Incline Bench Press", ["Upper Chest"], [], [])).toContain("Dumbbell Bench Press");
   });
 });
 

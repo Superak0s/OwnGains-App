@@ -85,16 +85,13 @@ export const getAllMuscleGroups = (
     ]),
   );
 /**
- * Find exercise names from the plan that share a muscle group, for
- * swap-suggestion UI. Excludes a given exercise name (case-insensitive).
- * `muscleGroup` may be a comma-separated list ("Chest, Triceps"), as the
- * muscle fields in the edit-exercise form are. Any match counts.
+ * Find exercise names from the plan that share a muscle group. `muscleGroup`
+ * may be a comma-separated list ("Chest, Triceps"). Any match counts.
  */
 export const getExercisesByMuscleGroup = (
   workoutData: WorkoutData | null | undefined,
   selectedSplit: string | null,
   muscleGroup: string,
-  excludeName?: string,
 ): string[] => {
   if (!muscleGroup?.trim()) return [];
 
@@ -105,16 +102,14 @@ export const getExercisesByMuscleGroup = (
       .filter(Boolean),
   );
   if (normalizedGroups.size === 0) return [];
-  const excludedName = excludeName ? normalizeExerciseName(excludeName) : null;
 
   return Array.from(
     new Set(
       splitExercises(workoutData, selectedSplit)
-        .filter(
-          (exercise) =>
-            (exercise.primaryMuscles ?? []).some((m) =>
-              normalizedGroups.has(normalizeExerciseName(m)),
-            ) && normalizeExerciseName(exercise.name ?? "") !== excludedName,
+        .filter((exercise) =>
+          (exercise.primaryMuscles ?? []).some((m) =>
+            normalizedGroups.has(normalizeExerciseName(m)),
+          ),
         )
         .map((exercise) => exercise.name?.trim())
         .filter((name): name is string => Boolean(name)),

@@ -38,14 +38,9 @@ const workoutData: WorkoutData = {
 } as unknown as WorkoutData;
 
 describe("getExercisesByMuscleGroup", () => {
-  it("returns deduped, case-insensitive matches for the muscle group, excluding the given name", () => {
-    const result = getExercisesByMuscleGroup(
-      workoutData,
-      "A",
-      "Chest",
-      "Bench Press",
-    );
-    expect(result.sort()).toEqual(["Cable Fly", "Incline Press"]);
+  it("returns deduped, case-insensitive matches for the muscle group", () => {
+    const result = getExercisesByMuscleGroup(workoutData, "A", "Chest");
+    expect(result.sort()).toEqual(["Bench Press", "Cable Fly", "Incline Press"]);
   });
 
   it("excludes exercises from muscle groups that don't match", () => {

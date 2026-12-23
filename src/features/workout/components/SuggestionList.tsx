@@ -28,6 +28,8 @@ export function SuggestionList({
   const [visible, setVisible] = useState(PAGE_SIZE);
   if (items.length === 0) return null;
   const remaining = items.length - visible;
+  const next = visible === PAGE_SIZE ? PAGE_SIZE * 2 : Infinity;
+  const added = Math.min(next - visible, remaining);
 
   return (
     <View style={styles.suggestionsContainer}>
@@ -53,10 +55,12 @@ export function SuggestionList({
         <TouchableOpacity
           style={styles.loadMoreButton}
           accessibilityRole='button'
-          accessibilityLabel={`Show ${Math.min(PAGE_SIZE, remaining)} more suggestions`}
-          onPress={() => setVisible((v) => v + PAGE_SIZE)}
+          accessibilityLabel={`Show ${added} more suggestions`}
+          onPress={() => setVisible(next)}
         >
-          <Text style={styles.loadMoreText}>Load more ({remaining})</Text>
+          <Text style={styles.loadMoreText}>
+            {added === remaining ? "Load all" : "Load more"} ({remaining})
+          </Text>
         </TouchableOpacity>
       )}
     </View>

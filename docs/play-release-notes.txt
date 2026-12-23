@@ -1,8 +1,9 @@
 • New bottom bar: tap the screen name to see every screen.
-• Pick sore or injured muscles on a 3D body you can turn and zoom.
+• Pick sore or injured muscles on a 3D body.
 • Show your own exercise pictures from GitHub or a zip file.
 • New look on every screen, with new Light and Dark colors.
-• Workout notes: add a note to the whole workout.
+• Swap an exercise for others that work the same muscle.
+• Add a note to the whole workout.
 • Send feedback in Settings.
-• Machine weight steps in kg or lbs. Arrows move 5 kg (10 lbs) by default.
+• Machine weight steps in kg or lbs. Arrows move 5 kg (10 lbs).
 • Fixed: a failed backup restore no longer deletes data, and many other bugs.

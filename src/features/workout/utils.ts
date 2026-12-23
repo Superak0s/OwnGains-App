@@ -13,6 +13,7 @@ import {
   normalizeExerciseName,
 } from "@utils/exerciseMatching";
 import { filterExercises, matchExercise } from "@utils/exerciseDb";
+import { targetMusclesOf } from "@features/plan/utils/matchProgram";
 import { estimateOneRepMax } from "@utils/oneRepMax";
 import { parseDecimal } from "@utils/format";
 import { recordSessionsOutside } from "@utils/recordSets";
@@ -696,14 +697,14 @@ export const BROWSE_MUSCLES = [
 export const muscleDisplayName = titleCase;
 
 /**
- * Exercises that target `muscle`: the plan's own first, then the bundled
+ * Exercises that target any of `muscles`: the plan's own first, then the bundled
  * database. Stretches are left out, since they can't be logged as sets.
  */
 export function exercisesForMuscle(
-  muscle: string,
+  muscles: string | readonly string[],
   planExercises: readonly Exercise[],
 ): { name: string; meta?: string }[] {
-  const target = normalizeExerciseName(muscle);
+  const targets = [muscles].flat().map(normalizeExerciseName);
   const seen = new Set<string>();
   const unique = <T extends { name: string }>(item: T): boolean => {
     const key = normalizeExerciseName(item.name);
@@ -713,13 +714,73 @@ export function exercisesForMuscle(
   };
   const fromPlan = planExercises
     .filter((e) =>
-      (e.primaryMuscles ?? []).some((m) => normalizeExerciseName(m) === target),
+      (e.primaryMuscles ?? []).some((m) =>
+        targets.includes(normalizeExerciseName(m)),
+      ),
     )
     .map((e) => ({ name: e.name.trim(), meta: "In your plan" }));
-  const fromDb = filterExercises({ include: [target], limit: Infinity })
+  const fromDb = filterExercises({ include: targets, limit: Infinity })
     .filter((e) => e.category !== "stretching")
     .map((e) => ({ name: e.name, meta: e.equipment ?? undefined }));
   return [...fromPlan, ...fromDb].filter(unique);
+}
+
+/** Exercises that share a primary muscle with `name`, those with the most logged sets first. */
+export function similarExercises(
+  name: string,
+  primaryMuscles: readonly string[],
+  planExercises: readonly Exercise[],
+  sessions: readonly WorkoutSession[],
+): { name: string; meta?: string }[] {
+  // Plans say "Quads" where the database says "quadriceps", so both spellings count.
+  const musclesOf = (exercise: string, labels: readonly string[] = []) => [
+    ...labels,
+    ...(targetMusclesOf(labels) ??
+      targetMusclesOf(resolveExerciseMuscles(exercise, [])?.primary) ??
+      []),
+  ];
+  const logged = new Map<
+    string,
+    { name: string; sets: number; primaryMuscles?: string[] }
+  >();
+  for (const set of sessions.flatMap((s) => s.setTimings ?? [])) {
+    const setName = set.exerciseName?.trim();
+    if (!setName) continue;
+    const key = normalizeExerciseName(setName);
+    const entry = logged.get(key);
+    if (entry) entry.sets += 1;
+    else
+      logged.set(key, {
+        name: setName,
+        sets: 1,
+        primaryMuscles: set.exercisePrimaryMuscles,
+      });
+  }
+
+  const targets = musclesOf(name, primaryMuscles).map(normalizeExerciseName);
+  const known = exercisesForMuscle(
+    targets,
+    planExercises.map((e) => ({
+      ...e,
+      primaryMuscles: musclesOf(e.name, e.primaryMuscles),
+    })),
+  );
+  const knownKeys = new Set(known.map((e) => normalizeExerciseName(e.name)));
+  const custom = [...logged]
+    .filter(
+      ([key, e]) =>
+        !knownKeys.has(key) &&
+        musclesOf(e.name, e.primaryMuscles).some((m) =>
+          targets.includes(normalizeExerciseName(m)),
+        ),
+    )
+    .map(([, e]) => ({ name: e.name }));
+
+  const setsOf = (e: { name: string }) =>
+    logged.get(normalizeExerciseName(e.name))?.sets ?? 0;
+  return [...known, ...custom]
+    .filter((e) => normalizeExerciseName(e.name) !== normalizeExerciseName(name))
+    .sort((a, b) => setsOf(b) - setsOf(a));
 }
 
 export type WeightUnit = "kg" | "lbs";

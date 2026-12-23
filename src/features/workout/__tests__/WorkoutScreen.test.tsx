@@ -326,6 +326,20 @@ describe("editing an exercise", () => {
     expect(await screen.findByText("Chest exercises:")).toBeTruthy()
     expect(screen.queryByText(/Swap for similar exercise/)).toBeNull()
   })
+
+  it("suggests the most logged exercise for the same muscle first", async () => {
+    const setTimings = [{ exerciseName: "Dumbbell Flyes", setIndex: 0, endTime: "2026-10-01T10:05:00.000Z" }]
+    await renderWithProviders(
+      <WorkoutScreen />,
+      withProgram({ fetchSessionHistory: jest.fn(async () => [{ id: 1, setTimings }]) }),
+    )
+
+    fireEvent.press((await screen.findAllByRole("button", { name: "Rename exercise" }))[0])
+
+    await waitFor(() =>
+      expect(screen.getAllByRole("button", { name: /^Use / })[0].props.accessibilityLabel).toBe("Use Dumbbell Flyes"),
+    )
+  })
 })
 
 describe("joint session", () => {

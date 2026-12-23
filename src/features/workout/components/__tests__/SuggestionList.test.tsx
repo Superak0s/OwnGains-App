@@ -30,3 +30,22 @@ it("opens the pictures of a suggested exercise without choosing it", async () =>
   await act(async () => fireEvent.press(screen.getByLabelText("Use Dip")));
   expect(onPick).toHaveBeenCalledWith("Dip");
 });
+
+it("shows every suggestion after the second Load more press", async () => {
+  await render(
+    <SuggestionList
+      title="Swap for similar exercise:"
+      items={Array.from({ length: 20 }, (_, i) => ({ name: `Exercise ${i}` }))}
+      onPick={jest.fn()}
+      styles={{} as React.ComponentProps<typeof SuggestionList>["styles"]}
+    />,
+  );
+  const shown = () => screen.getAllByLabelText(/^Use Exercise/).length;
+
+  expect(shown()).toBe(3);
+  await act(async () => fireEvent.press(screen.getByLabelText("Show 3 more suggestions")));
+  expect(shown()).toBe(6);
+  await act(async () => fireEvent.press(screen.getByLabelText("Show 14 more suggestions")));
+  expect(shown()).toBe(20);
+  expect(screen.queryByText(/^Load/)).toBeNull();
+});
