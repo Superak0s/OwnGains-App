@@ -2,6 +2,7 @@ import type { ExerciseWithSets, WorkoutData, WorkoutDay } from "@shared/types";
 import { getExercises } from "@utils/exerciseDb";
 import { musclesOf } from "./muscleFrequency";
 import { toDateString } from "@utils/format";
+import { buildZipBase64 } from "@utils/zip";
 
 export interface TargetRange {
   min: number;
@@ -651,26 +652,16 @@ export function buildProgramWorkbookFiles(
   return files;
 }
 
-interface ZipWriter {
-  utils: {
-    cfb_new: (options: { root: string }) => unknown;
-    cfb_add: (zip: unknown, path: string, content: Uint8Array) => void;
-  };
-  write: (zip: unknown, options: { fileType: "zip"; type: "base64"; compression: boolean }) => string;
-}
-
 // SheetJS community edition cannot write fills, conditional formatting or
 // dropdowns, so the package is assembled by hand and only zipped by its CFB.
 export function buildProgramXlsxBase64(
   program: WorkoutData,
   range: TargetRange = DEFAULT_TARGET_RANGE,
 ): string {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports -- xlsx is ~1 MB; load it only when exporting
-  const { CFB } = require("xlsx") as { CFB: ZipWriter };
-  const zip = CFB.utils.cfb_new({ root: "R" });
   const encoder = new TextEncoder();
-  for (const [path, xml] of Object.entries(buildProgramWorkbookFiles(program, range))) {
-    CFB.utils.cfb_add(zip, `/${path}`, encoder.encode(xml));
-  }
-  return CFB.write(zip, { fileType: "zip", type: "base64", compression: true });
+  return buildZipBase64(
+    Object.fromEntries(
+      Object.entries(buildProgramWorkbookFiles(program, range)).map(([path, xml]) => [path, encoder.encode(xml)]),
+    ),
+  );
 }

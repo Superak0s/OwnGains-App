@@ -25,6 +25,7 @@ import {
   sweepStaleExports,
   writeBinaryExport,
   writeJsonExport,
+  writeTextExport,
 } from "@utils/writeJsonExport";
 
 const requestDirectory = FileSystem.StorageAccessFramework
@@ -134,6 +135,25 @@ it("writes a binary export as base64 with its own extension and type", async () 
     mimeType,
     dialogTitle: "Save your export",
   });
+});
+
+it("skips the folder picker on Android when asked to share", async () => {
+  setPlatform("android");
+  const result = await writeTextExport("owngains-ai", "txt", "hi", "text/plain", true);
+
+  expect(result.destination).toBe("shared");
+  expect(requestDirectory).not.toHaveBeenCalled();
+  expect(share).toHaveBeenCalled();
+});
+
+it("clears AI exports left in the cache", async () => {
+  (FileSystem.readDirectoryAsync as jest.Mock).mockResolvedValue([
+    "owngains-ai-1700000000000.txt",
+    "owngains-ai-1700000000000.zip",
+    "notes.txt",
+  ]);
+  await sweepStaleExports();
+  expect(FileSystem.deleteAsync).toHaveBeenCalledTimes(2);
 });
 
 it("clears exports left in the cache by an earlier session", async () => {

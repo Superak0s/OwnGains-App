@@ -1,10 +1,11 @@
 • New bottom bar: tap the screen name to see every screen.
 • Pick sore or injured muscles on a 3D body.
-• Your own exercise pictures from GitHub or a zip file.
-• New look, with new Light and Dark colors.
+• Export for AI: a file of the data you pick for your assistant.
+• Your own exercise pictures.
+• New look and new Light and Dark colors.
 • Swap an exercise for others that work the same muscle.
 • Add a note to the whole workout.
 • Day names suggested by muscle.
 • Send feedback in Settings.
-• Machine weight steps in kg or lbs. Arrows move 5 kg (10 lbs).
+• Machine weight steps in kg or lbs.
 • Fixed: failed backup restores deleting data, and many other bugs.

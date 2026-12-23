@@ -71,6 +71,7 @@ import {
 import EditWorkoutHistoryModal from "./components/EditWorkoutHistoryModal";
 import ChangelogSheet from "./components/ChangelogSheet";
 import TipJarSheet from "./components/TipJarSheet";
+import AiExportSheet from "./components/AiExportSheet";
 import FeedbackSheet from "./components/FeedbackSheet";
 import ExercisePicturesSheet from "./components/ExercisePicturesSheet";
 import { usePictureSource } from "@shared/services/exercisePictures";
@@ -452,6 +453,7 @@ export default function SettingsScreen(): React.JSX.Element {
   const [showChangelog, setShowChangelog] = useState<boolean>(false);
   const [showTipJar, setShowTipJar] = useState<boolean>(false);
   const [showFeedback, setShowFeedback] = useState<boolean>(false);
+  const [showAiExport, setShowAiExport] = useState<boolean>(false);
   const [showExercisePictures, setShowExercisePictures] = useState<boolean>(false);
   const pictureSource = usePictureSource();
   const [tabOrder, setTabOrder] = useState<MainTabName[]>([]);
@@ -2349,6 +2351,12 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
           anchorRef={tutorialAnchor("settings.exportData")}
         />
         <SettingsRow
+          label="Export for AI"
+          description="Pick what to include and get one file you can give to an AI assistant"
+          onPress={() => setShowAiExport(true)}
+          accessibilityLabel="Export data for an AI assistant"
+        />
+        <SettingsRow
           label="Restore data"
           description="Pick an OwnGains backup to replace everything on this device, or a Strength Level CSV to import its history"
           busy={restoreBusy}
@@ -3153,6 +3161,7 @@ ${photosOmitted} progress ${photoNoun} too large to fit in this backup and could
         currentVersion={Constants.expoConfig?.version}
       />
       <TipJarSheet visible={showTipJar} onClose={() => setShowTipJar(false)} />
+      <AiExportSheet visible={showAiExport} onClose={() => setShowAiExport(false)} />
       <FeedbackSheet visible={showFeedback} onClose={() => setShowFeedback(false)} />
       <ExercisePicturesSheet
         visible={showExercisePictures}

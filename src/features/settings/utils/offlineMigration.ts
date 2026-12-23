@@ -15,6 +15,23 @@ import type { User, WorkoutSession } from "@shared/types";
 
 const OFFLINE_USER_ID = "local";
 
+/** Every split's workouts with their sets, newest first. */
+export const fetchAllSessions = async (): Promise<WorkoutSession[]> => {
+  const sessions: WorkoutSession[] = [];
+  let before: string | null = null;
+  do {
+    const page = await workoutApi.getSessionHistoryPage(
+      null,
+      before,
+      1000,
+      true,
+    );
+    sessions.push(...page.sessions);
+    before = page.sessions.length > 0 ? page.nextCursor : null;
+  } while (before);
+  return sessions;
+};
+
 export const migrateUserData = async (
   userId: string,
   selectedSplit: string | null,
@@ -34,18 +51,7 @@ export const migrateUserData = async (
   // Every split, not just the current one: withdrawing health consent makes
   // the server delete all of them. A failure throws so the caller stops
   // before that delete.
-  const sessions: WorkoutSession[] = [];
-  let before: string | null = null;
-  do {
-    const page = await workoutApi.getSessionHistoryPage(
-      null,
-      before,
-      1000,
-      true,
-    );
-    sessions.push(...page.sessions);
-    before = page.sessions.length > 0 ? page.nextCursor : null;
-  } while (before);
+  const sessions = await fetchAllSessions();
   const mapSession = (s: WorkoutSession) => ({
     id: s.id,
     split: s.split ?? selectedSplit,

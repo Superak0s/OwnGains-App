@@ -14,6 +14,7 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 - Workout notes: write a note for the whole workout above Finish workout, and read or edit it later from the workout's details in your history. Online, a server older than this release keeps no workout note.
 - Your own exercise pictures: under Settings → Workout, enter the address of a public GitHub repository with your pictures or choose a zip file, and they show beside your exercises everywhere the app lists them, also when you add or change one. Tap a picture to swipe through all pictures of that exercise. The pictures are downloaded once and kept on your phone, so they show without a connection too. After you change a repository, press Load pictures again.
 - Day name suggestions when you create or edit a split: tap a day's title to get names based on the muscles with the most sets that day, such as Chest & Triceps or Push.
+- Export for AI in Settings, Privacy and Data: pick what to include, or All, and get one text file or a zip with instructions for the AI assistant you give it to. You can add what you want help with, then save or share the file. Progress photos need the zip. The file is not encrypted, and the app doesn't send it to any AI.
 
 ### Changed
 

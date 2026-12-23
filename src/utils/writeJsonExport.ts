@@ -45,8 +45,9 @@ export async function writeBinaryExport(
   extension: string,
   base64: string,
   mimeType: string,
+  share = false,
 ): Promise<ExportResult> {
-  return writeExportFile({
+  return (share ? writeAndShare : writeExportFile)({
     fileName: `${namePrefix}-${Date.now()}.${extension}`,
     contents: base64,
     mimeType,
@@ -59,8 +60,9 @@ export async function writeTextExport(
   extension: string,
   text: string,
   mimeType: string,
+  share = false,
 ): Promise<ExportResult> {
-  return writeExportFile({
+  return (share ? writeAndShare : writeExportFile)({
     fileName: `${namePrefix}-${Date.now()}.${extension}`,
     contents: text,
     mimeType,
@@ -126,7 +128,7 @@ export async function sweepStaleExports(): Promise<void> {
   );
   await Promise.all(
     names
-      .filter((name) => /-\d+\.(json|xlsx|csv|png)$/.test(name))
+      .filter((name) => /-\d+\.(json|xlsx|csv|png|txt|zip)$/.test(name))
       .map((name) =>
         FileSystem.deleteAsync(`${dir}${name}`, { idempotent: true }).catch(
           () => undefined,

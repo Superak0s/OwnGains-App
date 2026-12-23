@@ -310,7 +310,7 @@ interface ChipProps {
   readonly disabled?: boolean;
   readonly onLongPress?: () => void;
   readonly accessibilityLabel?: string;
-  readonly accessibilityRole?: "button" | "radio" | "switch";
+  readonly accessibilityRole?: "button" | "checkbox" | "radio" | "switch";
 }
 
 export function Chip({
