@@ -82,6 +82,7 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 - Storage error counts sent to analytics no longer include account ids taken from storage key names.
 - The privacy policy now covers in-app feedback: what is stored, who reads it, and that it is deleted a year after it was sent.
 - The privacy policy now covers exercise pictures. They load straight from GitHub, only after you enter a repository, and the address is left out of crash reports and backups.
+- The privacy policy now covers Export for AI: the file is not encrypted, OwnGains does not send it to any AI service, and a service you give it to handles it under its own policy.
 
 ### Internal
 
