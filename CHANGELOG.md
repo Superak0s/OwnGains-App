@@ -99,6 +99,7 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 - `CLAUDE.md` trimmed under the 40k-character warning: the directory tree and tooling lists are removed, and the release script details are moved into the `release` skill.
 - `.claude/` agents, skills and `CLAUDE.md` brought in line with the code: 17 widget boards, `messages` and `trainer` online-only, `skins` and `otaUpdate` listed, release pre-flight checks the branch and covers `ota`/`aab`.
 - Added the `picture-zip` native module, which unpacks the pictures of a zip file. README no longer lists the removed demonstration photos.
+- README: split the run-on sentences about alarms and trainer mode.
 
 ## [1.2.2] - 2026-11-06
 
