@@ -33,7 +33,7 @@ Open the app, pick Offline mode in onboarding, and you're in, without an email, 
 
 Split creation is a core feature. You can start from a template, from a spreadsheet, or from nothing at all.
 
-- **Build a split from scratch, day by day.** "Create New Split" opens a full builder: name the split, add as many days as you want, name each day (with autocomplete from your existing day names and the built-in templates), and fill each day with exercises and set counts. Days collapse and expand as you work, so a 6-day split is still readable.
+- **Build a split from scratch, day by day.** "Create New Split" opens a full builder: name the split, add as many days as you want, name each day (with suggestions from the muscles that day trains most, your existing day names and the built-in templates), and fill each day with exercises and set counts. Days collapse and expand as you work, so a 6-day split is still readable.
 - **Pick exercises from the bundled database.** Each day's exercise picker searches 873 canonical exercises with a **tri-state muscle filter** (tap a muscle once to require it, again to exclude it) and shows the primary muscles and equipment for every result. Muscle groups are filled in from the database, so you don't hand-type them.
 - **Start from a built-in template.** Push Pull Legs, Full Body, and Upper/Lower come with the app, pre-populated with days and exercises. Load one as-is or open it in the builder and make it yours.
 - **Insert or replace.** With a program already loaded, a new split can either **start a new program** or be **inserted into your current one**, so you can bolt an extra block onto what you're already running.

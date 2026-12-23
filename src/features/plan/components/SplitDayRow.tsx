@@ -10,6 +10,7 @@ import type { CanonicalExercise } from "@utils/exerciseDb";
 import type { Styles } from "../PlanScreen";
 import type { SplitDayDraft } from "../types";
 import { ExercisePickerModal } from "./ExercisePickerModal";
+import { suggestDayTitles } from "../utils/dayTitle";
 import { DEFAULT_SETS, normalizeReps } from "../utils/splitDraft";
 
 interface SplitDayRowProps {
@@ -77,11 +78,14 @@ export function SplitDayRow({
   const openPicker = () => setIsPickerOpen(true);
   const closePicker = () => setIsPickerOpen(false);
 
-  const matchingTitles = titleSuggestions.filter(
-    (t) =>
-      t.toLowerCase().includes(day.dayTitle.trim().toLowerCase()) &&
-      t.toLowerCase() !== day.dayTitle.trim().toLowerCase(),
-  );
+  const typedTitle = day.dayTitle.trim().toLowerCase();
+  const muscleTitles = isExpanded ? suggestDayTitles(day.exercises) : [];
+  const matchingTitles = [
+    ...new Set([
+      ...muscleTitles,
+      ...titleSuggestions.filter((t) => t.toLowerCase().includes(typedTitle)),
+    ]),
+  ].filter((t) => t.toLowerCase() !== typedTitle);
 
   return (
     <View style={styles.splitDayBlock}>
@@ -129,7 +133,7 @@ export function SplitDayRow({
             onChangeText={handleTitleChange}
             onFocus={handleTitleFocus}
             onBlur={handleTitleBlur}
-            placeholder='e.g. Push Day'
+            placeholder={`e.g. ${muscleTitles[0] ?? "Push Day"}`}
             placeholderTextColor={colors.textMuted}
           />
           {isTitleFocused && matchingTitles.length > 0 && (

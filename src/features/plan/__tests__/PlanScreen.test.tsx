@@ -183,6 +183,15 @@ describe("editing a split", () => {
     expect(lastSaved().days.map((d) => d.dayTitle)).toEqual(["Push", "Back"])
   })
 
+  it("suggests a day name from the muscles trained, whatever the title says now", async () => {
+    await openEditor()
+    await press(/^Expand Push/)
+    await fireEvent(screen.getByDisplayValue("Push"), "focus")
+    await press("Chest")
+
+    expect(screen.getByDisplayValue("Chest")).toBeTruthy()
+  })
+
   it("keeps the edit on the device and says so when the server upload fails", async () => {
     await openEditor()
     saveProgram.mockRejectedValueOnce(new Error("HTTP 503"))
