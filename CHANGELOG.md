@@ -12,7 +12,7 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 - Give Feedback in Settings now opens a form that sends your bug report or idea straight to the developer, in offline mode too, instead of opening your email app. Email remains as a fallback if sending fails.
 - A machine's weight step can be set in kg or lbs, whichever unit you log in, so a lbs weight stack can be stepped through while logging in kg.
 - Workout notes: write a note for the whole workout above Finish workout, and read or edit it later from the workout's details in your history. Online, a server older than this release keeps no workout note.
-- Your own exercise pictures: under Settings → Workout, enter the address of a public GitHub repository with your pictures or choose a zip file, and they show in your workout and when you pick an exercise. Tap a picture in your workout to see them all.
+- Your own exercise pictures: under Settings → Workout, enter the address of a public GitHub repository with your pictures or choose a zip file, and they show in your workout and when you pick an exercise. Tap a picture in your workout to swipe through all of them.
 
 ### Changed
 

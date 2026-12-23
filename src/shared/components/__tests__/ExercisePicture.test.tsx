@@ -56,6 +56,26 @@ describe("ExercisePicture", () => {
     expect(screen.queryByTestId("second")).toBeNull();
   });
 
+  it("gives each picture a page to swipe through", async () => {
+    mockPictures = [{ uri: "first" }, { uri: "second" }, { uri: "third" }];
+    await render(<ExercisePicture name="Barbell Curl" enlargeable />);
+    await act(async () => fireEvent.press(screen.getByRole("button")));
+    await act(async () =>
+      fireEvent(screen.getByLabelText("Picture 1 of 3"), "layout", {
+        nativeEvent: { layout: { width: 360 } },
+      }),
+    );
+
+    expect(screen.getByLabelText("Picture 1 of 3")).toHaveStyle({ width: 360 });
+    expect(screen.getByLabelText("Picture 3 of 3")).toHaveStyle({ width: 360 });
+    expect(screen.getByText("3 of 3")).toBeTruthy();
+
+    await fail("second");
+    expect(screen.getByLabelText("Picture 2 of 2")).toHaveProp("testID", "third");
+    await fail("third");
+    expect(screen.queryByText("1 of 1")).toBeNull();
+  });
+
   it("is only decoration in a list", async () => {
     await render(<ExercisePicture name="Barbell Curl" />);
     expect(screen.queryByRole("button")).toBeNull();
