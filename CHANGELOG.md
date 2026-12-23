@@ -6,6 +6,8 @@ Add an entry under **Unreleased** in the same change that introduces it. At rele
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-23
+
 ### Added
 
 - Pick muscles on a shaded 3D body when you log soreness, an injury or a progress photo. Drag sideways to turn it, pinch or use the buttons to zoom or switch between upper body and legs, and tap a muscle to fill it with your theme's accent color. Clear light lines show where each muscle starts and ends, and Dark muscle outlines under Settings, Appearance makes them dark. The searchable list is still there under Pick from a list.
