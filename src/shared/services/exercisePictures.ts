@@ -9,11 +9,11 @@ const EXERCISE_PICTURES_KEY = "@exercise_pictures";
 
 const MAX_PICTURES = 5000;
 const MAX_PICTURE_BYTES = 5 * 1024 * 1024;
-const REQUEST_TIMEOUT_MS = 30_000;
+const MAX_DOWNLOAD_BYTES = 1024 ** 3;
 
 interface PictureFile {
   path: string;
-  /** Git blob id, or the name of the unpacked file. */
+  /** Name of the unpacked file. */
   id: string;
 }
 
@@ -21,8 +21,8 @@ interface PictureSet {
   kind: "github" | "zip";
   /** `owner/repository`, or the name of the zip. */
   name: string;
-  /** Where a zip was unpacked, inside the pictures folder. */
-  folder?: string;
+  /** Where the pictures were unpacked, inside the pictures folder. */
+  folder: string;
   files: PictureFile[];
 }
 
@@ -138,76 +138,82 @@ const save = async (set: PictureSet): Promise<number> => {
 const tooManyPictures = () =>
   new PictureSourceError("That's too many pictures. The limit is 5,000 pictures and 1 GB.");
 
-const gitHubError = (status: number): string => {
-  if (status === 404) {
-    return "Couldn't find that repository. Check the address and that the repository is public.";
-  }
-  if (status === 403 || status === 429) {
-    return "GitHub's hourly limit is reached. Try again in an hour.";
-  }
-  if (status === 409) return "No pictures found. The repository is empty.";
-  return "GitHub couldn't send the list. Try again later.";
+/** Unpacks the zip at `uri` on the phone and deletes it. */
+const unpack = async (uri: string): Promise<Pick<PictureSet, "folder" | "files">> => {
+  const folder = String(Date.now());
+  const pictures = await unzipPictures(
+    uri,
+    `${picturesDir()}${folder}/`,
+    MAX_PICTURES,
+    MAX_PICTURE_BYTES,
+  )
+    .catch((error: { code?: string }) => {
+      if (error.code === "ERR_ZIP_LIMIT") throw tooManyPictures();
+      throw new PictureSourceError(
+        "Couldn't unpack the zip file. It may be damaged, or your phone may be out of space.",
+      );
+    })
+    .finally(() => deleteFile(uri));
+  return { folder, files: pictures.map(({ path, file }) => ({ path, id: file })) };
 };
 
-const fetchTree = async (repository: string) => {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+const deleteFile = (uri: string) =>
+  FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => {});
+
+const downloadRepository = async (repository: string): Promise<string> => {
+  const zip = `${FileSystem.cacheDirectory}exercise-pictures.zip`;
+  // FileSystem.downloadAsync never settles when the connection drops halfway.
+  const download = FileSystem.createDownloadResumable(
+    `https://github.com/${repository}/archive/HEAD.zip`,
+    zip,
+    {},
+    ({ totalBytesWritten }) => {
+      if (totalBytesWritten > MAX_DOWNLOAD_BYTES) void download.cancelAsync();
+    },
+  );
   try {
-    const response = await fetch(
-      `https://api.github.com/repos/${repository}/git/trees/HEAD?recursive=1`,
-      { headers: { Accept: "application/vnd.github+json" }, signal: controller.signal },
-    );
-    if (!response.ok) throw new PictureSourceError(gitHubError(response.status));
-    return (await response.json()) as {
-      tree: { type: string; path: string; sha: string; size?: number }[];
-      truncated?: boolean;
-    };
+    const result = await download.downloadAsync().catch(() => {
+      throw new PictureSourceError(
+        "Couldn't download the pictures. Check your connection and the free space on your phone.",
+      );
+    });
+    if (!result) throw tooManyPictures();
+    if (result.status === 404) {
+      throw new PictureSourceError(
+        "Couldn't find that repository. Check the address and that the repository is public.",
+      );
+    }
+    if (result.status !== 200) {
+      throw new PictureSourceError("GitHub couldn't send the pictures. Try again later.");
+    }
+    return zip;
   } catch (error) {
-    if (error instanceof PictureSourceError) throw error;
-    throw new PictureSourceError("Couldn't reach GitHub. Check your connection and try again.");
-  } finally {
-    clearTimeout(timer);
+    await deleteFile(zip);
+    throw error;
   }
 };
 
-/** Reads the picture list of a public repository. Returns how many pictures it has. */
+/** Downloads the pictures of a public repository to the phone. Returns how many pictures it has. */
 export const loadGitHubPictures = async (address: string): Promise<number> => {
   const repository = parseRepository(address);
   if (!repository) {
     throw new PictureSourceError("Enter an address like https://github.com/name/repository.");
   }
   return enqueue(async () => {
-    const { tree, truncated } = await fetchTree(repository);
-    if (truncated) {
-      throw new PictureSourceError("The repository has too many files for GitHub to list.");
-    }
-    const files = tree
-      .filter((entry) => entry.type === "blob" && (entry.size ?? 0) <= MAX_PICTURE_BYTES)
-      .map(({ path, sha }) => ({ path, id: sha }));
-    return save({ kind: "github", name: repository, files });
+    const { folder, files } = await unpack(await downloadRepository(repository));
+    return save({
+      kind: "github",
+      name: repository,
+      folder,
+      // GitHub puts everything in one folder named after the repository.
+      files: files.map(({ path, id }) => ({ path: path.slice(path.indexOf("/") + 1), id })),
+    });
   });
 };
 
 /** Unpacks the pictures of a zip on the phone, then deletes the zip at `uri`. Returns how many pictures it has. */
 export const importPictureZip = (uri: string, name: string): Promise<number> =>
-  enqueue(async () => {
-    const folder = String(Date.now());
-    const pictures = await unzipPictures(
-      uri,
-      `${picturesDir()}${folder}/`,
-      MAX_PICTURES,
-      MAX_PICTURE_BYTES,
-    )
-      .catch((error: { code?: string }) => {
-        if (error.code === "ERR_ZIP_LIMIT") throw tooManyPictures();
-        throw new PictureSourceError(
-          "Couldn't open that zip file. Check the file and the free space on your phone.",
-        );
-      })
-      .finally(() => FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => {}));
-    const files = pictures.map(({ path, file }) => ({ path, id: file }));
-    return save({ kind: "zip", name, folder, files });
-  });
+  enqueue(async () => save({ kind: "zip", name, ...(await unpack(uri)) }));
 
 export const removePictures = (): Promise<void> =>
   enqueue(async () => {
@@ -215,17 +221,9 @@ export const removePictures = (): Promise<void> =>
     setCurrent(null);
   });
 
-const imageSource = (set: PictureSet, file: PictureFile) =>
-  set.kind === "zip"
-    ? { uri: `${picturesDir()}${set.folder}/${file.id}` }
-    : {
-        uri: `https://raw.githubusercontent.com/${set.name}/HEAD/${file.path
-          .split("/")
-          .map(encodeURIComponent)
-          .join("/")}`,
-        // The address stays the same when a picture is replaced, the blob id doesn't.
-        cacheKey: file.id,
-      };
+const imageSource = (set: PictureSet, file: PictureFile) => ({
+  uri: `${picturesDir()}${set.folder}/${file.id}`,
+});
 
 export type ExercisePictureSource = ReturnType<typeof imageSource>;
 

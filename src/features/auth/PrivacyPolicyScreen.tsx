@@ -114,7 +114,7 @@ const SECTIONS: ReadonlyArray<LegalSection> = [
   {
     title: "Exercise pictures",
     body:
-      "If you enter a GitHub repository under Settings → Workout → Exercise pictures, your phone loads the picture list and the pictures straight from GitHub. GitHub sees your IP address and which pictures are requested, under its own privacy policy. The address and the pictures are never sent to any OwnGains server or shown to your friends. If you enter no address, nothing is requested.",
+      "If you enter a GitHub repository under Settings → Workout → Exercise pictures, your phone downloads the whole repository from GitHub when you press Load pictures, and keeps the pictures. GitHub sees your IP address and which repository is requested, under its own privacy policy. The address and the pictures are never sent to any OwnGains server or shown to your friends. If you enter no address, nothing is requested.",
   },
   {
     title: "Crash reports and usage metrics",

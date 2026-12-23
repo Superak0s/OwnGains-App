@@ -170,7 +170,6 @@ const pathTemplate = (url: string): string => {
     if (at !== -1) path = path.slice(0, at);
   }
   return path
-    .replace(/^\/repos\/[^/]+\/[^/]+/, "/repos/{name}")
     .replace(/\/\d+(?=\/|$)/g, "/{id}")
     .replace(/\/(split|muscle|group)\/(?!(?:split|muscle|group)(?:\/|$))[^/]+/g, "/$1/{name}");
 };

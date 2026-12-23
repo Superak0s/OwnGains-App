@@ -22,21 +22,27 @@ jest.mock("../sqliteStorage", () => ({
 jest.mock("../../../../modules/picture-zip", () => ({ unzipPictures: jest.fn() }));
 
 const mockFolders = new Set<string>();
+const mockDownload = jest.fn();
+const mockCancel = jest.fn(async () => {});
 jest.mock("expo-file-system/legacy", () => ({
   documentDirectory: "file:///docs/",
+  cacheDirectory: "file:///cache/",
+  createDownloadResumable: (
+    url: string,
+    fileUri: string,
+    _options: object,
+    onProgress: (progress: { totalBytesWritten: number }) => void,
+  ) => ({
+    downloadAsync: () => mockDownload(url, fileUri, onProgress),
+    cancelAsync: mockCancel,
+  }),
   readDirectoryAsync: jest.fn(async () => [...mockFolders]),
   deleteAsync: jest.fn(async (uri: string) => {
     mockFolders.delete(uri.split("/").pop() ?? "");
   }),
 }));
 
-const fetchMock = jest.fn();
-globalThis.fetch = fetchMock;
-
-const answer = (status: number, body: unknown = {}) =>
-  fetchMock.mockResolvedValueOnce({ ok: status === 200, status, json: async () => body });
-
-const blob = (path: string, size = 1000) => ({ type: "blob", path, sha: `sha-${path}`, size });
+const downloaded = "file:///cache/exercise-pictures.zip";
 
 const unzip = unzipPictures as jest.Mock;
 const unpack = (...paths: string[]) =>
@@ -49,11 +55,15 @@ const shown = async (name: string) =>
   (await renderHook(() => useExercisePictures(name))).result.current;
 const source = async () => (await renderHook(() => usePictureSource())).result.current;
 
+let now = 0;
 beforeEach(async () => {
+  jest.spyOn(Date, "now").mockImplementation(() => ++now);
   await removePictures();
   mockFolders.clear();
   jest.clearAllMocks();
+  mockDownload.mockReset().mockResolvedValue({ status: 200 });
 });
+afterEach(() => jest.restoreAllMocks());
 
 describe("parseRepository", () => {
   it.each([
@@ -132,72 +142,79 @@ describe("GitHub pictures", () => {
   it("sends nothing while no source is set", async () => {
     expect(await shown("Squat")).toEqual([]);
     expect(await source()).toBeNull();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mockDownload).not.toHaveBeenCalled();
   });
 
-  it("reads the list once and points at the raw files", async () => {
-    answer(200, {
-      tree: [
-        blob("my pics/Barbell Curl_0.jpg"),
-        blob("README.md"),
-        blob(".github/Squat.jpg"),
-        blob("Deadlift.jpg", 6 * 1024 * 1024),
-        { type: "tree", path: "folder.jpg", sha: "x" },
-      ],
-    });
+  it("downloads the repository once and shows the files kept on the phone", async () => {
+    unpack(".lifts-a1b2/my pics/Barbell Curl_0.jpg", ".lifts-a1b2/.github/Squat.jpg");
 
-    expect(await loadGitHubPictures("https://github.com/sam/lifts")).toBe(1);
+    expect(await loadGitHubPictures("https://github.com/sam/.lifts")).toBe(1);
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.github.com/repos/sam/lifts/git/trees/HEAD?recursive=1",
-      expect.anything(),
+    const [folder] = [...mockFolders];
+    const kept = [{ uri: `file:///docs/exercise-pictures/${folder}/0.jpg` }];
+    expect(await shown("Barbell Curl")).toEqual(kept);
+    expect(await shown("Barbell Curl")).toEqual(kept);
+    expect(await source()).toEqual({ kind: "github", name: "sam/.lifts", count: 1 });
+    expect(mockDownload).toHaveBeenCalledTimes(1);
+    expect(mockDownload).toHaveBeenCalledWith(
+      "https://github.com/sam/.lifts/archive/HEAD.zip",
+      downloaded,
+      expect.any(Function),
     );
-    expect(await shown("Barbell Curl")).toEqual([
-      {
-        uri: "https://raw.githubusercontent.com/sam/lifts/HEAD/my%20pics/Barbell%20Curl_0.jpg",
-        cacheKey: "sha-my pics/Barbell Curl_0.jpg",
-      },
-    ]);
-    expect(await source()).toEqual({ kind: "github", name: "sam/lifts", count: 1 });
+    expect(FileSystem.deleteAsync).toHaveBeenCalledWith(downloaded, { idempotent: true });
+  });
+
+  it("does not take the repository's name for an exercise", async () => {
+    unpack("Squat-1/front.jpg");
+    await loadGitHubPictures("sam/Squat");
+    expect(await shown("Squat 1")).toEqual([]);
+    expect(await shown("front")).toHaveLength(1);
   });
 
   it("refuses a bad address without a request", async () => {
     await expect(loadGitHubPictures("lifts")).rejects.toThrow(/github\.com\/name\/repository/);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mockDownload).not.toHaveBeenCalled();
   });
 
   it.each([
-    [404, {}, /public/],
-    [403, {}, /limit/],
-    [429, {}, /limit/],
-    [409, {}, /No pictures/],
-    [500, {}, /later/],
-    [200, { tree: [blob("Squat.jpg")], truncated: true }, /too many files/],
-    [200, { tree: [blob("README.md")] }, /No pictures/],
-  ])("explains status %i and keeps the earlier list", async (status, body, message) => {
-    answer(200, { tree: [blob("Squat.jpg")] });
+    ["a missing repository", () => mockDownload.mockResolvedValueOnce({ status: 404 }), /public/],
+    ["a busy GitHub", () => mockDownload.mockResolvedValueOnce({ status: 429 }), /later/],
+    [
+      "a missing connection",
+      () => mockDownload.mockRejectedValueOnce(new Error("Unable to resolve kim/secret")),
+      /connection/,
+    ],
+    ["a repository without pictures", () => unpack(), /No pictures/],
+    [
+      "a repository over 1 GB",
+      () =>
+        mockDownload.mockImplementationOnce(async (_url, _fileUri, onProgress) => {
+          onProgress({ totalBytesWritten: 1024 ** 3 });
+          expect(mockCancel).not.toHaveBeenCalled();
+          onProgress({ totalBytesWritten: 1024 ** 3 + 1 });
+          expect(mockCancel).toHaveBeenCalled();
+          return null;
+        }),
+      /1 GB/,
+    ],
+  ])("explains %s and keeps the earlier pictures", async (_case, arrange, message) => {
+    unpack("lifts-a1/Squat.jpg");
     await loadGitHubPictures("sam/lifts");
+    const [first] = [...mockFolders];
+    (FileSystem.deleteAsync as jest.Mock).mockClear();
 
-    answer(status, body);
+    arrange();
     const failure = await loadGitHubPictures("kim/secret").catch((e: Error) => e);
 
     expect((failure as Error).message).toMatch(message);
     expect((failure as Error).message).not.toMatch(/kim|secret/);
     expect((await source())?.name).toBe("sam/lifts");
-  });
-
-  it("explains a missing connection", async () => {
-    fetchMock.mockRejectedValueOnce(new TypeError("Network request failed"));
-    await expect(loadGitHubPictures("sam/lifts")).rejects.toThrow(/connection/);
+    expect([...mockFolders]).toEqual([first]);
+    expect(FileSystem.deleteAsync).toHaveBeenCalledWith(downloaded, { idempotent: true });
   });
 });
 
 describe("zip pictures", () => {
-  let now = 0;
-  beforeEach(() => jest.spyOn(Date, "now").mockImplementation(() => ++now));
-  afterEach(() => jest.restoreAllMocks());
-
   it("shows the unpacked files and skips what a computer adds to a zip", async () => {
     unpack("Squat/1.jpg", "__MACOSX/Squat/._1.jpg", "Squat/0.jpg");
 
@@ -210,7 +227,7 @@ describe("zip pictures", () => {
       `file:///docs/exercise-pictures/${folder}/0.jpg`,
     ]);
     expect(await source()).toEqual({ kind: "zip", name: "lifts.zip", count: 2 });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mockDownload).not.toHaveBeenCalled();
   });
 
   it("deletes the earlier pictures only after a new zip worked", async () => {
@@ -233,17 +250,20 @@ describe("zip pictures", () => {
     unzip.mockRejectedValueOnce(Object.assign(new Error("x"), { code: "ERR_ZIP_LIMIT" }));
     await expect(importPictureZip("file:///cache/a.zip", "a.zip")).rejects.toThrow(/5,000/);
     unzip.mockRejectedValueOnce(new Error("java.util.zip.ZipException: /private/path"));
-    await expect(importPictureZip("file:///cache/a.zip", "a.zip")).rejects.toThrow(/Couldn't open/);
+    await expect(importPictureZip("file:///cache/a.zip", "a.zip")).rejects.toThrow(/Couldn't unpack/);
   });
 
   it("deletes the files when switching to GitHub and when removed", async () => {
     unpack("Squat.jpg");
     await importPictureZip("file:///cache/a.zip", "a.zip");
-    answer(200, { tree: [blob("Squat.jpg")] });
+    const [first] = [...mockFolders];
+    unpack("lifts-a1/Squat.jpg");
     await loadGitHubPictures("sam/lifts");
-    expect(mockFolders.size).toBe(0);
+    expect(mockFolders.size).toBe(1);
+    expect(mockFolders.has(first)).toBe(false);
 
     await removePictures();
+    expect(mockFolders.size).toBe(0);
     expect(await source()).toBeNull();
     expect(await shown("Squat")).toEqual([]);
   });

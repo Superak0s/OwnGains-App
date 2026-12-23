@@ -115,7 +115,8 @@ export default function ExercisePicturesSheet({ visible, onClose }: Props) {
       </Text>
       <Text style={styles.note}>
         Anyone can see a public repository. Use only pictures you made or have permission to use.
-        Pictures load straight from GitHub, which sees your IP address. A zip stays on your phone.
+        The whole repository downloads once from GitHub, which sees your IP address, and its
+        pictures stay on your phone. Load it again after you change them.
       </Text>
       <TextInput
         style={styles.input}
